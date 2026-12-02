@@ -47,3 +47,4 @@ Sử dụng tiền tố chuẩn:
   git pull origin develop
   ```
 - Không commit các file môi trường/dữ liệu cá nhân: `.env`, `db.sqlite3`, `venv/`, `__pycache__/`, `media/`, `staticfiles/`.
+

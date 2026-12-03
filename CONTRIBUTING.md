@@ -1,6 +1,6 @@
 # Quy ước làm việc — Website Tổng công ty Cổ phần Bảo hiểm Bảo Long
 
-Tài liệu tóm tắt quy tắc Git và phát triển Django cho đồ án. Xem hướng dẫn đầy đủ, ví dụ lệnh và quy trình review tại [doc/GIT_FLOW.md](doc/GIT_FLOW.md).
+Tài liệu tóm tắt quy tắc Git và phát triển Django cho đồ án. Xem hướng dẫn đầy đủ, ví dụ lệnh và quy trình review tại [docs/GIT_FLOW.md](docs/GIT_FLOW.md).
 
 ---
 
@@ -52,3 +52,18 @@ Dùng dạng `loại(module): mô tả ngắn`:
   ```
 - Không sửa migration cũ đã merge; muốn thay đổi hãy tạo migration mới.
 - Không commit `.env`, `db.sqlite3`, `venv/`, `__pycache__/`, `media/`, `staticfiles/`.
+
+---
+
+## 5. Quy tắc khi dùng AI hỗ trợ & Kiểm thử trước PR
+
+- Lập kế hoạch (Plan) rõ ràng trước khi để AI viết code hàng loạt (việc lớn ghi vào `docs/plan-<task>.md`); luôn tự review `git diff` trước khi commit.
+- **Không** để AI tự ý `git commit` hoặc `git push`.
+- **Không** dán mật khẩu, `SECRET_KEY` hoặc API key vào công cụ AI.
+- Cập nhật `.env.example` nếu có thêm biến môi trường mới và ghi chú lỗi đã gặp vào `docs/known-issues/<module>.md` (nếu cần).
+- Bắt buộc chạy thành công các lệnh sau trước khi mở Pull Request vào `feature/<module>`:
+  ```bash
+  python manage.py check
+  python manage.py makemigrations --check --dry-run
+  python manage.py test
+  ```

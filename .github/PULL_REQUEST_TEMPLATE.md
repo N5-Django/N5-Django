@@ -13,7 +13,7 @@ Closes #
 - [ ] Base là nhánh chính của module (không phải main/develop)
 - [ ] Đã pull nhánh chính về và không còn xung đột
 - [ ] Migration mới, không sửa migration cũ đã merge
-- [ ] `manage.py check` pass
+- [ ] `manage.py check`, `makemigrations --check --dry-run` và `manage.py test` pass
 - [ ] Model đã đăng ký Admin, có `__str__`, `verbose_name` tiếng Việt
 - [ ] Trường hiển thị cho người dùng hỗ trợ song ngữ VN/EN
 - [ ] Không commit .env, db.sqlite3, media/, SECRET_KEY

@@ -1,4 +1,4 @@
-Closes #
+Jira: [<JIRA-KEY>](https://<domain>.atlassian.net/browse/<JIRA-KEY>)
 
 ## Đã làm
 -
@@ -10,6 +10,7 @@ Closes #
 ## Ảnh chụp (nếu có giao diện)
 
 ## Checklist
+- [ ] Đã tạo, duyệt và commit file kế hoạch trong `docs/KeHoach/Sprint_<x>/`
 - [ ] Base là nhánh chính của module (không phải main/develop)
 - [ ] Đã pull nhánh chính về và không còn xung đột
 - [ ] Migration mới, không sửa migration cũ đã merge

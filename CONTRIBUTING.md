@@ -7,7 +7,7 @@ Tài liệu tóm tắt quy tắc Git và phát triển Django cho đồ án. Xem
 ## 1. Luồng nhánh Git (4 tầng)
 
 ```text
-main  ←  develop  ←  feature/<module>  ←  <module>-<số issue>-<mô-tả>
+main  ←  develop  ←  feature/<module>  ←  <module>-<JIRA-KEY>-<mô-tả>
 ```
 
 - **`main`**: Bản ổn định (demo / nộp bài). Chỉ merge từ `develop` qua PR khi đã test toàn bộ.
@@ -20,7 +20,7 @@ main  ←  develop  ←  feature/<module>  ←  <module>-<số issue>-<mô-tả>
   5. `feature/claims-contact`
   6. `feature/careers-network`
   7. `feature/annual-report` *(tách từ `develop` sau khi `feature/pages-about` xong model Page/Section)*
-- **Nhánh con theo issue**: Tách từ `feature/<module>`, đặt tên `<module>-<số issue>-<mô-tả-ngắn-không-dấu>` (ví dụ: `products-12-category-model`). **Không** đặt dưới tiền tố `feature/`.
+- **Nhánh con theo thẻ Jira**: Tách từ `feature/<module>`, đặt tên `<module>-<JIRA-KEY>-<mô-tả-ngắn-không-dấu>` (ví dụ: `products-BL-12-category-model`). **Không** đặt dưới tiền tố `feature/`.
 
 ---
 
@@ -34,11 +34,11 @@ main  ←  develop  ←  feature/<module>  ←  <module>-<số issue>-<mô-tả>
 
 ## 3. Quy ước Commit Message
 
-Dùng dạng `loại(module): mô tả ngắn`:
-- `feat(products): thêm model ProductCategory`
-- `fix(claims-contact): sửa lỗi validation form liên hệ`
-- `docs(core-common): cập nhật hướng dẫn cấu hình`
-- `refactor(careers-network): tối ưu truy vấn chi nhánh`
+Dùng dạng `loại(module): <JIRA-KEY> mô tả ngắn`:
+- `feat(products): BL-12 thêm model ProductCategory`
+- `fix(claims-contact): BL-25 sửa lỗi validation form liên hệ`
+- `docs(core-common): BL-03 cập nhật hướng dẫn cấu hình`
+- `refactor(careers-network): BL-40 tối ưu truy vấn chi nhánh`
 - `chore: cập nhật .gitignore`
 
 ---
@@ -57,7 +57,7 @@ Dùng dạng `loại(module): mô tả ngắn`:
 
 ## 5. Quy tắc khi dùng AI hỗ trợ & Kiểm thử trước PR
 
-- Lập kế hoạch (Plan) rõ ràng trước khi để AI viết code hàng loạt (việc lớn ghi vào `docs/plan-<task>.md`); luôn tự review `git diff` trước khi commit.
+- **Luật cứng về Kế hoạch (Plan) — không có ngoại lệ**: mọi task trước khi code đều bắt buộc tạo file kế hoạch tại `docs/KeHoach/Sprint_<x>/<JIRA-KEY>_<mô-tả>.md` (theo mẫu [docs/KeHoach/README.md](docs/KeHoach/README.md)), duyệt xong mới code và **bắt buộc commit + push file plan này lên cùng với code trong PR**. Luôn tự review `git diff` trước khi commit.
 - **Không** để AI tự ý `git commit` hoặc `git push`.
 - **Không** dán mật khẩu, `SECRET_KEY` hoặc API key vào công cụ AI.
 - Cập nhật `.env.example` nếu có thêm biến môi trường mới và ghi chú lỗi đã gặp vào `docs/known-issues/<module>.md` (nếu cần).

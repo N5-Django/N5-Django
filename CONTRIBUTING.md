@@ -19,7 +19,7 @@ main  ←  develop  ←  feature/<module>  ←  <module>-<số issue>-<mô-tả>
   4. `feature/news-investors`
   5. `feature/claims-contact`
   6. `feature/careers-network`
-  7. `feature/lookup`
+  7. `feature/annual-report` *(tách từ `develop` sau khi `feature/pages-about` xong model Page/Section)*
 - **Nhánh con theo issue**: Tách từ `feature/<module>`, đặt tên `<module>-<số issue>-<mô-tả-ngắn-không-dấu>` (ví dụ: `products-12-category-model`). **Không** đặt dưới tiền tố `feature/`.
 
 ---

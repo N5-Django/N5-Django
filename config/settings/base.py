@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import environ
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -80,12 +81,21 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-DATABASES = {
-    'default': env.db(
-        'DATABASE_URL',
-        default=f"sqlite:///{BASE_DIR / 'db.sqlite3'}",
+DATABASE_URL = env('DATABASE_URL', default='').strip()
+if not DATABASE_URL:
+    raise ImproperlyConfigured(
+        'Thiếu biến môi trường DATABASE_URL. Bắt buộc phải tạo database PostgreSQL local '
+        'và khai báo DATABASE_URL (ví dụ: postgres://postgres:<mat_khau>@127.0.0.1:5432/baolong_dev) trong file .env.'
     )
+
+DATABASES = {
+    'default': env.db('DATABASE_URL'),
 }
+
+if 'postgresql' not in DATABASES['default'].get('ENGINE', ''):
+    raise ImproperlyConfigured(
+        'Dự án bắt buộc sử dụng PostgreSQL cho mọi môi trường. Không hỗ trợ SQLite.'
+    )
 
 REDIS_URL = env('REDIS_URL', default='').strip()
 if REDIS_URL:

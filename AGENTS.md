@@ -2,7 +2,7 @@
 
 ## 1. Tổng quan
 - Dự án: Website Tổng công ty Cổ phần Bảo hiểm Bảo Long (Python / Django).
-- Stack: Python 3.12, Django 5.2, DB PostgreSQL 16 (production/CI) / SQLite 3 (local dev), đa ngôn ngữ: `django-modeltranslation` + Django i18n (`vi`/`en`).
+- Stack: Python 3.12, Django 5.2, DB PostgreSQL 16+ (bắt buộc cho cả local, CI và production), đa ngôn ngữ: `django-modeltranslation` + Django i18n (`vi`/`en`).
 - Chạy dự án: `python -m venv .venv`, `.venv\Scripts\activate`, `pip install -r requirements.txt`, `python manage.py migrate`, `python manage.py setup_groups`, `python manage.py runserver`.
 - Đọc trước khi làm: `CONTRIBUTING.md`, `docs/GIT_FLOW.md`, `docs/KeHoach/README.md`, `docs/known-issues/`.
 

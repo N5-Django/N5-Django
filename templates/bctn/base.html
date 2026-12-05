@@ -10,11 +10,12 @@
   {% else %}
     <link rel="icon" href="{% static 'img/favicon.ico' %}" />
   {% endif %}
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}" />
-  <link rel="stylesheet" href="{% static 'css/base.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261205" />
+  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20261205" />
   {% block extra_css %}{% endblock %}
 </head>
 <body>
+  {% include "blocks/loader.html" %}
   <div class="bl-topbar">
     <div class="bl-container bl-topbar__inner">
       <div class="bl-topbar__meta">
@@ -26,7 +27,7 @@
         <a href="{% if site_mode == 'bctn' %}http://{{ main_host }}/admin/{% else %}/admin/{% endif %}" class="bl-topbar__link">Quản trị</a>
         <form action="{% url 'set_language' %}" method="post" class="bl-lang-form">
           {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <input type="hidden" name="next" value="{% if request.path|slice:':4' == '/en/' %}{{ request.get_full_path|slice:'3:'|default:'/' }}{% else %}{{ request.get_full_path }}{% endif %}" />
           <button type="submit" name="language" value="vi" class="bl-lang-btn {% if LANGUAGE_CODE == 'vi' %}is-active{% endif %}">VI</button>
           <button type="submit" name="language" value="en" class="bl-lang-btn {% if LANGUAGE_CODE == 'en' %}is-active{% endif %}">EN</button>
         </form>
@@ -67,7 +68,7 @@
   </main>
 
   {% include "blocks/footer.html" %}
-  <script src="{% static 'js/ui3d.js' %}"></script>
+  <script src="{% static 'js/ui3d.js' %}?v=20261205"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

@@ -1,6 +1,39 @@
 (function () {
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+  // 0. Center Loading Spinner Overlay (khi chuyển trang hoặc mạng chậm)
+  const loader = document.getElementById('bl-page-loader');
+  if (loader) {
+    const showLoader = () => loader.classList.add('is-visible');
+    const hideLoader = () => loader.classList.remove('is-visible');
+
+    window.addEventListener('load', hideLoader);
+    window.addEventListener('pageshow', hideLoader);
+
+    document.addEventListener('click', (e) => {
+      const link = e.target.closest('a');
+      if (!link) return;
+      const href = link.getAttribute('href') || '';
+      if (
+        !href ||
+        href.startsWith('#') ||
+        href.startsWith('tel:') ||
+        href.startsWith('mailto:') ||
+        href.startsWith('javascript:') ||
+        link.hasAttribute('download') ||
+        link.target === '_blank' ||
+        e.ctrlKey || e.metaKey || e.shiftKey
+      ) {
+        return;
+      }
+      showLoader();
+    });
+
+    document.addEventListener('submit', () => {
+      showLoader();
+    });
+  }
+
   // 1. 3D Hero Carousel
   const stages = document.querySelectorAll('[data-hero-carousel]');
   stages.forEach((stage) => {

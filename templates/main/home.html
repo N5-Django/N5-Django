@@ -1,0 +1,5 @@
+{% extends "main/base.html" %}
+{% block content %}
+  <h1>{{ site_setting.company_name|default:"Website & CMS Bảo hiểm Bảo Long" }}</h1>
+  <p>{{ site_setting.slogan|default:"Khung dự án N5-Django (MOD-01 core) đã sẵn sàng." }}</p>
+{% endblock %}

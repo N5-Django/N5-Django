@@ -1,0 +1,33 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ site_setting.company_name|default:"Bảo hiểm Bảo Long" }}{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/base.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <header class="bl-header">
+    <div class="bl-container">
+      <strong>{{ site_setting.company_name|default:"Bảo hiểm Bảo Long" }}</strong>
+      {% for item in header_menus %}
+        <a href="{{ item.url }}">{{ item.title }}</a>
+      {% endfor %}
+    </div>
+  </header>
+
+  <main class="bl-container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="bl-footer">
+    <div class="bl-container">
+      {{ site_setting.copyright_text|default:"© Tổng công ty Cổ phần Bảo hiểm Bảo Long" }}
+    </div>
+  </footer>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,50 @@
+from pathlib import Path
+
+from django.conf import settings
+from django.contrib.auth.decorators import login_required
+from django.db import connections
+from django.http import FileResponse, Http404, HttpResponseForbidden, JsonResponse
+from django.shortcuts import render
+
+from .models import Banner
+from .selectors import get_active_banners
+
+
+def home(request):
+    context = {
+        'hero_banners': get_active_banners(Banner.Placement.HOME_HERO),
+        'promo_banners': get_active_banners(Banner.Placement.HOME_PROMO),
+    }
+    return render(request, 'main/home.html', context)
+
+
+def bctn_home(request, year=None):
+    return render(request, 'bctn/home.html', {'bctn_year': year or 2025})
+
+
+def healthz(request):
+    try:
+        with connections['default'].cursor() as cursor:
+            cursor.execute('SELECT 1')
+            cursor.fetchone()
+    except Exception as exc:
+        return JsonResponse({'status': 'error', 'detail': str(exc)}, status=503)
+    return JsonResponse({'status': 'ok'})
+
+
+@login_required
+def private_file(request, file_path):
+    if not (request.user.is_staff or request.user.is_superuser):
+        return HttpResponseForbidden('Bạn không có quyền truy cập tệp này.')
+
+    private_root = Path(settings.PRIVATE_MEDIA_ROOT).resolve()
+    target = (private_root / file_path).resolve()
+    try:
+        target.relative_to(private_root)
+    except ValueError as exc:
+        raise Http404('Đường dẫn tệp không hợp lệ.') from exc
+
+    if not target.is_file():
+        raise Http404('Không tìm thấy tệp.')
+
+    return FileResponse(target.open('rb'), as_attachment=False, filename=target.name)

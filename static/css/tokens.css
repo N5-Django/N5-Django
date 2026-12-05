@@ -1,0 +1,16 @@
+/* Design Tokens dùng chung toàn dự án N5-Django (cấm hardcode màu/font ở module khác) */
+:root {
+  --bl-primary: #0b3d91;
+  --bl-primary-dark: #072863;
+  --bl-accent: #d97706;
+  --bl-text: #1f2937;
+  --bl-muted: #6b7280;
+  --bl-bg: #ffffff;
+  --bl-surface: #f8fafc;
+  --bl-border: #e5e7eb;
+
+  --bl-font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --bl-radius-sm: 4px;
+  --bl-radius-md: 8px;
+  --bl-container-max: 1200px;
+}

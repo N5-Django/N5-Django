@@ -4,20 +4,70 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>{% block title %}Báo cáo thường niên — Bảo Long{% endblock %}</title>
+  <title>{% block title %}Báo cáo thường niên Bảo Long Insurance {{ bctn_year|default:2025 }}{% endblock %}</title>
+  {% if site_settings.favicon %}
+    <link rel="icon" href="{{ site_settings.favicon.url }}" />
+  {% else %}
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" />
+  {% endif %}
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}" />
   <link rel="stylesheet" href="{% static 'css/base.css' %}" />
   {% block extra_css %}{% endblock %}
 </head>
 <body>
+  <div class="bl-topbar">
+    <div class="bl-container bl-topbar__inner">
+      <div class="bl-topbar__meta">
+        <span class="bl-topbar__badge">Báo cáo thường niên {{ bctn_year|default:2025 }}</span>
+        <span>Hotline: {{ site_settings.hotline|default:"1900 545517" }}</span>
+      </div>
+      <div class="bl-topbar__actions">
+        <a href="{% if site_mode == 'bctn' %}http://{{ main_host }}/{% else %}/{% endif %}" class="bl-topbar__link">← Trang chủ Bảo Long</a>
+        <a href="{% if site_mode == 'bctn' %}http://{{ main_host }}/admin/{% else %}/admin/{% endif %}" class="bl-topbar__link">Quản trị</a>
+        <form action="{% url 'set_language' %}" method="post" class="bl-lang-form">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <button type="submit" name="language" value="vi" class="bl-lang-btn {% if LANGUAGE_CODE == 'vi' %}is-active{% endif %}">VI</button>
+          <button type="submit" name="language" value="en" class="bl-lang-btn {% if LANGUAGE_CODE == 'en' %}is-active{% endif %}">EN</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
   <header class="bl-header">
-    <div class="bl-container">
-      <strong>Báo cáo thường niên Bảo Long</strong>
+    <div class="bl-container bl-header__inner">
+      <a href="{% if site_mode == 'bctn' %}{% url 'bctn_home' %}{% else %}{% url 'bctn_home_fallback' %}{% endif %}" class="bl-brand">
+        {% if site_settings.logo %}
+          <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.short_name }}" />
+        {% else %}
+          <img src="{% static 'img/logo.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" />
+        {% endif %}
+        <span>Báo cáo thường niên {{ bctn_year|default:2025 }}</span>
+      </a>
+      <nav class="bl-nav" aria-label="Menu Báo cáo thường niên">
+        <ul class="bl-nav__list">
+          {% if bctn_menus %}
+            {% for item in bctn_menus %}
+              <li class="bl-nav__item">
+                <a href="{{ item.url }}" class="bl-nav__link" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a>
+              </li>
+            {% endfor %}
+          {% else %}
+            <li class="bl-nav__item"><a href="#con-so-noi-bat" class="bl-nav__link">Con số nổi bật</a></li>
+            <li class="bl-nav__item"><a href="#thong-diep" class="bl-nav__link">Thông điệp Chủ tịch HĐQT</a></li>
+            <li class="bl-nav__item"><a href="#noi-dung-chinh" class="bl-nav__link">Nội dung báo cáo (01–04)</a></li>
+          {% endif %}
+        </ul>
+      </nav>
     </div>
   </header>
+
   <main class="bl-container">
     {% block content %}{% endblock %}
   </main>
+
+  {% include "blocks/footer.html" %}
+  <script src="{% static 'js/ui3d.js' %}"></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

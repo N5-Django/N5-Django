@@ -134,9 +134,13 @@ PRIVATE_MEDIA_ROOT = Path(_private_root) if _private_root else (BASE_DIR / 'priv
 
 CLOUDINARY_URL = env('CLOUDINARY_URL', default='').strip()
 if CLOUDINARY_URL:
+    CLOUDINARY_STORAGE = {
+        'CLOUDINARY_URL': CLOUDINARY_URL,
+        'PREFIX': 'baolong',
+    }
     STORAGES = {
         'default': {'BACKEND': 'cloudinary_storage.storage.MediaCloudinaryStorage'},
-        'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+        'staticfiles': {'BACKEND': 'django.contrib.staticfiles.storage.StaticFilesStorage'},
     }
 else:
     STORAGES = {

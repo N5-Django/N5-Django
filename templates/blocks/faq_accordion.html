@@ -1,0 +1,13 @@
+{% if faqs %}
+  <section class="bl-section">
+    <h2 class="bl-section__title">{{ faq_title|default:"Câu hỏi thường gặp" }}</h2>
+    <div class="bl-faq-list">
+      {% for faq in faqs %}
+        <details class="bl-faq-item">
+          <summary>{{ faq.question }}</summary>
+          <div class="bl-faq-item__answer">{{ faq.answer|linebreaksbr }}</div>
+        </details>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

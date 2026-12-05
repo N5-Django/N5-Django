@@ -1,5 +1,67 @@
 {% extends "bctn/base.html" %}
+
 {% block content %}
-  <h1>Microsite Báo cáo thường niên ({{ report_year|default:"2025" }})</h1>
-  <p>Khung định tuyến Microsite BCTN đã sẵn sàng (tích hợp chi tiết ở MOD-06 reports).</p>
+  <section class="bl-hero-stage" style="min-height: 360px;">
+    <div class="bl-hero-slide is-active" style="min-height: 360px;">
+      <div class="bl-hero__glass-card">
+        <span class="bl-hero__eyebrow">Báo cáo thường niên {{ bctn_year }}</span>
+        <h1 class="bl-hero__title">{{ page_banner.title|default:"Bước vào kỉ nguyên mới" }}</h1>
+        <p class="bl-hero__subtitle">{{ page_banner.subtitle|default:"Minh bạch quản trị — Phát triển bền vững cùng Tổng công ty Cổ phần Bảo hiểm Bảo Long." }}</p>
+        <a href="#thong-diep" class="bl-btn bl-btn--primary">Xem thông điệp →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="thong-diep" class="bl-section">
+    <div class="bl-cta-box">
+      <div>
+        <span class="bl-hero__eyebrow">Thông điệp lãnh đạo</span>
+        <h2>THÔNG ĐIỆP CỦA CHỦ TỊCH HỘI ĐỒNG QUẢN TRỊ</h2>
+        <p>Cam kết đổi mới công nghệ, nâng cao trải nghiệm khách hàng và tối ưu hiệu quả kinh doanh năm {{ bctn_year }}.</p>
+      </div>
+      <div class="bl-cta-box__actions">
+        <a href="#noi-dung-chinh" class="bl-btn bl-btn--primary">Xem thêm →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="noi-dung-chinh" class="bl-section">
+    <div class="bl-section__head">
+      <div>
+        <h2 class="bl-section__title">QUẢN TRỊ DOANH NGHIỆP HƯỚNG TỚI PHÁT TRIỂN BỀN VỮNG</h2>
+        <p class="bl-section__desc">4 phần trọng tâm trong Báo cáo thường niên Bảo Long {{ bctn_year }}.</p>
+      </div>
+    </div>
+
+    <div class="bl-promo-grid">
+      <article class="bl-card-3d bl-bctn-chapter">
+        <div class="bl-card-3d__body">
+          <div class="bl-bctn-chapter__num">01</div>
+          <h3 class="bl-card-3d__title">Giới thiệu Tổng công ty Cổ phần Bảo hiểm Bảo Long</h3>
+          <p class="bl-card-3d__text">Thông tin chung, tầm nhìn sứ mệnh, lịch sử hình thành và cơ cấu tổ chức.</p>
+        </div>
+      </article>
+      <article class="bl-card-3d bl-bctn-chapter">
+        <div class="bl-card-3d__body">
+          <div class="bl-bctn-chapter__num">02</div>
+          <h3 class="bl-card-3d__title">Báo cáo Kết quả kinh doanh {{ bctn_year }} &amp; Kế hoạch hoạt động</h3>
+          <p class="bl-card-3d__text">Các con số nổi bật, doanh thu phí bảo hiểm và định hướng tăng trưởng năm tiếp theo.</p>
+        </div>
+      </article>
+      <article class="bl-card-3d bl-bctn-chapter">
+        <div class="bl-card-3d__body">
+          <div class="bl-bctn-chapter__num">03</div>
+          <h3 class="bl-card-3d__title">Báo cáo Phát triển bền vững</h3>
+          <p class="bl-card-3d__text">Quản trị rủi ro, trách nhiệm xã hội và phát triển nguồn nhân lực.</p>
+        </div>
+      </article>
+      <article class="bl-card-3d bl-bctn-chapter">
+        <div class="bl-card-3d__body">
+          <div class="bl-bctn-chapter__num">04</div>
+          <h3 class="bl-card-3d__title">Báo cáo Tài chính năm {{ bctn_year }}</h3>
+          <p class="bl-card-3d__text">Báo cáo tài chính đã kiểm toán, bảng cân đối kế toán và lưu chuyển tiền tệ.</p>
+        </div>
+      </article>
+    </div>
+  </section>
 {% endblock %}

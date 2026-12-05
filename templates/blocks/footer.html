@@ -1,0 +1,79 @@
+{% load static %}
+<footer class="bl-footer">
+  <div class="bl-container">
+    <div class="bl-footer__grid bl-footer__grid--5col">
+      <div>
+        <h4 class="bl-footer__heading">Giới thiệu</h4>
+        <ul class="bl-footer__list">
+          <li><a href="/gioi-thieu">Giới thiệu chung về công ty</a></li>
+          <li><a href="/gioi-thieu#tam-nhin">Tầm nhìn - Sứ mệnh - Giá trị cốt lõi</a></li>
+          <li><a href="/gioi-thieu#lich-su">Lịch sử hình thành</a></li>
+          <li><a href="/gioi-thieu#co-cau">Cơ cấu tổ chức</a></li>
+          <li><a href="/gioi-thieu#thanh-tuu">Thành tựu đạt được</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="bl-footer__heading">Sản phẩm</h4>
+        <ul class="bl-footer__list">
+          <li><a href="/san-pham/san-pham-doanh-nghiep">Sản phẩm doanh nghiệp</a></li>
+          <li><a href="/san-pham/san-pham-ca-nhan">Sản phẩm cá nhân</a></li>
+          <li><a href="/san-pham/suc-khoe">Bảo hiểm Sức khỏe</a></li>
+          <li><a href="/san-pham/du-lich">Bảo hiểm Du lịch quốc tế</a></li>
+          <li><a href="/san-pham/xe-may">Bảo hiểm Xe máy</a></li>
+          <li><a href="/san-pham/o-to">Bảo hiểm Ô tô</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="bl-footer__heading">Nhà đầu tư</h4>
+        <ul class="bl-footer__list">
+          <li><a href="/nha-dau-tu#bctc">Báo cáo tài chính</a></li>
+          <li><a href="{% if site_mode == 'bctn' %}/{% else %}{% url 'bctn_home_fallback' %}{% endif %}">Báo cáo thường niên</a></li>
+          <li><a href="/nha-dau-tu#co-dong">Thông tin Cổ đông</a></li>
+          <li><a href="/nha-dau-tu#quan-tri-rui-ro">Báo cáo quản trị rủi ro</a></li>
+          <li><a href="/nha-dau-tu#dieu-le">Điều lệ</a></li>
+          {% for item in footer_col1_menus %}
+            <li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="bl-footer__heading">Bồi thường</h4>
+        <ul class="bl-footer__list">
+          <li><a href="/boi-thuong">Giải quyết quyền lợi bảo hiểm</a></li>
+          <li><a href="/boi-thuong/suc-khoe-du-lich">Bảo hiểm Sức khỏe, Du lịch</a></li>
+          <li><a href="/boi-thuong/xe-co-gioi">Bảo hiểm Xe cơ giới</a></li>
+          <li><a href="/boi-thuong/hang-hoa">Bảo hiểm Hàng hóa</a></li>
+          <li><a href="/boi-thuong/tau-thuyen">Bảo hiểm Tàu thuyền</a></li>
+          <li><a href="/boi-thuong/tai-san-ky-thuat">Bảo hiểm Tài sản Kỹ thuật</a></li>
+          {% for item in footer_col2_menus %}
+            <li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div>
+        {% if site_settings.logo_white %}
+          <img src="{{ site_settings.logo_white.url }}" alt="{{ site_settings.short_name }}" class="bl-footer__logo" />
+        {% else %}
+          <img src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" class="bl-footer__logo" />
+        {% endif %}
+        <h4 class="bl-footer__heading">{{ site_settings.company_name|default:"TỔNG CÔNG TY CỔ PHẦN BẢO HIỂM BẢO LONG" }}</h4>
+        <p>{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</p>
+        <p>Điện thoại: +84 028 3823 9219<br/>Hotline: <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong><br/>Email: {{ site_settings.email|default:"info@baohiembaolong.vn" }}</p>
+        <p class="bl-footer__license">GIẤY PHÉP THÀNH LẬP VÀ HOẠT ĐỘNG: 71GP/KDBH · Ngày cấp: 15/04/2014 · Cấp tại: Hà Nội · Nơi cấp: Bộ Tài Chính</p>
+      </div>
+    </div>
+
+    <div class="bl-footer__bottom">
+      <span>{{ site_settings.footer_copyright|default:"Copyright © 2022 Bao Long Insurance." }}</span>
+      <span>
+        {% if site_settings.facebook_url %}<a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        {% if site_settings.youtube_url %} · <a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener">YouTube</a>{% endif %}
+        {% if site_settings.linkedin_url %} · <a href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+      </span>
+    </div>
+  </div>
+</footer>

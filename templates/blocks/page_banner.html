@@ -1,0 +1,8 @@
+{% if page_banner %}
+  <section class="bl-page-banner">
+    <h1 class="bl-section__title">{{ page_banner.title }}</h1>
+    {% if page_banner.subtitle %}
+      <p>{{ page_banner.subtitle }}</p>
+    {% endif %}
+  </section>
+{% endif %}

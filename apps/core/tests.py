@@ -11,7 +11,8 @@ from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
 from .management.commands.setup_groups import GROUP_NAMES
-from .models import Banner, MenuItem, SiteSetting
+from .models import Banner, CTABlock, FAQ, MenuItem, PageBanner, SiteSetting
+from .selectors import get_cta_block, get_faqs, get_page_banner
 
 User = get_user_model()
 
@@ -126,3 +127,57 @@ class PrivateFileAndGroupsTests(TestCase):
         call_command('setup_groups')
         call_command('setup_groups')
         self.assertEqual(Group.objects.filter(name__in=GROUP_NAMES).count(), len(GROUP_NAMES))
+
+
+class CommonBlocksAndSelectorsTests(TestCase):
+    def test_faq_selector_filters_active_category_and_featured(self):
+        FAQ.objects.create(category=FAQ.Category.GENERAL, question='FAQ chung', answer='Trả lời 1', is_featured=True)
+        FAQ.objects.create(category=FAQ.Category.PRODUCT, question='FAQ sản phẩm', answer='Trả lời 2', is_featured=False)
+        FAQ.objects.create(category=FAQ.Category.GENERAL, question='FAQ ẩn', answer='Ẩn', is_featured=True, is_active=False)
+
+        self.assertEqual(get_faqs().count(), 2)
+        self.assertEqual(get_faqs(category=FAQ.Category.PRODUCT).count(), 1)
+        self.assertEqual(get_faqs(featured_only=True).count(), 1)
+
+    def test_page_banner_and_cta_selectors(self):
+        PageBanner.objects.create(page_key='about', title='Về Bảo Long', subtitle='Giới thiệu chung')
+        PageBanner.objects.create(page_key='hidden', title='Trang ẩn', is_active=False)
+        CTABlock.objects.create(
+            block_key='home_consult',
+            title='Cần tư vấn bảo hiểm?',
+            primary_label='Liên hệ ngay',
+            primary_url='/lien-he/',
+        )
+
+        self.assertEqual(get_page_banner('about').title, 'Về Bảo Long')
+        self.assertIsNone(get_page_banner('hidden'))
+        self.assertEqual(get_cta_block('home_consult').primary_label, 'Liên hệ ngay')
+
+    @override_settings(MAIN_HOST='localhost:8000', BCTN_HOST='bctn2025.localhost:8000', ALLOWED_HOSTS=['*'])
+    def test_home_renders_megamenu_footer_faq_and_cta(self):
+        root_menu = MenuItem.objects.create(title='Sản phẩm', url='/san-pham/', position=MenuItem.Position.HEADER)
+        sub_menu = MenuItem.objects.create(title='Xe cơ giới', url='/san-pham/xe/', position=MenuItem.Position.HEADER, parent=root_menu)
+        MenuItem.objects.create(title='TNDS Bắt buộc', url='/san-pham/xe/tnds/', position=MenuItem.Position.HEADER, parent=sub_menu)
+        MenuItem.objects.create(title='Giới thiệu', url='/gioi-thieu/', position=MenuItem.Position.FOOTER_COL1)
+
+        FAQ.objects.create(question='Làm sao yêu cầu bồi thường?', answer='Gọi hotline 1900 54 55 17.', is_featured=True)
+        CTABlock.objects.create(block_key='home_consult', title='Đăng ký tư vấn', primary_label='Gửi yêu cầu', primary_url='/lien-he/')
+        PageBanner.objects.create(page_key='bctn', title='BCTN 2025 Bảo Long', subtitle='Minh bạch & Bền vững')
+
+        res = self.client.get('/', HTTP_HOST='localhost:8000')
+        self.assertEqual(res.status_code, 200)
+        self.assertContains(res, 'TNDS Bắt buộc')
+        self.assertContains(res, 'Làm sao yêu cầu bồi thường?')
+        self.assertContains(res, 'Đăng ký tư vấn')
+        self.assertContains(res, 'Giới thiệu')
+
+        bctn_res = self.client.get('/', HTTP_HOST='bctn2025.localhost:8000')
+        self.assertEqual(bctn_res.status_code, 200)
+        self.assertContains(bctn_res, 'BCTN 2025 Bảo Long')
+
+    def test_seed_core_data_command_is_idempotent(self):
+        call_command('seed_core_data')
+        call_command('seed_core_data')
+        self.assertEqual(SiteSetting.get_solo().hotline, '1900 54 55 17')
+        self.assertTrue(MenuItem.objects.filter(position=MenuItem.Position.HEADER).exists())
+        self.assertTrue(CTABlock.objects.filter(block_key='home_consult').exists())

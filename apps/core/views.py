@@ -7,19 +7,25 @@ from django.http import FileResponse, Http404, HttpResponseForbidden, JsonRespon
 from django.shortcuts import render
 
 from .models import Banner
-from .selectors import get_active_banners
+from .selectors import get_active_banners, get_cta_block, get_faqs, get_page_banner
 
 
 def home(request):
     context = {
         'hero_banners': get_active_banners(Banner.Placement.HOME_HERO),
         'promo_banners': get_active_banners(Banner.Placement.HOME_PROMO),
+        'featured_faqs': get_faqs(featured_only=True),
+        'home_cta': get_cta_block('home_consult'),
     }
     return render(request, 'main/home.html', context)
 
 
 def bctn_home(request, year=None):
-    return render(request, 'bctn/home.html', {'bctn_year': year or 2025})
+    context = {
+        'bctn_year': year or 2025,
+        'page_banner': get_page_banner('bctn'),
+    }
+    return render(request, 'bctn/home.html', context)
 
 
 def healthz(request):

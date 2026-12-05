@@ -140,3 +140,70 @@ class Banner(models.Model):
             raise ValidationError('Banner phải có ít nhất một ảnh hoặc một video.')
         if self.start_at and self.end_at and self.start_at > self.end_at:
             raise ValidationError({'end_at': 'Thời gian kết thúc phải sau thời gian bắt đầu.'})
+
+
+class FAQ(models.Model):
+    """Câu hỏi thường gặp dùng chung trên toàn hệ thống."""
+
+    class Category(models.TextChoices):
+        GENERAL = 'general', 'Thông tin chung'
+        PRODUCT = 'product', 'Sản phẩm bảo hiểm'
+        CLAIM = 'claim', 'Bồi thường'
+        INVESTOR = 'investor', 'Quan hệ cổ đông'
+
+    category = models.CharField('Nhóm câu hỏi', max_length=30, choices=Category.choices, default=Category.GENERAL)
+    question = models.CharField('Câu hỏi', max_length=300)
+    answer = models.TextField('Câu trả lời')
+    sort_order = models.PositiveIntegerField('Thứ tự', default=0)
+    is_featured = models.BooleanField('Hiển thị nổi bật', default=False)
+    is_active = models.BooleanField('Hiển thị', default=True)
+    created_at = models.DateTimeField('Ngày tạo', auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Câu hỏi thường gặp'
+        verbose_name_plural = 'Câu hỏi thường gặp'
+        ordering = ['category', 'sort_order', 'id']
+
+    def __str__(self):
+        return self.question
+
+
+class PageBanner(models.Model):
+    """Banner đầu trang cho các trang con dùng chung."""
+
+    page_key = models.SlugField('Mã trang', max_length=80, unique=True)
+    title = models.CharField('Tiêu đề', max_length=200)
+    subtitle = models.CharField('Mô tả ngắn', max_length=300, blank=True, default='')
+    image = models.ImageField('Ảnh nền', upload_to='core/page_banners/', blank=True, null=True, validators=[validate_image_file])
+    is_active = models.BooleanField('Hiển thị', default=True)
+    updated_at = models.DateTimeField('Cập nhật lúc', auto_now=True)
+
+    class Meta:
+        verbose_name = 'Banner trang con'
+        verbose_name_plural = 'Banner trang con'
+        ordering = ['page_key']
+
+    def __str__(self):
+        return f'{self.page_key} - {self.title}'
+
+
+class CTABlock(models.Model):
+    """Khối kêu gọi hành động (CTA) dùng chung."""
+
+    block_key = models.SlugField('Mã khối CTA', max_length=80, unique=True)
+    title = models.CharField('Tiêu đề', max_length=200)
+    description = models.TextField('Nội dung ngắn', blank=True, default='')
+    primary_label = models.CharField('Nhãn nút chính', max_length=80, blank=True, default='')
+    primary_url = models.CharField('Liên kết nút chính', max_length=255, blank=True, default='')
+    secondary_label = models.CharField('Nhãn nút phụ', max_length=80, blank=True, default='')
+    secondary_url = models.CharField('Liên kết nút phụ', max_length=255, blank=True, default='')
+    is_active = models.BooleanField('Hiển thị', default=True)
+    updated_at = models.DateTimeField('Cập nhật lúc', auto_now=True)
+
+    class Meta:
+        verbose_name = 'Khối CTA'
+        verbose_name_plural = 'Khối CTA'
+        ordering = ['block_key']
+
+    def __str__(self):
+        return f'{self.block_key} - {self.title}'

@@ -1,7 +1,7 @@
 from django.db.models import Prefetch, Q
 from django.utils import timezone
 
-from .models import Banner, MenuItem, SiteSetting
+from .models import Banner, CTABlock, FAQ, MenuItem, PageBanner, SiteSetting
 
 
 def get_site_settings():
@@ -28,3 +28,20 @@ def get_active_banners(placement=Banner.Placement.HOME_HERO):
         .filter(Q(end_at__isnull=True) | Q(end_at__gte=now))
         .order_by('sort_order', '-created_at')
     )
+
+
+def get_faqs(category=None, featured_only=False):
+    qs = FAQ.objects.filter(is_active=True)
+    if category:
+        qs = qs.filter(category=category)
+    if featured_only:
+        qs = qs.filter(is_featured=True)
+    return qs.order_by('sort_order', 'id')
+
+
+def get_page_banner(page_key):
+    return PageBanner.objects.filter(page_key=page_key, is_active=True).first()
+
+
+def get_cta_block(block_key):
+    return CTABlock.objects.filter(block_key=block_key, is_active=True).first()

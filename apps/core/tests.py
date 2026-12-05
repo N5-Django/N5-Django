@@ -117,7 +117,10 @@ class PrivateFileAndGroupsTests(TestCase):
                 staff_res = client.get('/private/cv/sample.txt')
                 self.assertEqual(staff_res.status_code, 200)
                 self.assertEqual(b''.join(staff_res.streaming_content), b'secret-content')
-                staff_res.close()
+                # Close only the underlying file stream; calling staff_res.close() emits
+                # request_finished and closes Django's TestCase transaction connection on PostgreSQL.
+                if getattr(staff_res, 'file_to_stream', None):
+                    staff_res.file_to_stream.close()
 
     def test_setup_groups_command_is_idempotent(self):
         call_command('setup_groups')

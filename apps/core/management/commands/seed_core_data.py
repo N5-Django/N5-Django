@@ -1,0 +1,201 @@
+from pathlib import Path
+
+from django.core.files import File
+from django.core.management.base import BaseCommand
+
+from apps.core.models import Banner, CTABlock, FAQ, MenuItem, PageBanner, SiteSetting
+
+
+class Command(BaseCommand):
+    help = 'Khởi tạo dữ liệu mẫu chuẩn Bảo Long (SiteSetting, MenuItem, Banner, FAQ, PageBanner, CTABlock).'
+
+    def add_arguments(self, parser):
+        parser.add_argument(
+            '--media-dir',
+            type=str,
+            default='',
+            help='Đường dẫn tới thư mục Media_Upload_Cloudinary để đính kèm logo và banner.',
+        )
+
+    def handle(self, *args, **options):
+        site = SiteSetting.get_solo()
+        site.company_name = 'Tổng công ty Cổ phần Bảo hiểm Bảo Long'
+        site.company_name_en = 'Bao Long Insurance Corporation'
+        site.short_name = 'Bảo Long'
+        site.short_name_en = 'Bao Long'
+        site.slogan = 'An tâm vững bước cùng Bảo hiểm Bảo Long'
+        site.slogan_en = 'Peace of mind with Bao Long Insurance'
+        site.hotline = '1900 545517'
+        site.email = 'info@baohiembaolong.vn'
+        site.address = '185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh'
+        site.address_en = '185 Dien Bien Phu, Tan Dinh Ward, Ho Chi Minh City'
+        site.working_hours = 'Thứ 2 - Thứ 6: 08:00 - 17:00'
+        site.working_hours_en = 'Mon - Fri: 08:00 - 17:00'
+        site.footer_copyright = 'Copyright © 2022 Bao Long Insurance.'
+        site.footer_copyright_en = 'Copyright © 2022 Bao Long Insurance.'
+        site.save()
+
+        # Menu Header 11 mục chuẩn baolonginsurance.com.vn (song ngữ VI/EN)
+        header_specs = [
+            ('Trang chủ', 'Home', '/', 1, []),
+            ('Giới thiệu', 'About Us', '/gioi-thieu', 2, []),
+            ('Sản phẩm', 'Products', '/san-pham', 3, [
+                ('Sản phẩm doanh nghiệp', 'Corporate Products', '/san-pham/san-pham-doanh-nghiep', 1),
+                ('Sản phẩm cá nhân', 'Personal Products', '/san-pham/san-pham-ca-nhan', 2),
+                ('Sản phẩm trên môi trường mạng', 'Digital Products', '/san-pham/san-pham-tren-moi-truong-mang', 3),
+                ('Công bố sản phẩm mới', 'New Product Announcements', '/san-pham/cong-bo-san-pham-moi', 4),
+            ]),
+            ('Nhà đầu tư', 'Investors', '/nha-dau-tu', 4, []),
+            ('Bồi thường', 'Claims', '/boi-thuong', 5, [
+                ('Bảo hiểm Sức khỏe, Du lịch', 'Health & Travel Insurance', '/boi-thuong/suc-khoe-du-lich', 1),
+                ('Bảo hiểm Xe cơ giới', 'Motor Insurance', '/boi-thuong/xe-co-gioi', 2),
+                ('Bảo hiểm Hàng hóa', 'Cargo Insurance', '/boi-thuong/hang-hoa', 3),
+                ('Bảo hiểm Tàu thuyền', 'Marine Hull Insurance', '/boi-thuong/tau-thuyen', 4),
+                ('Bảo hiểm Tài sản Kỹ thuật', 'Property & Engineering', '/boi-thuong/tai-san-ky-thuat', 5),
+            ]),
+            ('Tuyển dụng - Đại lý', 'Careers & Agents', '/tuyen-dung-dai-ly', 6, [
+                ('Tuyển dụng', 'Careers', '/tuyen-dung-dai-ly/tuyen-dung', 1),
+                ('Đại lý', 'Agents', '/tuyen-dung-dai-ly/dai-ly', 2),
+            ]),
+            ('Mạng lưới', 'Network', '/mang-luoi', 7, []),
+            ('Tin tức - Sự kiện', 'News & Events', '/tin-tuc', 8, [
+                ('Tin nổi bật', 'Featured News', '/tin-tuc/tin-noi-bat', 1),
+                ('Tin hoạt động', 'Activities', '/tin-tuc/tin-hoat-dong', 2),
+                ('Tin công ty', 'Company News', '/tin-tuc/tin-cong-ty', 3),
+                ('Tin tức cổ đông', 'Shareholder News', '/tin-tuc/tin-tuc-co-dong', 4),
+            ]),
+            ('Liên hệ', 'Contact', '/lien-he', 9, []),
+            ('Cổng tra cứu', 'Lookup Portal', '/tra-cuu', 10, [
+                ('Tra cứu thông tin', 'Policy Lookup', '/tra-cuu/thong-tin', 1),
+                ('Tra cứu thanh toán', 'Payment Lookup', '/tra-cuu/thanh-toan', 2),
+            ]),
+            ('Chính sách', 'Policies', '/chinh-sach', 11, []),
+        ]
+        for title_vi, title_en, url, order, children in header_specs:
+            parent_item, _ = MenuItem.objects.update_or_create(
+                title=title_vi,
+                position=MenuItem.Position.HEADER,
+                parent=None,
+                defaults={'title_en': title_en, 'url': url, 'sort_order': order},
+            )
+            for c_vi, c_en, c_url, c_order in children:
+                MenuItem.objects.update_or_create(
+                    title=c_vi,
+                    position=MenuItem.Position.HEADER,
+                    parent=parent_item,
+                    defaults={'title_en': c_en, 'url': c_url, 'sort_order': c_order},
+                )
+
+        # FAQ song ngữ
+        FAQ.objects.update_or_create(
+            question='Làm thế nào để yêu cầu bồi thường bảo hiểm Bảo Long?',
+            defaults={
+                'question_en': 'How do I submit an insurance claim with Bao Long?',
+                'category': FAQ.Category.CLAIM,
+                'answer': 'Quý khách vui lòng gọi Hotline 1900 545517 hoặc nộp hồ sơ trực tuyến tại mục Bồi thường.',
+                'answer_en': 'Please call our 24/7 Hotline 1900 545517 or submit your claim online under the Claims section.',
+                'sort_order': 1,
+                'is_featured': True,
+            },
+        )
+        FAQ.objects.update_or_create(
+            question='Tôi có thể tra cứu mạng lưới chi nhánh Bảo Long ở đâu?',
+            defaults={
+                'question_en': 'Where can I find Bao Long branches and offices?',
+                'category': FAQ.Category.GENERAL,
+                'answer': 'Truy cập mục Mạng lưới trên thanh điều hướng để tìm chi nhánh và phòng giao dịch gần nhất.',
+                'answer_en': 'Visit the Network menu to locate the nearest Bao Long branch or transaction office.',
+                'sort_order': 2,
+                'is_featured': True,
+            },
+        )
+
+        # CTA & PageBanner song ngữ
+        CTABlock.objects.update_or_create(
+            block_key='home_consult',
+            defaults={
+                'title': 'Cần tư vấn gói bảo hiểm phù hợp?',
+                'title_en': 'Need advice on the right insurance plan?',
+                'description': 'Đội ngũ chuyên viên Bảo Long sẵn sàng hỗ trợ 24/7 qua hotline 1900 545517.',
+                'description_en': 'Our Bao Long specialists are ready to support you 24/7 via hotline 1900 545517.',
+                'primary_label': 'Đăng ký tư vấn',
+                'primary_label_en': 'Request Consultation',
+                'primary_url': '/lien-he/',
+                'secondary_label': 'Xem sản phẩm',
+                'secondary_label_en': 'Explore Products',
+                'secondary_url': '/san-pham/',
+            },
+        )
+        PageBanner.objects.update_or_create(
+            page_key='bctn',
+            defaults={
+                'title': 'Bước vào kỉ nguyên mới',
+                'title_en': 'Stepping into a New Era',
+                'subtitle': 'Minh bạch quản trị — Phát triển bền vững cùng Tổng công ty Cổ phần Bảo hiểm Bảo Long.',
+                'subtitle_en': 'Transparent Governance — Sustainable Growth with Bao Long Insurance Corporation.',
+            },
+        )
+
+        # Cập nhật bản dịch tiếng Anh cho các Banner hiện có
+        banner_en_map = {
+            'Bảo hiểm Nhà tư nhân': ('Homeowners Insurance', 'Protect your home against fire and natural disasters.'),
+            'Bảo hiểm Sức khỏe Toàn diện': ('Comprehensive Health Insurance', 'Complete health protection for you and your family.'),
+            'Bảo hiểm Xe Ô tô Bảo Long': ('Auto Insurance', 'Peace of mind on every journey with fast roadside assistance.'),
+            'Bảo hiểm Du lịch Quốc tế & Nội địa': ('Travel Insurance', 'Explore the world with comprehensive travel protection.'),
+            'Bảo hiểm Sức khỏe Cao cấp': ('Premier Health Insurance', 'Priority healthcare at leading partner hospitals.'),
+            'Bảo hiểm Bình An': ('Personal Accident Insurance', 'Strong financial protection for your family against unexpected events.'),
+            'Bảo hiểm Hàng hóa Xuất nhập khẩu': ('Cargo Insurance', 'Protect your supply chain across all transport routes.'),
+            'Bảo hiểm Xe máy': ('Motorcycle Insurance', 'Simple procedures, affordable premiums, nationwide protection.'),
+        }
+        for title_vi, (title_en, sub_en) in banner_en_map.items():
+            Banner.objects.filter(title=title_vi).update(
+                title_en=title_en,
+                subtitle_en=sub_en,
+                cta_label_en='Learn more',
+            )
+
+        # Đính kèm logo/banner nếu có --media-dir
+        media_dir_str = (options.get('media_dir') or '').strip()
+        if media_dir_str:
+            media_dir = Path(media_dir_str)
+            logo_path = media_dir / 'logo' / 'logo.png'
+            logo_white_path = media_dir / 'logo' / 'logo-vang-kim.png'
+            favicon_path = media_dir / 'logo' / 'favicon.ico'
+            if logo_path.is_file() and not site.logo:
+                with logo_path.open('rb') as f:
+                    site.logo.save('logo.png', File(f), save=True)
+            if logo_white_path.is_file() and not site.logo_white:
+                with logo_white_path.open('rb') as f:
+                    site.logo_white.save('logo-vang-kim.png', File(f), save=True)
+            if favicon_path.is_file() and not site.favicon:
+                with favicon_path.open('rb') as f:
+                    site.favicon.save('favicon.ico', File(f), save=True)
+
+            banner_specs = [
+                (Banner.Placement.HOME_HERO, 'Bảo hiểm Nhà tư nhân', 'Che chở tổ ấm trước rủi ro cháy nổ, thiên tai.', 'banner-nha.jpg', 0),
+                (Banner.Placement.HOME_HERO, 'Bảo hiểm Sức khỏe Toàn diện', 'Bảo vệ toàn diện cho bạn và gia đình trước mọi rủi ro.', 'banner-suc-khoe-toan-dien.jpg', 1),
+                (Banner.Placement.HOME_HERO, 'Bảo hiểm Xe Ô tô Bảo Long', 'An tâm trên mọi hành trình với dịch vụ cứu hộ và bồi thường nhanh chóng.', 'banner-xe-o-to.jpg', 2),
+                (Banner.Placement.HOME_HERO, 'Bảo hiểm Du lịch Quốc tế & Nội địa', 'Tự tin khám phá thế giới với gói bảo vệ hành trình toàn diện.', 'banner-du-lich.jpg', 3),
+                (Banner.Placement.HOME_PROMO, 'Bảo hiểm Sức khỏe Cao cấp', 'Đặc quyền chăm sóc y tế tại hệ thống bệnh viện hàng đầu.', 'banner-suc-khoe-cao-cap.jpg', 1),
+                (Banner.Placement.HOME_PROMO, 'Bảo hiểm Bình An', 'Điểm tựa tài chính vững chắc cho gia đình trước biến cố.', 'banner-binh-an.jpg', 2),
+                (Banner.Placement.HOME_PROMO, 'Bảo hiểm Hàng hóa Xuất nhập khẩu', 'Bảo vệ chuỗi cung ứng doanh nghiệp trên mọi tuyến vận tải.', 'banner-hang-hoa.jpg', 3),
+                (Banner.Placement.HOME_PROMO, 'Bảo hiểm Xe máy', 'Thủ tục nhanh gọn, chi phí hợp lý, bảo vệ mọi nẻo đường.', 'banner-xe-may.jpg', 4),
+            ]
+            for placement, title, subtitle, filename, order in banner_specs:
+                img_path = media_dir / 'banners' / filename
+                if img_path.is_file():
+                    banner, created = Banner.objects.get_or_create(
+                        title=title,
+                        placement=placement,
+                        defaults={
+                            'subtitle': subtitle,
+                            'cta_label': 'Tìm hiểu ngay',
+                            'cta_url': '/san-pham/',
+                            'sort_order': order,
+                        },
+                    )
+                    if created or not banner.image:
+                        with img_path.open('rb') as f:
+                            banner.image.save(filename, File(f), save=True)
+
+        self.stdout.write(self.style.SUCCESS('Đã đồng bộ dữ liệu mẫu Bảo Long (song ngữ VI/EN) thành công.'))

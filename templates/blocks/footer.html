@@ -1,0 +1,79 @@
+{% load static %}
+<footer class="bl-footer">
+  <div class="bl-container">
+    <div class="bl-footer__grid bl-footer__grid--5col">
+      <div>
+        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}About Us{% else %}Giới thiệu{% endif %}</h4>
+        <ul class="bl-footer__list">
+          <li><a href="/gioi-thieu">{% if LANGUAGE_CODE == 'en' %}Company Overview{% else %}Giới thiệu chung về công ty{% endif %}</a></li>
+          <li><a href="/gioi-thieu#tam-nhin">{% if LANGUAGE_CODE == 'en' %}Vision - Mission - Core Values{% else %}Tầm nhìn - Sứ mệnh - Giá trị cốt lõi{% endif %}</a></li>
+          <li><a href="/gioi-thieu#lich-su">{% if LANGUAGE_CODE == 'en' %}History{% else %}Lịch sử hình thành{% endif %}</a></li>
+          <li><a href="/gioi-thieu#co-cau">{% if LANGUAGE_CODE == 'en' %}Organization Chart{% else %}Cơ cấu tổ chức{% endif %}</a></li>
+          <li><a href="/gioi-thieu#thanh-tuu">{% if LANGUAGE_CODE == 'en' %}Achievements{% else %}Thành tựu đạt được{% endif %}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Products{% else %}Sản phẩm{% endif %}</h4>
+        <ul class="bl-footer__list">
+          <li><a href="/san-pham/san-pham-doanh-nghiep">{% if LANGUAGE_CODE == 'en' %}Corporate Products{% else %}Sản phẩm doanh nghiệp{% endif %}</a></li>
+          <li><a href="/san-pham/san-pham-ca-nhan">{% if LANGUAGE_CODE == 'en' %}Personal Products{% else %}Sản phẩm cá nhân{% endif %}</a></li>
+          <li><a href="/san-pham/suc-khoe">{% if LANGUAGE_CODE == 'en' %}Health Insurance{% else %}Bảo hiểm Sức khỏe{% endif %}</a></li>
+          <li><a href="/san-pham/du-lich">{% if LANGUAGE_CODE == 'en' %}International Travel{% else %}Bảo hiểm Du lịch quốc tế{% endif %}</a></li>
+          <li><a href="/san-pham/xe-may">{% if LANGUAGE_CODE == 'en' %}Motorcycle Insurance{% else %}Bảo hiểm Xe máy{% endif %}</a></li>
+          <li><a href="/san-pham/o-to">{% if LANGUAGE_CODE == 'en' %}Auto Insurance{% else %}Bảo hiểm Ô tô{% endif %}</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Investors{% else %}Nhà đầu tư{% endif %}</h4>
+        <ul class="bl-footer__list">
+          <li><a href="/nha-dau-tu#bctc">{% if LANGUAGE_CODE == 'en' %}Financial Statements{% else %}Báo cáo tài chính{% endif %}</a></li>
+          <li><a href="{% if site_mode == 'bctn' %}/{% else %}{% url 'bctn_home_fallback' %}{% endif %}">{% if LANGUAGE_CODE == 'en' %}Annual Report{% else %}Báo cáo thường niên{% endif %}</a></li>
+          <li><a href="/nha-dau-tu#co-dong">{% if LANGUAGE_CODE == 'en' %}Shareholder Info{% else %}Thông tin Cổ đông{% endif %}</a></li>
+          <li><a href="/nha-dau-tu#quan-tri-rui-ro">{% if LANGUAGE_CODE == 'en' %}Risk Governance Report{% else %}Báo cáo quản trị rủi ro{% endif %}</a></li>
+          <li><a href="/nha-dau-tu#dieu-le">{% if LANGUAGE_CODE == 'en' %}Charter{% else %}Điều lệ{% endif %}</a></li>
+          {% for item in footer_col1_menus %}
+            <li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Claims{% else %}Bồi thường{% endif %}</h4>
+        <ul class="bl-footer__list">
+          <li><a href="/boi-thuong">{% if LANGUAGE_CODE == 'en' %}Claim Settlement{% else %}Giải quyết quyền lợi bảo hiểm{% endif %}</a></li>
+          <li><a href="/boi-thuong/suc-khoe-du-lich">{% if LANGUAGE_CODE == 'en' %}Health & Travel{% else %}Bảo hiểm Sức khỏe, Du lịch{% endif %}</a></li>
+          <li><a href="/boi-thuong/xe-co-gioi">{% if LANGUAGE_CODE == 'en' %}Motor Insurance{% else %}Bảo hiểm Xe cơ giới{% endif %}</a></li>
+          <li><a href="/boi-thuong/hang-hoa">{% if LANGUAGE_CODE == 'en' %}Cargo Insurance{% else %}Bảo hiểm Hàng hóa{% endif %}</a></li>
+          <li><a href="/boi-thuong/tau-thuyen">{% if LANGUAGE_CODE == 'en' %}Marine Hull{% else %}Bảo hiểm Tàu thuyền{% endif %}</a></li>
+          <li><a href="/boi-thuong/tai-san-ky-thuat">{% if LANGUAGE_CODE == 'en' %}Property & Engineering{% else %}Bảo hiểm Tài sản Kỹ thuật{% endif %}</a></li>
+          {% for item in footer_col2_menus %}
+            <li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div>
+        {% if site_settings.logo_white %}
+          <img src="{{ site_settings.logo_white.url }}" alt="{{ site_settings.short_name }}" class="bl-footer__logo" />
+        {% else %}
+          <img src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" class="bl-footer__logo" />
+        {% endif %}
+        <h4 class="bl-footer__heading">{{ site_settings.company_name|default:"TỔNG CÔNG TY CỔ PHẦN BẢO HIỂM BẢO LONG" }}</h4>
+        <p>{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</p>
+        <p>Điện thoại: +84 028 3823 9219<br/>Hotline: <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong><br/>Email: {{ site_settings.email|default:"info@baohiembaolong.vn" }}</p>
+        <p class="bl-footer__license">GIẤY PHÉP THÀNH LẬP VÀ HOẠT ĐỘNG: 71GP/KDBH · Ngày cấp: 15/04/2014 · Cấp tại: Hà Nội · Nơi cấp: Bộ Tài Chính</p>
+      </div>
+    </div>
+
+    <div class="bl-footer__bottom">
+      <span>{{ site_settings.footer_copyright|default:"Copyright © 2022 Bao Long Insurance." }}</span>
+      <span>
+        {% if site_settings.facebook_url %}<a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
+        {% if site_settings.youtube_url %} · <a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener">YouTube</a>{% endif %}
+        {% if site_settings.linkedin_url %} · <a href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+      </span>
+    </div>
+  </div>
+</footer>

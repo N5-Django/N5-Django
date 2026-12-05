@@ -1,0 +1,64 @@
+{% extends "main/base.html" %}
+
+{% block full_width_top %}
+  {% include "blocks/hero_slider.html" with hero_banners=hero_banners %}
+{% endblock %}
+
+{% block content %}
+  {% if promo_banners %}
+    {% include "blocks/promo_grid.html" with promo_banners=promo_banners promo_title="Sản phẩm nổi bật" promo_title_en="Featured Products" %}
+  {% endif %}
+
+  <section class="bl-section">
+    <div class="bl-section__head">
+      <div>
+        <h2 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}INSURANCE BY NEED{% else %}BẢO HIỂM THEO NHU CẦU{% endif %}</h2>
+        <p class="bl-section__desc">{% if LANGUAGE_CODE == 'en' %}Choose tailored protection plans for individuals, families, and businesses.{% else %}Lựa chọn giải pháp bảo vệ phù hợp cho cá nhân, gia đình và doanh nghiệp.{% endif %}</p>
+      </div>
+    </div>
+    <div class="bl-need-grid">
+      <article class="bl-card-3d bl-need-card">
+        <div class="bl-card-3d__body">
+          <span class="bl-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Individual Customers{% else %}Khách hàng cá nhân{% endif %}</span>
+          <h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Personal Products{% else %}Sản phẩm cá nhân{% endif %}</h3>
+          <p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Health, Auto, Motorcycle, Homeowners, International Travel, and Personal Accident Insurance.{% else %}Bảo hiểm Sức khỏe, Xe ô tô, Xe máy, Nhà tư nhân, Du lịch quốc tế và Tai nạn con người.{% endif %}</p>
+          <a href="/san-pham/san-pham-ca-nhan" class="bl-card-3d__link">{% if LANGUAGE_CODE == 'en' %}Explore Personal Products →{% else %}Khám phá sản phẩm cá nhân →{% endif %}</a>
+        </div>
+      </article>
+      <article class="bl-card-3d bl-need-card">
+        <div class="bl-card-3d__body">
+          <span class="bl-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Corporate Customers{% else %}Khách hàng doanh nghiệp{% endif %}</span>
+          <h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Corporate Products{% else %}Sản phẩm doanh nghiệp{% endif %}</h3>
+          <p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Property & Engineering, Marine Cargo, Hull, and Professional Liability Insurance.{% else %}Bảo hiểm Tài sản Kỹ thuật, Hàng hóa xuất nhập khẩu, Tàu thuyền và Trách nhiệm nghề nghiệp.{% endif %}</p>
+          <a href="/san-pham/san-pham-doanh-nghiep" class="bl-card-3d__link">{% if LANGUAGE_CODE == 'en' %}Explore Corporate Products →{% else %}Khám phá sản phẩm doanh nghiệp →{% endif %}</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="bl-section">
+    <div class="bl-section__head">
+      <div>
+        <h2 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}CERTIFICATIONS & AWARDS{% else %}CHỨNG NHẬN - GIẢI THƯỞNG{% endif %}</h2>
+        <p class="bl-section__desc">{% if LANGUAGE_CODE == 'en' %}Over 30 years of trusted non-life insurance excellence in Vietnam.{% else %}Khẳng định uy tín thương hiệu Bảo hiểm Bảo Long hơn 30 năm đồng hành cùng khách hàng.{% endif %}</p>
+      </div>
+    </div>
+    <div class="bl-promo-grid">
+      <div class="bl-card-3d"><div class="bl-card-3d__body"><h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Top 10 Prestigious Non-Life Insurers{% else %}Top 10 Doanh nghiệp Bảo hiểm Phi nhân thọ uy tín{% endif %}</h3><p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Strong financial capacity and fast, transparent claim settlement.{% else %}Năng lực tài chính vững mạnh và dịch vụ bồi thường nhanh chóng, minh bạch.{% endif %}</p></div></div>
+      <div class="bl-card-3d"><div class="bl-card-3d__body"><h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Vietnam Strong Brand{% else %}Thương hiệu mạnh Việt Nam{% endif %}</h3><p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Recognized for innovation and digital transformation in customer care.{% else %}Ghi nhận đổi mới sáng tạo và chuyển đổi số trong phục vụ khách hàng.{% endif %}</p></div></div>
+      <div class="bl-card-3d"><div class="bl-card-3d__body"><h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}24/7 Claim Assistance{% else %}Giải pháp Bồi thường 24/7{% endif %}</h3><p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Nationwide network of claim surveyors and partner hospitals across 63 provinces.{% else %}Mạng lưới giám định và đối tác y tế phủ khắp 63 tỉnh thành.{% endif %}</p></div></div>
+    </div>
+  </section>
+
+  {% if featured_faqs %}
+    {% if LANGUAGE_CODE == 'en' %}
+      {% include "blocks/faq_accordion.html" with faqs=featured_faqs faq_title="Frequently Asked Questions" %}
+    {% else %}
+      {% include "blocks/faq_accordion.html" with faqs=featured_faqs faq_title="Câu hỏi thường gặp" %}
+    {% endif %}
+  {% endif %}
+
+  {% if home_cta %}
+    {% include "blocks/cta_block.html" with cta_block=home_cta %}
+  {% endif %}
+{% endblock %}

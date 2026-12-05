@@ -3,36 +3,36 @@
   <div class="bl-container">
     <div class="bl-footer__grid bl-footer__grid--5col">
       <div>
-        <h4 class="bl-footer__heading">Giới thiệu</h4>
+        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}About Us{% else %}Giới thiệu{% endif %}</h4>
         <ul class="bl-footer__list">
-          <li><a href="/gioi-thieu">Giới thiệu chung về công ty</a></li>
-          <li><a href="/gioi-thieu#tam-nhin">Tầm nhìn - Sứ mệnh - Giá trị cốt lõi</a></li>
-          <li><a href="/gioi-thieu#lich-su">Lịch sử hình thành</a></li>
-          <li><a href="/gioi-thieu#co-cau">Cơ cấu tổ chức</a></li>
-          <li><a href="/gioi-thieu#thanh-tuu">Thành tựu đạt được</a></li>
+          <li><a href="/gioi-thieu">{% if LANGUAGE_CODE == 'en' %}Company Overview{% else %}Giới thiệu chung về công ty{% endif %}</a></li>
+          <li><a href="/gioi-thieu#tam-nhin">{% if LANGUAGE_CODE == 'en' %}Vision - Mission - Core Values{% else %}Tầm nhìn - Sứ mệnh - Giá trị cốt lõi{% endif %}</a></li>
+          <li><a href="/gioi-thieu#lich-su">{% if LANGUAGE_CODE == 'en' %}History{% else %}Lịch sử hình thành{% endif %}</a></li>
+          <li><a href="/gioi-thieu#co-cau">{% if LANGUAGE_CODE == 'en' %}Organization Chart{% else %}Cơ cấu tổ chức{% endif %}</a></li>
+          <li><a href="/gioi-thieu#thanh-tuu">{% if LANGUAGE_CODE == 'en' %}Achievements{% else %}Thành tựu đạt được{% endif %}</a></li>
         </ul>
       </div>
 
       <div>
-        <h4 class="bl-footer__heading">Sản phẩm</h4>
+        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Products{% else %}Sản phẩm{% endif %}</h4>
         <ul class="bl-footer__list">
-          <li><a href="/san-pham/san-pham-doanh-nghiep">Sản phẩm doanh nghiệp</a></li>
-          <li><a href="/san-pham/san-pham-ca-nhan">Sản phẩm cá nhân</a></li>
-          <li><a href="/san-pham/suc-khoe">Bảo hiểm Sức khỏe</a></li>
-          <li><a href="/san-pham/du-lich">Bảo hiểm Du lịch quốc tế</a></li>
-          <li><a href="/san-pham/xe-may">Bảo hiểm Xe máy</a></li>
-          <li><a href="/san-pham/o-to">Bảo hiểm Ô tô</a></li>
+          <li><a href="/san-pham/san-pham-doanh-nghiep">{% if LANGUAGE_CODE == 'en' %}Corporate Products{% else %}Sản phẩm doanh nghiệp{% endif %}</a></li>
+          <li><a href="/san-pham/san-pham-ca-nhan">{% if LANGUAGE_CODE == 'en' %}Personal Products{% else %}Sản phẩm cá nhân{% endif %}</a></li>
+          <li><a href="/san-pham/suc-khoe">{% if LANGUAGE_CODE == 'en' %}Health Insurance{% else %}Bảo hiểm Sức khỏe{% endif %}</a></li>
+          <li><a href="/san-pham/du-lich">{% if LANGUAGE_CODE == 'en' %}International Travel{% else %}Bảo hiểm Du lịch quốc tế{% endif %}</a></li>
+          <li><a href="/san-pham/xe-may">{% if LANGUAGE_CODE == 'en' %}Motorcycle Insurance{% else %}Bảo hiểm Xe máy{% endif %}</a></li>
+          <li><a href="/san-pham/o-to">{% if LANGUAGE_CODE == 'en' %}Auto Insurance{% else %}Bảo hiểm Ô tô{% endif %}</a></li>
         </ul>
       </div>
 
       <div>
-        <h4 class="bl-footer__heading">Nhà đầu tư</h4>
+        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Investors{% else %}Nhà đầu tư{% endif %}</h4>
         <ul class="bl-footer__list">
-          <li><a href="/nha-dau-tu#bctc">Báo cáo tài chính</a></li>
-          <li><a href="{% if site_mode == 'bctn' %}/{% else %}{% url 'bctn_home_fallback' %}{% endif %}">Báo cáo thường niên</a></li>
-          <li><a href="/nha-dau-tu#co-dong">Thông tin Cổ đông</a></li>
-          <li><a href="/nha-dau-tu#quan-tri-rui-ro">Báo cáo quản trị rủi ro</a></li>
-          <li><a href="/nha-dau-tu#dieu-le">Điều lệ</a></li>
+          <li><a href="/nha-dau-tu#bctc">{% if LANGUAGE_CODE == 'en' %}Financial Statements{% else %}Báo cáo tài chính{% endif %}</a></li>
+          <li><a href="{% if site_mode == 'bctn' %}/{% else %}{% url 'bctn_home_fallback' %}{% endif %}">{% if LANGUAGE_CODE == 'en' %}Annual Report{% else %}Báo cáo thường niên{% endif %}</a></li>
+          <li><a href="/nha-dau-tu#co-dong">{% if LANGUAGE_CODE == 'en' %}Shareholder Info{% else %}Thông tin Cổ đông{% endif %}</a></li>
+          <li><a href="/nha-dau-tu#quan-tri-rui-ro">{% if LANGUAGE_CODE == 'en' %}Risk Governance Report{% else %}Báo cáo quản trị rủi ro{% endif %}</a></li>
+          <li><a href="/nha-dau-tu#dieu-le">{% if LANGUAGE_CODE == 'en' %}Charter{% else %}Điều lệ{% endif %}</a></li>
           {% for item in footer_col1_menus %}
             <li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
           {% endfor %}
@@ -40,14 +40,14 @@
       </div>
 
       <div>
-        <h4 class="bl-footer__heading">Bồi thường</h4>
+        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Claims{% else %}Bồi thường{% endif %}</h4>
         <ul class="bl-footer__list">
-          <li><a href="/boi-thuong">Giải quyết quyền lợi bảo hiểm</a></li>
-          <li><a href="/boi-thuong/suc-khoe-du-lich">Bảo hiểm Sức khỏe, Du lịch</a></li>
-          <li><a href="/boi-thuong/xe-co-gioi">Bảo hiểm Xe cơ giới</a></li>
-          <li><a href="/boi-thuong/hang-hoa">Bảo hiểm Hàng hóa</a></li>
-          <li><a href="/boi-thuong/tau-thuyen">Bảo hiểm Tàu thuyền</a></li>
-          <li><a href="/boi-thuong/tai-san-ky-thuat">Bảo hiểm Tài sản Kỹ thuật</a></li>
+          <li><a href="/boi-thuong">{% if LANGUAGE_CODE == 'en' %}Claim Settlement{% else %}Giải quyết quyền lợi bảo hiểm{% endif %}</a></li>
+          <li><a href="/boi-thuong/suc-khoe-du-lich">{% if LANGUAGE_CODE == 'en' %}Health & Travel{% else %}Bảo hiểm Sức khỏe, Du lịch{% endif %}</a></li>
+          <li><a href="/boi-thuong/xe-co-gioi">{% if LANGUAGE_CODE == 'en' %}Motor Insurance{% else %}Bảo hiểm Xe cơ giới{% endif %}</a></li>
+          <li><a href="/boi-thuong/hang-hoa">{% if LANGUAGE_CODE == 'en' %}Cargo Insurance{% else %}Bảo hiểm Hàng hóa{% endif %}</a></li>
+          <li><a href="/boi-thuong/tau-thuyen">{% if LANGUAGE_CODE == 'en' %}Marine Hull{% else %}Bảo hiểm Tàu thuyền{% endif %}</a></li>
+          <li><a href="/boi-thuong/tai-san-ky-thuat">{% if LANGUAGE_CODE == 'en' %}Property & Engineering{% else %}Bảo hiểm Tài sản Kỹ thuật{% endif %}</a></li>
           {% for item in footer_col2_menus %}
             <li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
           {% endfor %}

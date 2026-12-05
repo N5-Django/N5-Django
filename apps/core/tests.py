@@ -178,6 +178,17 @@ class CommonBlocksAndSelectorsTests(TestCase):
     def test_seed_core_data_command_is_idempotent(self):
         call_command('seed_core_data')
         call_command('seed_core_data')
-        self.assertEqual(SiteSetting.get_solo().hotline, '1900 54 55 17')
+        self.assertEqual(SiteSetting.get_solo().hotline, '1900 545517')
         self.assertTrue(MenuItem.objects.filter(position=MenuItem.Position.HEADER).exists())
         self.assertTrue(CTABlock.objects.filter(block_key='home_consult').exists())
+
+        en_res = self.client.get('/en/')
+        self.assertEqual(en_res.status_code, 200)
+        self.assertContains(en_res, 'INSURANCE BY NEED')
+        self.assertContains(en_res, 'Products')
+
+        # Kiểm tra chuyển từ EN (/en/) về VI (/) không bị kẹt ở /en/
+        self.assertContains(en_res, 'name="next" value="/"')
+        back_vi = self.client.post('/i18n/setlang/', {'language': 'vi', 'next': '/'})
+        self.assertEqual(back_vi.status_code, 302)
+        self.assertEqual(back_vi.headers.get('Location'), '/')

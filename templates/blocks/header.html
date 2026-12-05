@@ -5,16 +5,16 @@
     <div class="bl-container bl-header-top__inner">
       <a href="{% url 'home' %}" class="bl-brand">
         {% if site_settings.logo_white %}
-          <img src="{{ site_settings.logo_white.url }}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" />
+          <img src="{{ site_settings.logo_white.url }}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" style="height:46px;width:auto;" />
         {% else %}
-          <img src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" />
+          <img src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" style="height:46px;width:auto;" />
         {% endif %}
       </a>
 
       <div class="bl-header-top__right">
         <form action="/san-pham/" method="get" class="bl-search-box" role="search">
-          <input type="text" name="q" placeholder="Tìm kiếm" aria-label="Tìm kiếm" />
-          <button type="submit" aria-label="Tìm">🔍</button>
+          <input type="text" name="q" placeholder="{% if LANGUAGE_CODE == 'en' %}Search{% else %}Tìm kiếm{% endif %}" aria-label="Search" />
+          <button type="submit" aria-label="Search">🔍</button>
         </form>
 
         <a href="tel:1900545517" class="bl-hotline-pill">
@@ -24,12 +24,12 @@
 
         <form action="{% url 'set_language' %}" method="post" class="bl-lang-form bl-lang-form--light">
           {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}" />
+          <input type="hidden" name="next" value="{% if request.path|slice:':4' == '/en/' %}{{ request.get_full_path|slice:'3:'|default:'/' }}{% else %}{{ request.get_full_path }}{% endif %}" />
           <button type="submit" name="language" value="vi" class="bl-lang-btn {% if LANGUAGE_CODE == 'vi' %}is-active{% endif %}">VN</button>
           <button type="submit" name="language" value="en" class="bl-lang-btn {% if LANGUAGE_CODE == 'en' %}is-active{% endif %}">EN</button>
         </form>
 
-        <a href="{% url 'bctn_home_fallback' %}" class="bl-switch-pill">BCTN</a>
+        <a href="{% url 'bctn_home_fallback' %}" class="bl-switch-pill">{% if LANGUAGE_CODE == 'en' %}Annual Report{% else %}BCTN{% endif %}</a>
         <a href="{% url 'admin:index' %}" class="bl-switch-pill">Admin</a>
       </div>
     </div>

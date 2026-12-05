@@ -1,0 +1,30 @@
+{% if promo_banners %}
+  <section class="bl-section">
+    <div class="bl-section__head">
+      <div>
+        <h2 class="bl-section__title">{{ promo_title|default:"Giải pháp bảo hiểm nổi bật" }}</h2>
+        <p class="bl-section__desc">Các gói bảo vệ toàn diện dành cho cá nhân, gia đình và doanh nghiệp.</p>
+      </div>
+    </div>
+    <div class="bl-promo-grid">
+      {% for item in promo_banners %}
+        <article class="bl-card-3d">
+          {% if item.image %}
+            <div class="bl-card-3d__media">
+              <img src="{{ item.image.url }}" alt="{{ item.title }}" loading="lazy" />
+            </div>
+          {% endif %}
+          <div class="bl-card-3d__body">
+            <h3 class="bl-card-3d__title">{{ item.title }}</h3>
+            {% if item.subtitle %}
+              <p class="bl-card-3d__text">{{ item.subtitle }}</p>
+            {% endif %}
+            {% if item.cta_url %}
+              <a href="{{ item.cta_url }}" class="bl-card-3d__link">{{ item.cta_label|default:"Xem chi tiết" }} →</a>
+            {% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+{% endif %}

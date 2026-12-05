@@ -1,0 +1,20 @@
+{% if cta_block %}
+  <section class="bl-section">
+    <div class="bl-cta-box">
+      <div>
+        <h2>{{ cta_block.title }}</h2>
+        {% if cta_block.description %}
+          <p>{{ cta_block.description }}</p>
+        {% endif %}
+      </div>
+      <div class="bl-cta-box__actions">
+        {% if cta_block.primary_label and cta_block.primary_url %}
+          <a href="{{ cta_block.primary_url }}" class="bl-btn bl-btn--primary">{{ cta_block.primary_label }}</a>
+        {% endif %}
+        {% if cta_block.secondary_label and cta_block.secondary_url %}
+          <a href="{{ cta_block.secondary_url }}" class="bl-btn bl-btn--outline">{{ cta_block.secondary_label }}</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+{% endif %}

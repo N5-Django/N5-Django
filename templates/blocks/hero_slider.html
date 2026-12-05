@@ -1,0 +1,37 @@
+<section class="bl-hero-full" data-hero-carousel>
+  {% if hero_banners %}
+    {% for banner in hero_banners %}
+      <div class="bl-hero-full__slide {% if forloop.first %}is-active{% endif %}" data-hero-slide>
+        {% if banner.image %}
+          <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="bl-hero-full__img" />
+        {% else %}
+          <div class="bl-hero-full__fallback">
+            <div class="bl-container">
+              <h1>{{ banner.title }}</h1>
+              {% if banner.subtitle %}<p>{{ banner.subtitle }}</p>{% endif %}
+            </div>
+          </div>
+        {% endif %}
+      </div>
+    {% endfor %}
+
+    {% if hero_banners|length > 1 %}
+      <button type="button" class="bl-hero-full__arrow bl-hero-full__arrow--prev" data-hero-prev aria-label="Banner trước">‹</button>
+      <button type="button" class="bl-hero-full__arrow bl-hero-full__arrow--next" data-hero-next aria-label="Banner tiếp theo">›</button>
+      <div class="bl-hero-full__dots">
+        {% for banner in hero_banners %}
+          <button type="button" class="bl-hero__dot {% if forloop.first %}is-active{% endif %}" data-hero-dot aria-label="Slide {{ forloop.counter }}"></button>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% else %}
+    <div class="bl-hero-full__slide is-active">
+      <div class="bl-hero-full__fallback">
+        <div class="bl-container">
+          <h1>{{ site_settings.company_name|default:"Tổng công ty Cổ phần Bảo hiểm Bảo Long" }}</h1>
+          <p>{{ site_settings.slogan|default:"Vững nền tảng - Sáng tương lai" }}</p>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</section>

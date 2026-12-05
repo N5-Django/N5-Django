@@ -2,7 +2,7 @@ from django.contrib import admin
 from django.contrib.admin.models import LogEntry
 from modeltranslation.admin import TranslationAdmin
 
-from .models import Banner, MenuItem, SiteSetting
+from .models import Banner, CTABlock, FAQ, MenuItem, PageBanner, SiteSetting
 
 
 @admin.register(SiteSetting)
@@ -31,6 +31,30 @@ class BannerAdmin(TranslationAdmin):
     list_filter = ('placement', 'is_active')
     list_editable = ('sort_order', 'is_active')
     search_fields = ('title', 'subtitle')
+
+
+@admin.register(FAQ)
+class FAQAdmin(TranslationAdmin):
+    list_display = ('question', 'category', 'sort_order', 'is_featured', 'is_active')
+    list_filter = ('category', 'is_featured', 'is_active')
+    list_editable = ('sort_order', 'is_featured', 'is_active')
+    search_fields = ('question', 'answer')
+
+
+@admin.register(PageBanner)
+class PageBannerAdmin(TranslationAdmin):
+    list_display = ('page_key', 'title', 'is_active', 'updated_at')
+    list_filter = ('is_active',)
+    list_editable = ('is_active',)
+    search_fields = ('page_key', 'title', 'subtitle')
+
+
+@admin.register(CTABlock)
+class CTABlockAdmin(TranslationAdmin):
+    list_display = ('block_key', 'title', 'primary_label', 'is_active', 'updated_at')
+    list_filter = ('is_active',)
+    list_editable = ('is_active',)
+    search_fields = ('block_key', 'title', 'description')
 
 
 @admin.register(LogEntry)

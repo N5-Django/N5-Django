@@ -4,103 +4,154 @@
 {% block title %}{% if current_category %}{{ current_category.name }}{% elif customer_path == 'doanh-nghiep' %}{% trans "Sản phẩm doanh nghiệp" %}{% else %}{% trans "Sản phẩm cá nhân" %}{% endif %} | {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/products.css' %}?v=20261207" />
+  {% include "main/products/_head.html" %}
 {% endblock %}
 
 {% block content %}
-  {% include "blocks/page_banner.html" %}
-
-  <section class="bl-section pd-list">
-    <nav class="pd-breadcrumb" aria-label="{% trans 'Đường dẫn' %}">
-      <a href="{% url 'home' %}">{% trans "Trang chủ" %}</a>
-      <span aria-hidden="true">›</span>
-      <a href="{% url 'products:list' customer_path=customer_path %}">{% trans "Sản phẩm" %}</a>
-      {% if current_category %}
-        <span aria-hidden="true">›</span>
-        <span aria-current="page">{{ current_category.name }}</span>
-      {% endif %}
-    </nav>
-
-    <div class="pd-switch" role="tablist" aria-label="{% trans 'Nhóm khách hàng' %}">
-      <a class="pd-switch__item{% if customer_path == 'ca-nhan' %} is-active{% endif %}"
+<div class="pd-page" data-pd-page="list">
+  <section class="pd-hero" aria-labelledby="pd-hero-title">
+   <div class="pd-hero__text">
+    <nav class="pd-segment" aria-label="{% trans 'Nhóm khách hàng' %}" data-pd-reveal>
+      <a class="pd-segment__item{% if customer_path == 'ca-nhan' %} is-active{% endif %}"
          href="{% url 'products:list' customer_path='ca-nhan' %}"
          {% if customer_path == 'ca-nhan' %}aria-current="page"{% endif %}>{% trans "Cá nhân" %}</a>
-      <a class="pd-switch__item{% if customer_path == 'doanh-nghiep' %} is-active{% endif %}"
+      <a class="pd-segment__item{% if customer_path == 'doanh-nghiep' %} is-active{% endif %}"
          href="{% url 'products:list' customer_path='doanh-nghiep' %}"
          {% if customer_path == 'doanh-nghiep' %}aria-current="page"{% endif %}>{% trans "Doanh nghiệp" %}</a>
+    </nav>
+
+    <div class="pd-hero__head">
+      <h1 class="pd-display" id="pd-hero-title" data-pd-split>
+        {% if page_banner.title %}{{ page_banner.title }}{% elif customer_path == 'doanh-nghiep' %}{% trans "Doanh nghiệp vững vàng." %}{% else %}{% trans "Bảo vệ điều bạn quý nhất." %}{% endif %}
+      </h1>
+      <p class="pd-lead" data-pd-reveal style="--pd-i:2">
+        {% if page_banner.subtitle %}{{ page_banner.subtitle }}{% elif customer_path == 'doanh-nghiep' %}{% trans "Giải pháp bảo hiểm cho tài sản, hàng hóa và hoạt động của doanh nghiệp, tư vấn theo nhu cầu từng đơn vị." %}{% else %}{% trans "Chọn điều bạn muốn bảo vệ, xem quyền lợi và tài liệu, rồi mua online hoặc để chuyên viên Bảo Long tư vấn." %}{% endif %}
+      </p>
     </div>
 
-    <div class="pd-layout">
-      <aside class="pd-filter" aria-label="{% trans 'Danh mục sản phẩm' %}">
-        <h2 class="pd-filter__title">{% trans "Danh mục" %}</h2>
-        <ul class="pd-filter__list">
-          <li>
-            <a class="pd-filter__link{% if not current_category %} is-active{% endif %}"
-               href="{% url 'products:list' customer_path=customer_path %}">{% trans "Tất cả sản phẩm" %}</a>
-          </li>
-          {% for category in categories %}
-            <li>
-              <a class="pd-filter__link pd-filter__link--group{% if current_category == category %} is-active{% endif %}"
-                 href="?danh-muc={{ category.slug }}">{{ category.name }}</a>
-              {% if category.active_children %}
-                <ul class="pd-filter__sublist">
-                  {% for child in category.active_children %}
-                    <li>
-                      <a class="pd-filter__link{% if current_category == child %} is-active{% endif %}"
-                         href="?danh-muc={{ child.slug }}">{{ child.name }}</a>
-                    </li>
-                  {% endfor %}
-                </ul>
+    <nav class="pd-chooser" aria-labelledby="pd-chooser-q" data-pd-chooser data-pd-reveal style="--pd-i:3">
+      <h2 class="pd-chooser__question" id="pd-chooser-q">{% trans "Bạn muốn bảo vệ điều gì?" %}</h2>
+      <ul class="pd-chooser__list">
+        <li>
+          <a class="pd-chooser__link{% if not current_category %} is-active{% endif %}" data-pd-filter
+             href="{% url 'products:list' customer_path=customer_path %}"
+             {% if not current_category %}aria-current="page"{% endif %}>{% trans "Tất cả" %}</a>
+        </li>
+        {% for category in categories %}
+          {% if category.active_children %}
+            {% for child in category.active_children %}
+              {% if child.product_count %}
+                <li>
+                  <a class="pd-chooser__link{% if current_category == child %} is-active{% endif %}" data-pd-filter
+                     href="{% url 'products:list' customer_path=customer_path %}?danh-muc={{ child.slug }}"
+                     {% if current_category == child %}aria-current="page"{% endif %}>
+                    {{ child.name }}<span class="pd-chooser__count" aria-label="{% blocktrans count n=child.product_count %}{{ n }} sản phẩm{% plural %}{{ n }} sản phẩm{% endblocktrans %}">{{ child.product_count }}</span>
+                  </a>
+                </li>
               {% endif %}
-            </li>
-          {% endfor %}
-        </ul>
-      </aside>
-
-      <div class="pd-results">
-        {% if current_category and current_category.description %}
-          <p class="bl-section__desc">{{ current_category.description }}</p>
-        {% endif %}
-
-        {% if products %}
-          <div class="pd-grid">
-            {% for product in products %}
-              <article class="pd-card">
-                <a class="pd-card__media" href="{{ product.get_absolute_url }}" tabindex="-1" aria-hidden="true">
-                  {% if product.thumbnail %}
-                    <img src="{{ product.thumbnail.url }}" alt="" loading="lazy" />
-                  {% endif %}
-                </a>
-                <div class="pd-card__body">
-                  <span class="pd-card__category">{{ product.category.name }}</span>
-                  <h3 class="pd-card__title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
-                  {% if product.summary %}<p class="pd-card__text">{{ product.summary|truncatewords:24 }}</p>{% endif %}
-                  <div class="pd-card__actions">
-                    <a class="pd-card__link" href="{{ product.get_absolute_url }}">{% trans "Xem chi tiết" %} →</a>
-                    {% if product.is_online_sale and product.buy_url %}
-                      <a class="bl-btn bl-btn--primary pd-card__buy" href="{{ product.buy_url }}" target="_blank" rel="noopener">{% trans "Mua online" %}</a>
-                    {% endif %}
-                  </div>
-                </div>
-              </article>
             {% endfor %}
-          </div>
-
-          {% if is_paginated %}
-            <nav class="pd-pagination" aria-label="{% trans 'Phân trang' %}">
-              {% if page_obj.has_previous %}
-                <a href="?{% if current_category %}danh-muc={{ current_category.slug }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">‹ {% trans "Trước" %}</a>
-              {% endif %}
-              <span class="pd-pagination__current">{% blocktrans with current=page_obj.number total=paginator.num_pages %}Trang {{ current }} / {{ total }}{% endblocktrans %}</span>
-              {% if page_obj.has_next %}
-                <a href="?{% if current_category %}danh-muc={{ current_category.slug }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next">{% trans "Sau" %} ›</a>
-              {% endif %}
-            </nav>
+          {% elif category.product_count %}
+            <li>
+              <a class="pd-chooser__link{% if current_category == category %} is-active{% endif %}" data-pd-filter
+                 href="{% url 'products:list' customer_path=customer_path %}?danh-muc={{ category.slug }}"
+                 {% if current_category == category %}aria-current="page"{% endif %}>
+                {{ category.name }}<span class="pd-chooser__count" aria-label="{% blocktrans count n=category.product_count %}{{ n }} sản phẩm{% plural %}{{ n }} sản phẩm{% endblocktrans %}">{{ category.product_count }}</span>
+              </a>
+            </li>
           {% endif %}
-        {% else %}
-          <p class="pd-empty">{% trans "Chưa có sản phẩm trong danh mục này." %}</p>
-        {% endif %}
+        {% endfor %}
+      </ul>
+    </nav>
+   </div>
+
+    {% if hero_products %}
+      <div class="pd-hero__art pd-hero__art--{{ hero_products|length }}" aria-hidden="true">
+        {% for item in hero_products %}
+          <div class="pd-hero__tile" data-pd-reveal style="--pd-i:{{ forloop.counter }}">
+            <img src="{{ item.thumbnail.url }}" alt="" width="1200" height="900"{% if forloop.first %} data-pd-drift{% endif %} />
+          </div>
+        {% endfor %}
       </div>
-    </div>
+    {% endif %}
   </section>
+
+  <div data-pd-catalog>
+    <section class="pd-results" data-pd-results aria-live="polite" aria-labelledby="pd-results-title">
+      <h2 class="pd-results__summary" id="pd-results-title">
+        {% if current_category %}{{ current_category.name }}: {% endif %}{% blocktrans count n=total_products %}{{ n }} sản phẩm{% plural %}{{ n }} sản phẩm{% endblocktrans %}
+      </h2>
+      {% if current_category and current_category.description %}
+        <p class="pd-lead pd-results__desc">{{ current_category.description }}</p>
+      {% endif %}
+
+      {% if featured_product %}
+        <article class="pd-feature" data-pd-reveal>
+          <div class="pd-feature__media">
+            {% if featured_product.thumbnail %}
+              <img src="{{ featured_product.thumbnail.url }}" alt="" width="1200" height="900" />
+            {% endif %}
+          </div>
+          <div class="pd-feature__body">
+            <h3 class="pd-title"><a href="{{ featured_product.get_absolute_url }}">{{ featured_product.name }}</a></h3>
+            {% if featured_product.summary %}<p class="pd-lead">{{ featured_product.summary }}</p>{% endif %}
+            <div class="pd-card__actions">
+              {% if featured_product.is_online_sale and featured_product.buy_url %}
+                <a class="pd-btn" href="{{ featured_product.buy_url }}" target="_blank" rel="noopener">{% trans "Mua online" %}</a>
+              {% endif %}
+              <span class="pd-more" aria-hidden="true">{% trans "Tìm hiểu thêm" %}</span>
+            </div>
+          </div>
+        </article>
+      {% endif %}
+
+      {% if grid_products %}
+        <div class="pd-grid pd-grid--list">
+          {% for product in grid_products %}
+            <article class="pd-card" data-pd-reveal style="--pd-i:{{ forloop.counter0|divisibleby:2|yesno:'0,1' }}">
+              <div class="pd-card__media">
+                {% if product.thumbnail %}
+                  <img src="{{ product.thumbnail.url }}" alt="" width="1200" height="900" loading="lazy" />
+                {% endif %}
+              </div>
+              <div class="pd-card__body">
+                <p class="pd-card__category">{{ product.category.name }}</p>
+                <h3 class="pd-card__title"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                {% if product.summary %}<p class="pd-card__text">{{ product.summary|truncatewords:28 }}</p>{% endif %}
+                <div class="pd-card__actions">
+                  <span class="pd-more" aria-hidden="true">{% trans "Tìm hiểu thêm" %}</span>
+                  {% if product.is_online_sale and product.buy_url %}
+                    <a class="pd-more" href="{{ product.buy_url }}" target="_blank" rel="noopener">{% trans "Mua online" %}</a>
+                  {% endif %}
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </div>
+      {% elif not featured_product %}
+        <div class="pd-empty">
+          <p>{% trans "Chưa có sản phẩm trong danh mục này." %}</p>
+          <a class="pd-more" href="{% url 'products:list' customer_path=customer_path %}">{% trans "Xem tất cả sản phẩm" %}</a>
+        </div>
+      {% endif %}
+
+      {% if is_paginated %}
+        <nav class="pd-pagination" aria-label="{% trans 'Phân trang' %}">
+          {% if page_obj.has_previous %}
+            <a href="?{% if current_category %}danh-muc={{ current_category.slug }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" rel="prev">{% trans "Trang trước" %}</a>
+          {% endif %}
+          <span aria-current="page">{% blocktrans with current=page_obj.number total=paginator.num_pages %}Trang {{ current }} / {{ total }}{% endblocktrans %}</span>
+          {% if page_obj.has_next %}
+            <a href="?{% if current_category %}danh-muc={{ current_category.slug }}&amp;{% endif %}page={{ page_obj.next_page_number }}" rel="next">{% trans "Trang sau" %}</a>
+          {% endif %}
+        </nav>
+      {% endif %}
+    </section>
+  </div>
+
+  {% include "main/products/_theme_switcher.html" %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {% include "main/products/_scripts.html" %}
 {% endblock %}

@@ -15,6 +15,13 @@
 - **Nguyên nhân:** `manage.py check --database default` với PostgreSQL không mở kết nối thật.
 - **Cách xử lý:** bật dịch vụ (`Start-Service postgresql-x64-18`), tạo DB `baolong_dev`, điền mật khẩu trong `.env`, chạy lại. Đề xuất DevOps đổi bước 1 sang lệnh có kết nối thật (vd `manage.py showmigrations` hoặc `manage.py dbshell -- -c "select 1"`).
 
-## 4. Ghi chú khi chạy
+## 4. Giao diện mới (thiết kế lại 07/12/2026)
+- **Bản dịch:** các chuỗi `{% trans %}` mới (tiêu đề mở đầu, bảng Cài đặt giao diện…) chưa có trong `locale/en`. Trang `/en/` vẫn hiện tên sản phẩm tiếng Anh, nhưng chữ giao diện còn tiếng Việt cho tới khi người phụ trách i18n chạy `makemessages` / `compilemessages`.
+- **GSAP nạp từ CDN jsDelivr** (`gsap@3.13.0`), chưa gắn mã SRI. Nếu nhóm muốn không phụ thuộc CDN: chép 2 tệp vào `static/vendor/gsap/` và đổi đường dẫn trong `templates/main/products/_scripts.html`. CDN lỗi thì trang vẫn hiển thị đủ, chỉ mất hiệu ứng.
+- **Hiệu ứng hiện dần:** khối nằm sẵn trong màn hình được hiện ngay bằng JS, không chờ `IntersectionObserver` (tab nền/ẩn có thể không vẽ khung hình mới → khối đứng ở trạng thái ẩn). Vùng quan sát kéo dài lên trên (`rootMargin: 100000px …`) để cuộn nhanh qua vẫn hiện.
+- Chạy `seed_products` lại để sinh ảnh minh họa mới (`products/thumbs/seed-v2/`); ảnh cũ trong `seed/` không còn dùng, có thể xóa tay.
+- Test gọi trang `/en/` phải trả ngôn ngữ về `vi` (`self.addCleanup(translation.activate, 'vi')`), nếu không test sau so URL sẽ ra `/en/...`.
+
+## 5. Ghi chú khi chạy
 - Cần `python manage.py migrate` rồi `python manage.py seed_products` (chạy lại không nhân đôi). Ảnh thẻ và tài liệu mẫu là tệp minh họa tự sinh trong `MEDIA_ROOT/products/.../seed/`.
 - Slug `ca-nhan`, `doanh-nghiep` được dành cho trang danh sách; sản phẩm không được dùng 2 slug này.

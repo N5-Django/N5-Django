@@ -12,9 +12,10 @@ from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import translation
 
 from .models import Product, ProductCategory, ProductDocument, ProductTab
-from .selectors import get_consult_url, get_featured_products, get_related_products
+from .selectors import get_category_counts, get_consult_url, get_featured_products, get_related_products
 from .validators import validate_https_url, validate_product_document
 
 User = get_user_model()
@@ -280,6 +281,69 @@ class PublicViewTests(BaseProductsTestCase):
         response = self.client.get(f'/en/san-pham/{product.slug}/')
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Product xe-may')
+
+
+class RedesignViewTests(BaseProductsTestCase):
+    """Giao diện mới (12/2026): bộ chọn danh mục, ô nổi bật, ảnh mở đầu, nút Cài đặt giao diện."""
+
+    def setUp(self):
+        super().setUp()
+        self.url = reverse('products:list', kwargs={'customer_path': 'ca-nhan'})
+
+    def test_category_counts_include_children(self):
+        other = make_category('suc-khoe', parent=self.root)
+        make_product(self.category, slug='a')
+        make_product(self.category, slug='b')
+        make_product(other, slug='c')
+        make_product(other, slug='nhap', status=Product.Status.DRAFT)
+        counts = get_category_counts('PERSONAL')
+        self.assertEqual(counts[self.category.id], 2)
+        self.assertEqual(counts[other.id], 1)
+        self.assertEqual(counts[self.root.id], 3)
+
+    def test_chooser_lists_only_categories_with_products(self):
+        make_product(self.category, slug='a')
+        make_category('trong', parent=self.root)
+        response = self.client.get(self.url)
+        self.assertContains(response, f'?danh-muc={self.category.slug}')
+        self.assertNotContains(response, '?danh-muc=trong')
+        self.assertContains(response, 'data-pd-filter', count=2)
+
+    def test_featured_product_shown_once_on_first_unfiltered_page(self):
+        make_product(self.category, slug='thuong', sort_order=1)
+        featured = make_product(self.category, slug='noi-bat', sort_order=2, is_featured=True)
+        response = self.client.get(self.url)
+        self.assertEqual(response.context['featured_product'], featured)
+        self.assertEqual([p.slug for p in response.context['grid_products']], ['thuong'])
+        self.assertEqual(response.context['total_products'], 2)
+        self.assertEqual(response.context['hero_products'][0], featured)
+
+    def test_filtered_page_has_no_featured_split(self):
+        make_product(self.category, slug='noi-bat', is_featured=True)
+        response = self.client.get(self.url, {'danh-muc': self.category.slug})
+        self.assertIsNone(response.context['featured_product'])
+        self.assertEqual(len(response.context['grid_products']), 1)
+
+    def test_empty_list_shows_empty_state(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, 'Chưa có sản phẩm trong danh mục này.')
+
+    def test_theme_switcher_on_both_pages(self):
+        product = make_product(self.category)
+        self.addCleanup(translation.activate, 'vi')  # trang /en/ đổi ngôn ngữ của luồng test
+        for url in (self.url, product.get_absolute_url(), f'/en{self.url}'):
+            with self.subTest(url=url):
+                response = self.client.get(url)
+                self.assertContains(response, 'data-pd-settings')
+                for theme in ('light', 'dark', 'royal', 'contrast', 'system'):
+                    self.assertContains(response, f'name="pd-theme" value="{theme}"')
+                self.assertContains(response, 'data-pd-motion-toggle')
+
+    def test_detail_has_consult_band_and_subnav(self):
+        product = make_product(self.category)
+        response = self.client.get(product.get_absolute_url())
+        self.assertContains(response, 'data-pd-subnav')
+        self.assertContains(response, 'id="pd-consult-title"')
 
 
 class AdminTests(BaseProductsTestCase):

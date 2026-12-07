@@ -116,20 +116,83 @@ DOCUMENTS = [
      'brochure-du-lich-quoc-te.pdf', 1),
 ]
 
-SEED_THUMB_DIR = 'products/thumbs/seed'
+SEED_THUMB_DIR = 'products/thumbs/seed-v2'
 SEED_DOC_DIR = 'products/documents/seed'
 
+# Bảng màu minh họa: xanh Bảo Long, vàng kim, xanh đêm, nền sáng.
+_BLUE, _DEEP, _GOLD, _SOFT, _WHITE = (8, 96, 176), (3, 34, 66), (232, 168, 24), (238, 245, 252), (255, 255, 255)
+# Nền / hình tròn lớn / vật thể / chi tiết – xoay vòng theo sản phẩm để các ô không giống hệt nhau.
+_SCHEMES = [
+    (_SOFT, _GOLD, _DEEP, _BLUE),
+    (_DEEP, _GOLD, _WHITE, _GOLD),
+    (_BLUE, _GOLD, _WHITE, _DEEP),
+    (_GOLD, _WHITE, _DEEP, _WHITE),
+]
 
-def _placeholder_image(text):
-    """Ảnh JPG minh họa 800x500 màu thương hiệu (cần Pillow – đã có trong requirements)."""
+
+def _draw_motif(draw, motif, ink, accent, s):
+    """Vẽ hình phẳng của từng danh mục trên khung 1200x900 (đã nhân hệ số s để khử răng cưa)."""
+    def box(x0, y0, x1, y1):
+        return [x0 * s, y0 * s, x1 * s, y1 * s]
+
+    def poly(points):
+        return [(x * s, y * s) for x, y in points]
+
+    if motif == 'xe-co-gioi':  # xe ô tô nhìn ngang
+        draw.rounded_rectangle(box(250, 470, 950, 610), radius=40 * s, fill=ink)
+        draw.polygon(poly([(390, 470), (470, 360), (760, 360), (850, 470)]), fill=ink)
+        draw.polygon(poly([(495, 455), (545, 385), (640, 385), (640, 455)]), fill=accent)
+        draw.polygon(poly([(665, 455), (665, 385), (745, 385), (800, 455)]), fill=accent)
+        for cx in (400, 800):
+            draw.ellipse(box(cx - 75, 535, cx + 75, 685), fill=ink)
+            draw.ellipse(box(cx - 35, 575, cx + 35, 645), fill=accent)
+    elif motif == 'suc-khoe':  # chữ thập y tế trong khiên tròn
+        draw.ellipse(box(380, 230, 820, 670), fill=ink)
+        draw.rectangle(box(555, 320, 645, 580), fill=accent)
+        draw.rectangle(box(470, 405, 730, 495), fill=accent)
+    elif motif == 'du-lich':  # máy bay cất cánh
+        draw.polygon(poly([(260, 600), (880, 330), (960, 330), (930, 380), (330, 640)]), fill=ink)
+        draw.polygon(poly([(560, 480), (640, 445), (520, 260), (460, 285)]), fill=ink)
+        draw.polygon(poly([(600, 470), (680, 435), (760, 640), (700, 660)]), fill=ink)
+        draw.polygon(poly([(330, 600), (380, 580), (330, 480), (295, 495)]), fill=ink)
+        draw.rectangle(box(220, 720, 980, 735), fill=accent)
+    elif motif == 'tai-san':  # ngôi nhà + mái
+        draw.polygon(poly([(300, 450), (600, 220), (900, 450)]), fill=accent)
+        draw.rectangle(box(360, 450, 840, 720), fill=ink)
+        draw.rectangle(box(550, 560, 650, 720), fill=accent)
+        draw.rectangle(box(420, 510, 500, 580), fill=accent)
+        draw.rectangle(box(700, 510, 780, 580), fill=accent)
+    elif motif == 'hang-hoa':  # tàu chở container
+        draw.polygon(poly([(200, 560), (1000, 560), (920, 700), (280, 700)]), fill=ink)
+        for i, (x, y) in enumerate([(300, 460), (430, 460), (560, 460), (690, 460), (365, 360), (495, 360),
+                                    (625, 360)]):
+            draw.rectangle(box(x, y, x + 120, y + 92), fill=accent if i % 2 == 0 else ink)
+        draw.rectangle(box(820, 380, 880, 560), fill=ink)
+    elif motif == 'ky-thuat':  # cần cẩu công trình
+        draw.rectangle(box(420, 200, 470, 740), fill=ink)
+        draw.rectangle(box(250, 200, 960, 240), fill=ink)
+        draw.rectangle(box(840, 240, 848, 470), fill=ink)
+        draw.rectangle(box(790, 470, 900, 560), fill=accent)
+        draw.rectangle(box(560, 540, 760, 740), fill=accent)
+        draw.rectangle(box(300, 640, 520, 740), fill=ink)
+    else:  # trách nhiệm & khác: tấm khiên
+        draw.polygon(poly([(600, 210), (830, 290), (810, 520), (600, 700), (390, 520), (370, 290)]), fill=ink)
+        draw.polygon(poly([(600, 300), (740, 350), (725, 500), (600, 610)]), fill=accent)
+
+
+def _placeholder_image(motif, variant):
+    """Ảnh JPG 1200x900 minh họa phẳng theo danh mục, màu thương hiệu (Pillow – đã có trong requirements)."""
     from PIL import Image, ImageDraw
 
-    image = Image.new('RGB', (800, 500), (8, 96, 176))
+    scale = 2
+    background, circle, ink, accent = _SCHEMES[variant % len(_SCHEMES)]
+    image = Image.new('RGB', (1200 * scale, 900 * scale), background)
     draw = ImageDraw.Draw(image)
-    draw.rectangle([0, 420, 800, 500], fill=(232, 168, 24))
-    draw.text((40, 200), text, fill=(255, 255, 255))
+    draw.ellipse([800 * scale, -340 * scale, 1420 * scale, 280 * scale], fill=circle)
+    _draw_motif(draw, motif, ink, accent, scale)
+    image = image.resize((1200, 900), Image.LANCZOS)
     buffer = io.BytesIO()
-    image.save(buffer, format='JPEG', quality=85)
+    image.save(buffer, format='JPEG', quality=88, optimize=True)
     return buffer.getvalue()
 
 
@@ -176,9 +239,11 @@ class Command(BaseCommand):
             )
 
         products = {}
-        for (cat_slug, code, name_vi, name_en, slug, summary_vi, featured, online, buy_url,
-             status, order) in PRODUCTS:
-            thumbnail = self._ensure_file(f'{SEED_THUMB_DIR}/{slug}.jpg', lambda n=name_en: _placeholder_image(n))
+        for index, (cat_slug, code, name_vi, name_en, slug, summary_vi, featured, online, buy_url,
+                    status, order) in enumerate(PRODUCTS):
+            motif = cat_slug.removeprefix('bao-hiem-')
+            thumbnail = self._ensure_file(f'{SEED_THUMB_DIR}/{slug}.jpg',
+                                          lambda m=motif, v=index: _placeholder_image(m, v))
             products[slug], _ = Product.objects.update_or_create(
                 slug=slug,
                 defaults={'category': categories[cat_slug], 'code': code, 'name_vi': name_vi, 'name_en': name_en,

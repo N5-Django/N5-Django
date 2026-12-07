@@ -2,7 +2,7 @@
 
 from urllib.parse import urlencode
 
-from django.db.models import Prefetch, Q
+from django.db.models import Count, Prefetch, Q
 from django.urls import reverse
 
 from .models import Product, ProductCategory, ProductDocument, ProductTab
@@ -46,6 +46,33 @@ def get_products(customer_type, category=None):
     if category is not None:
         queryset = queryset.filter(Q(category=category) | Q(category__parent=category))
     return queryset.select_related('category', 'category__parent').order_by('sort_order', 'id')
+
+
+def get_category_counts(customer_type):
+    """Số sản phẩm hiển thị theo id danh mục; danh mục cấp 1 cộng cả sản phẩm của danh mục con."""
+    rows = (
+        Product.objects.visible()
+        .filter(category__customer_type=customer_type)
+        .values('category_id', 'category__parent_id')
+        .annotate(total=Count('id'))
+    )
+    counts = {}
+    for row in rows:
+        counts[row['category_id']] = counts.get(row['category_id'], 0) + row['total']
+        if row['category__parent_id']:
+            parent_id = row['category__parent_id']
+            counts[parent_id] = counts.get(parent_id, 0) + row['total']
+    return counts
+
+
+def get_hero_products(customer_type, limit=3):
+    """Ảnh cho phần mở đầu trang danh sách: ưu tiên sản phẩm nổi bật của nhóm khách hàng."""
+    return list(
+        Product.objects.visible()
+        .filter(category__customer_type=customer_type)
+        .exclude(thumbnail='')
+        .order_by('-is_featured', 'sort_order', 'id')[:limit]
+    )
 
 
 def get_featured_products(limit=8):

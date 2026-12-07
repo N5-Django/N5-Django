@@ -42,12 +42,28 @@ class ProductListView(ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        counts = selectors.get_category_counts(self.customer_type)
+        categories = list(selectors.get_categories(self.customer_type))
+        for category in categories:
+            category.product_count = counts.get(category.id, 0)
+            for child in category.active_children:
+                child.product_count = counts.get(child.id, 0)
+
+        # Trang đầu, chưa lọc: sản phẩm nổi bật đầu tiên được trình bày thành ô lớn.
+        page_products = list(context['object_list'])
+        featured_product = None
+        if self.current_category is None and context['page_obj'].number == 1:
+            featured_product = next((item for item in page_products if item.is_featured), None)
         context.update(
             {
                 'customer_path': self.customer_path,
                 'customer_type': self.customer_type,
-                'categories': selectors.get_categories(self.customer_type),
+                'categories': categories,
                 'current_category': self.current_category,
+                'featured_product': featured_product,
+                'hero_products': selectors.get_hero_products(self.customer_type),
+                'grid_products': [item for item in page_products if item is not featured_product],
+                'total_products': context['paginator'].count,
                 'page_banner': get_page_banner('san-pham'),
             }
         )

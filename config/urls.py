@@ -16,6 +16,7 @@ urlpatterns = [
 urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
     path('', core_views.home, name='home'),
+    path('san-pham/', include('apps.products.urls')),
     path('bctn/', core_views.bctn_home, name='bctn_home_fallback'),
     path('bctn/<int:year>/', core_views.bctn_home, name='bctn_home_year_fallback'),
     prefix_default_language=False,

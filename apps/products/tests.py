@@ -1,0 +1,346 @@
+"""Kiểm thử app products – FR-019 → FR-023, BR-002, BR-008, VR-007, VR-010."""
+
+import shutil
+import tempfile
+
+from django.contrib.admin.models import CHANGE, LogEntry
+from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
+from django.db import IntegrityError, transaction
+from django.db.models import ProtectedError
+from django.test import TestCase, override_settings
+from django.urls import reverse
+
+from .models import Product, ProductCategory, ProductDocument, ProductTab
+from .selectors import get_consult_url, get_featured_products, get_related_products
+from .validators import validate_https_url, validate_product_document
+
+User = get_user_model()
+PDF_BYTES = b'%PDF-1.4\n%%EOF\n'
+DOCX_BYTES = b'PK\x03\x04' + b'\x00' * 20
+DOC_BYTES = b'\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1' + b'\x00' * 20
+
+MEDIA_ROOT = tempfile.mkdtemp(prefix='bl-products-test-')
+
+
+def make_category(slug='xe-co-gioi', customer_type='PERSONAL', parent=None, **extra):
+    data = {'customer_type': customer_type, 'parent': parent, 'name_vi': slug, 'name_en': slug, 'slug': slug}
+    data.update(extra)
+    return ProductCategory.objects.create(**data)
+
+
+def make_product(category, slug='xe-may', status=Product.Status.ACTIVE, **extra):
+    data = {
+        'category': category,
+        'name_vi': f'Sản phẩm {slug}',
+        'name_en': f'Product {slug}',
+        'slug': slug,
+        'thumbnail': 'products/thumbs/test.jpg',
+        'status': status,
+    }
+    data.update(extra)
+    return Product.objects.create(**data)
+
+
+@override_settings(MEDIA_ROOT=MEDIA_ROOT)
+class BaseProductsTestCase(TestCase):
+    @classmethod
+    def tearDownClass(cls):
+        super().tearDownClass()
+        shutil.rmtree(MEDIA_ROOT, ignore_errors=True)
+
+    def setUp(self):
+        self.root = make_category('ca-nhan-goc')
+        self.category = make_category('xe-co-gioi', parent=self.root)
+
+
+class ValidatorTests(BaseProductsTestCase):
+    """VR-007, VR-010."""
+
+    def test_https_url_required(self):
+        validate_https_url('https://mua.baolong.vn/xe-may')
+        for bad in ('http://mua.baolong.vn', 'ftp://x.vn', 'https://'):
+            with self.subTest(url=bad), self.assertRaises(ValidationError):
+                validate_https_url(bad)
+
+    def test_document_accepts_pdf_doc_docx(self):
+        for name, content in (('quy-tac.pdf', PDF_BYTES), ('mau.docx', DOCX_BYTES), ('cu.doc', DOC_BYTES)):
+            with self.subTest(name=name):
+                product = make_product(self.category, slug=f'p-{name.replace(".", "-")}')
+                doc = ProductDocument(product=product, title_vi='A', title_en='A',
+                                      file=SimpleUploadedFile(name, content))
+                doc.full_clean()
+
+    def test_document_rejects_wrong_extension(self):
+        doc = ProductDocument(product=make_product(self.category), title_vi='A', title_en='A',
+                              file=SimpleUploadedFile('virus.exe', b'MZ' + b'\x00' * 10))
+        with self.assertRaises(ValidationError) as ctx:
+            doc.full_clean()
+        self.assertIn('file', ctx.exception.message_dict)
+
+    def test_document_rejects_fake_pdf(self):
+        doc = ProductDocument(product=make_product(self.category), title_vi='A', title_en='A',
+                              file=SimpleUploadedFile('gia-mao.pdf', b'MZ-not-a-pdf'))
+        with self.assertRaises(ValidationError):
+            doc.full_clean()
+
+    def test_document_rejects_over_20mb(self):
+        big = SimpleUploadedFile('lon.pdf', PDF_BYTES)
+        big.size = 20 * 1024 * 1024 + 1
+        with self.assertRaises(ValidationError):
+            validate_product_document(big)
+
+
+class ProductModelTests(BaseProductsTestCase):
+    def test_online_sale_requires_buy_url_in_clean(self):
+        product = Product(category=self.category, name_vi='A', name_en='A', slug='a',
+                          thumbnail='t.jpg', is_online_sale=True)
+        with self.assertRaises(ValidationError) as ctx:
+            product.full_clean()
+        self.assertIn('buy_url', ctx.exception.message_dict)
+
+    def test_online_sale_rejects_http_link(self):
+        product = Product(category=self.category, name_vi='A', name_en='A', slug='a',
+                          thumbnail='t.jpg', is_online_sale=True, buy_url='http://mua.vn')
+        with self.assertRaises(ValidationError):
+            product.full_clean()
+
+    def test_online_sale_check_constraint_in_database(self):
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Product.objects.create(category=self.category, name_vi='A', name_en='A', slug='a',
+                                   thumbnail='t.jpg', is_online_sale=True, buy_url='')
+
+    def test_blank_code_saved_as_null_so_unique_not_broken(self):
+        make_product(self.category, slug='a', code='')
+        make_product(self.category, slug='b', code='')
+        self.assertEqual(Product.objects.filter(code__isnull=True).count(), 2)
+
+    def test_reserved_slug_rejected(self):
+        product = Product(category=self.category, name_vi='A', name_en='A', slug='ca-nhan', thumbnail='t.jpg')
+        with self.assertRaises(ValidationError) as ctx:
+            product.full_clean()
+        self.assertIn('slug', ctx.exception.message_dict)
+
+    def test_meta_fallback_to_name_and_summary(self):
+        product = make_product(self.category, summary_vi='Mô tả ngắn')
+        self.assertEqual(product.meta_title(), product.name)
+        self.assertEqual(product.meta_description(), 'Mô tả ngắn')
+
+    def test_tab_content_is_sanitized(self):
+        product = make_product(self.category)
+        tab = ProductTab.objects.create(product=product, title_vi='Quyền lợi', title_en='Benefits',
+                                        content_vi='<p>OK</p><script>alert(1)</script>',
+                                        content_en='<p onclick="x()">EN</p>')
+        tab.refresh_from_db()
+        self.assertNotIn('<script', tab.content_vi)
+        self.assertNotIn('onclick', tab.content_en)
+        self.assertIn('<p>OK</p>', tab.content_vi)
+
+
+class CategoryRuleTests(BaseProductsTestCase):
+    """FR-019, BR-008."""
+
+    def test_third_level_rejected(self):
+        level3 = ProductCategory(customer_type='PERSONAL', parent=self.category, name_vi='c3', name_en='c3', slug='c3')
+        with self.assertRaises(ValidationError):
+            level3.full_clean()
+
+    def test_child_must_match_parent_customer_type(self):
+        child = ProductCategory(customer_type='BUSINESS', parent=self.root, name_vi='x', name_en='x', slug='x')
+        with self.assertRaises(ValidationError) as ctx:
+            child.full_clean()
+        self.assertIn('customer_type', ctx.exception.message_dict)
+
+    def test_parent_with_children_cannot_become_child(self):
+        other_root = make_category('goc-khac')
+        self.root.parent = other_root
+        with self.assertRaises(ValidationError):
+            self.root.full_clean()
+
+    def test_delete_category_with_products_is_protected(self):
+        make_product(self.category)
+        with self.assertRaises(ProtectedError):
+            self.category.delete()
+
+    def test_delete_parent_with_children_is_protected(self):
+        with self.assertRaises(ProtectedError):
+            self.root.delete()
+
+    def test_delete_product_cascades_tabs_and_documents(self):
+        product = make_product(self.category)
+        ProductTab.objects.create(product=product, title_vi='T', title_en='T', content_vi='c', content_en='c')
+        ProductDocument.objects.create(product=product, title_vi='D', title_en='D', file='products/a.pdf')
+        product.delete()
+        self.assertEqual(ProductTab.objects.count(), 0)
+        self.assertEqual(ProductDocument.objects.count(), 0)
+
+
+class SelectorTests(BaseProductsTestCase):
+    def test_visible_only_active_in_active_categories(self):
+        active = make_product(self.category, slug='active')
+        make_product(self.category, slug='draft', status=Product.Status.DRAFT)
+        make_product(self.category, slug='hidden', status=Product.Status.HIDDEN)
+        off_category = make_category('tat', parent=self.root, is_active=False)
+        make_product(off_category, slug='trong-danh-muc-tat')
+        self.assertEqual(list(Product.objects.visible()), [active])
+
+    def test_parent_category_off_hides_products(self):
+        make_product(self.category)
+        self.root.is_active = False
+        self.root.save()
+        self.assertFalse(Product.objects.visible().exists())
+
+    def test_related_max_four_excluding_self(self):
+        products = [make_product(self.category, slug=f'p{i}', sort_order=i) for i in range(6)]
+        related = list(get_related_products(products[0]))
+        self.assertEqual(len(related), 4)
+        self.assertNotIn(products[0], related)
+
+    def test_featured(self):
+        featured = make_product(self.category, slug='noi-bat', is_featured=True)
+        make_product(self.category, slug='thuong')
+        self.assertEqual(list(get_featured_products()), [featured])
+
+    def test_consult_url_contains_product(self):
+        product = make_product(self.category)
+        self.assertEqual(get_consult_url(product), '/lien-he/?loai=CONSULT&san-pham=xe-may')
+
+
+class PublicViewTests(BaseProductsTestCase):
+    """FR-022, FR-023 – API-003, API-004."""
+
+    def test_root_redirects_to_personal(self):
+        response = self.client.get('/san-pham/')
+        self.assertRedirects(response, '/san-pham/ca-nhan/', fetch_redirect_response=False)
+
+    def test_list_shows_only_visible_products_of_customer_type(self):
+        make_product(self.category, slug='hien')
+        make_product(self.category, slug='nhap', status=Product.Status.DRAFT)
+        business = make_category('tai-san', customer_type='BUSINESS', parent=make_category('dn-goc', 'BUSINESS'))
+        make_product(business, slug='doanh-nghiep-sp')
+        response = self.client.get(reverse('products:list', kwargs={'customer_path': 'ca-nhan'}))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([p.slug for p in response.context['products']], ['hien'])
+
+    def test_list_filters_by_parent_category_including_children(self):
+        make_product(self.category, slug='con')
+        other = make_category('suc-khoe', parent=self.root)
+        make_product(other, slug='khac')
+        url = reverse('products:list', kwargs={'customer_path': 'ca-nhan'})
+        response = self.client.get(url, {'danh-muc': self.category.slug})
+        self.assertEqual([p.slug for p in response.context['products']], ['con'])
+        response = self.client.get(url, {'danh-muc': self.root.slug})
+        self.assertEqual(sorted(p.slug for p in response.context['products']), ['con', 'khac'])
+
+    def test_list_unknown_category_returns_404(self):
+        url = reverse('products:list', kwargs={'customer_path': 'ca-nhan'})
+        self.assertEqual(self.client.get(url, {'danh-muc': 'khong-co'}).status_code, 404)
+
+    def test_list_category_of_other_customer_type_returns_404(self):
+        business_root = make_category('dn-goc', 'BUSINESS')
+        url = reverse('products:list', kwargs={'customer_path': 'ca-nhan'})
+        self.assertEqual(self.client.get(url, {'danh-muc': business_root.slug}).status_code, 404)
+
+    def test_list_paginates_12_per_page(self):
+        for i in range(13):
+            make_product(self.category, slug=f'sp-{i}', sort_order=i)
+        url = reverse('products:list', kwargs={'customer_path': 'ca-nhan'})
+        first = self.client.get(url)
+        self.assertEqual(len(first.context['products']), 12)
+        second = self.client.get(url, {'page': 2})
+        self.assertEqual(len(second.context['products']), 1)
+
+    def test_detail_active_product(self):
+        product = make_product(self.category, is_online_sale=True, buy_url='https://mua.vn/xe-may')
+        ProductTab.objects.create(product=product, title_vi='Quyền lợi', title_en='Benefits',
+                                  content_vi='<p>QL</p>', content_en='<p>B</p>', sort_order=1)
+        ProductTab.objects.create(product=product, title_vi='Ẩn', title_en='Hidden', content_vi='x',
+                                  content_en='x', is_active=False)
+        ProductDocument.objects.create(product=product, title_vi='Quy tắc', title_en='Rules', file='products/q.pdf')
+        response = self.client.get(product.get_absolute_url())
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([t.title for t in response.context['tabs']], ['Quyền lợi'])
+        self.assertEqual(len(response.context['documents']), 1)
+        self.assertContains(response, 'https://mua.vn/xe-may')
+        self.assertContains(response, 'target="_blank"')
+        self.assertContains(response, 'loai=CONSULT&amp;san-pham=xe-may')
+
+    def test_detail_hidden_draft_or_category_off_returns_404(self):
+        draft = make_product(self.category, slug='nhap', status=Product.Status.DRAFT)
+        hidden = make_product(self.category, slug='an', status=Product.Status.HIDDEN)
+        off = make_product(make_category('tat', parent=self.root, is_active=False), slug='tat-dm')
+        for product in (draft, hidden, off):
+            with self.subTest(slug=product.slug):
+                self.assertEqual(self.client.get(product.get_absolute_url()).status_code, 404)
+
+    def test_detail_english_uses_english_name(self):
+        product = make_product(self.category)
+        response = self.client.get(f'/en/san-pham/{product.slug}/')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Product xe-may')
+
+
+class AdminTests(BaseProductsTestCase):
+    def setUp(self):
+        super().setUp()
+        self.admin = User.objects.create_superuser('admin_test', 'admin@example.com', 'Test-Pass-123')
+        self.client.force_login(self.admin)
+
+    def test_admin_pages_load(self):
+        product = make_product(self.category)
+        for url in (
+            reverse('admin:products_productcategory_changelist'),
+            reverse('admin:products_productcategory_add'),
+            reverse('admin:products_product_changelist'),
+            reverse('admin:products_product_add'),
+            reverse('admin:products_product_change', args=[product.pk]),
+        ):
+            with self.subTest(url=url):
+                self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_admin_search_and_filter(self):
+        make_product(self.category, slug='tim-thay', code='XCG-99')
+        url = reverse('admin:products_product_changelist')
+        response = self.client.get(url, {'q': 'XCG-99'})
+        self.assertEqual(response.context['cl'].result_count, 1)
+        response = self.client.get(url, {'status__exact': 'DRAFT'})
+        self.assertEqual(response.context['cl'].result_count, 0)
+
+    def test_publish_and_hide_actions_write_log(self):
+        product = make_product(self.category, status=Product.Status.DRAFT)
+        url = reverse('admin:products_product_changelist')
+        self.client.post(url, {'action': 'make_active', '_selected_action': [product.pk]})
+        product.refresh_from_db()
+        self.assertEqual(product.status, Product.Status.ACTIVE)
+        self.client.post(url, {'action': 'make_hidden', '_selected_action': [product.pk]})
+        product.refresh_from_db()
+        self.assertEqual(product.status, Product.Status.HIDDEN)
+        self.assertEqual(LogEntry.objects.filter(object_id=str(product.pk), action_flag=CHANGE).count(), 2)
+
+    def test_delete_protected_category_shows_message_not_500(self):
+        make_product(self.category)
+        url = reverse('admin:products_productcategory_delete', args=[self.category.pk])
+        response = self.client.post(url, {'post': 'yes'})
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(ProductCategory.objects.filter(pk=self.category.pk).exists())
+
+    def test_parent_choices_limited_to_level_one(self):
+        response = self.client.get(reverse('admin:products_productcategory_add'))
+        choices = list(response.context['adminform'].form.fields['parent'].queryset)
+        self.assertIn(self.root, choices)
+        self.assertNotIn(self.category, choices)
+
+
+class SeedCommandTests(BaseProductsTestCase):
+    def test_seed_is_idempotent(self):
+        call_command('seed_products', '--no-files', verbosity=0)
+        counts = (ProductCategory.objects.count(), Product.objects.count(),
+                  ProductTab.objects.count(), ProductDocument.objects.count())
+        call_command('seed_products', '--no-files', verbosity=0)
+        self.assertEqual(counts, (ProductCategory.objects.count(), Product.objects.count(),
+                                  ProductTab.objects.count(), ProductDocument.objects.count()))
+        # 2 danh mục có sẵn trong setUp + 9 danh mục mẫu; 12 sản phẩm, 7 tab, 4 tài liệu.
+        self.assertEqual(counts, (11, 12, 7, 4))
+        self.assertEqual(Product.objects.visible().filter(category__customer_type='PERSONAL').count(), 6)

@@ -1,0 +1,175 @@
+/* MOD-03 products – trang danh sách & chi tiết sản phẩm. Tiền tố class: pd- ; màu/khoảng cách lấy từ tokens.css */
+
+.pd-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.9rem;
+  color: var(--bl-muted);
+  margin-bottom: 1.25rem;
+}
+.pd-breadcrumb a { color: var(--bl-primary); text-decoration: none; }
+.pd-breadcrumb a:hover { text-decoration: underline; }
+.pd-breadcrumb--light, .pd-breadcrumb--light a { color: var(--bl-white); }
+
+/* Nút chuyển Cá nhân / Doanh nghiệp */
+.pd-switch {
+  display: inline-flex;
+  padding: 0.3rem;
+  border-radius: 999px;
+  background: var(--bl-primary-soft);
+  border: 1px solid var(--bl-border);
+  margin-bottom: 1.75rem;
+}
+.pd-switch__item {
+  padding: 0.55rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: var(--bl-primary-dark);
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.pd-switch__item.is-active { background: var(--bl-primary); color: var(--bl-white); box-shadow: var(--bl-shadow-sm); }
+
+.pd-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* Bộ lọc danh mục */
+.pd-filter {
+  position: sticky;
+  top: 1rem;
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-border);
+  border-radius: var(--bl-radius-md);
+  padding: 1.25rem;
+  box-shadow: var(--bl-shadow-sm);
+}
+.pd-filter__title { margin: 0 0 0.75rem; font-size: 1.05rem; color: var(--bl-primary-deep); }
+.pd-filter__list, .pd-filter__sublist { list-style: none; margin: 0; padding: 0; }
+.pd-filter__sublist { padding-left: 0.9rem; border-left: 2px solid var(--bl-primary-soft); margin: 0.2rem 0 0.5rem 0.4rem; }
+.pd-filter__link {
+  display: block;
+  padding: 0.4rem 0.6rem;
+  border-radius: var(--bl-radius-sm);
+  color: var(--bl-text);
+  text-decoration: none;
+}
+.pd-filter__link--group { font-weight: 600; }
+.pd-filter__link:hover { background: var(--bl-primary-soft); color: var(--bl-primary); }
+.pd-filter__link.is-active { background: var(--bl-primary); color: var(--bl-white); }
+
+/* Lưới thẻ sản phẩm */
+.pd-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 1.5rem;
+}
+.pd-grid--4 { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.pd-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-border);
+  border-radius: var(--bl-radius-md);
+  overflow: hidden;
+  box-shadow: var(--bl-shadow-sm);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.pd-card:hover { transform: translateY(-4px); box-shadow: var(--bl-shadow-3d); }
+.pd-card__media {
+  display: block;
+  aspect-ratio: 16 / 10;
+  background: linear-gradient(135deg, var(--bl-primary-soft), var(--bl-bg));
+}
+.pd-card__media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pd-card__body { display: flex; flex-direction: column; gap: 0.5rem; padding: 1rem 1.1rem 1.2rem; flex: 1; }
+.pd-card__category { font-size: 0.8rem; font-weight: 600; color: var(--bl-accent-dark); text-transform: uppercase; letter-spacing: 0.03em; }
+.pd-card__title { margin: 0; font-size: 1.05rem; line-height: 1.35; }
+.pd-card__title a { color: var(--bl-primary-deep); text-decoration: none; }
+.pd-card__title a:hover { color: var(--bl-primary); }
+.pd-card__text { margin: 0; color: var(--bl-muted); font-size: 0.92rem; }
+.pd-card__actions { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding-top: 0.5rem; }
+.pd-card__link { color: var(--bl-primary); font-weight: 600; text-decoration: none; }
+.pd-card__buy { padding: 0.4rem 0.9rem; font-size: 0.85rem; }
+
+.pd-pagination { display: flex; justify-content: center; align-items: center; gap: 1rem; margin-top: 2rem; }
+.pd-pagination a {
+  padding: 0.45rem 1rem;
+  border: 1px solid var(--bl-border);
+  border-radius: var(--bl-radius-sm);
+  color: var(--bl-primary);
+  text-decoration: none;
+}
+.pd-pagination a:hover { background: var(--bl-primary-soft); }
+.pd-pagination__current { color: var(--bl-muted); }
+.pd-empty { padding: 2rem; text-align: center; color: var(--bl-muted); background: var(--bl-surface); border-radius: var(--bl-radius-md); }
+
+/* Trang chi tiết */
+.pd-hero {
+  background:
+    linear-gradient(110deg, var(--bl-glass-dark), rgba(5, 34, 66, 0.35)),
+    var(--pd-hero-image, linear-gradient(135deg, var(--bl-primary-dark), var(--bl-primary)));
+  background-size: cover;
+  background-position: center;
+  color: var(--bl-white);
+  padding: 3rem 0 3.25rem;
+}
+.pd-hero__inner { display: flex; flex-direction: column; gap: 0.75rem; }
+.pd-hero__title { margin: 0; font-size: clamp(1.6rem, 3vw, 2.4rem); }
+.pd-hero__summary { margin: 0; max-width: 720px; opacity: 0.92; }
+.pd-hero__actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 0.5rem; }
+
+.pd-tabs { background: var(--bl-surface); border: 1px solid var(--bl-border); border-radius: var(--bl-radius-md); box-shadow: var(--bl-shadow-sm); }
+.pd-tabs__list { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.5rem 0.5rem 0; border-bottom: 1px solid var(--bl-border); }
+.pd-tabs__tab {
+  border: 0;
+  background: transparent;
+  padding: 0.75rem 1.1rem;
+  font: inherit;
+  font-weight: 600;
+  color: var(--bl-muted);
+  border-bottom: 3px solid transparent;
+  cursor: pointer;
+}
+.pd-tabs__tab[aria-selected="true"] { color: var(--bl-primary); border-bottom-color: var(--bl-accent); }
+.pd-tabs__tab:focus-visible { outline: 2px solid var(--bl-primary); outline-offset: 2px; }
+.pd-tabs__panel { padding: 1.5rem; line-height: 1.7; }
+
+.pd-docs { margin-top: 2rem; }
+.pd-docs__list { list-style: none; margin: 1rem 0 0; padding: 0; display: grid; gap: 0.6rem; }
+.pd-docs__item {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 0.8rem 1rem;
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-border);
+  border-radius: var(--bl-radius-sm);
+}
+.pd-docs__type {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--bl-primary-dark);
+  background: var(--bl-primary-soft);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+.pd-docs__link { color: var(--bl-primary); font-weight: 600; text-decoration: none; }
+.pd-docs__link:hover { text-decoration: underline; }
+.pd-related { margin-top: 1rem; }
+
+@media (max-width: 900px) {
+  .pd-layout { grid-template-columns: 1fr; }
+  .pd-filter { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-card, .pd-switch__item { transition: none; }
+  .pd-card:hover { transform: none; }
+}

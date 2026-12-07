@@ -1,0 +1,90 @@
+{% extends "main/base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ product.meta_title }} | {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <meta name="description" content="{{ product.meta_description|truncatechars:300 }}" />
+  <link rel="stylesheet" href="{% static 'css/main/products.css' %}?v=20261207" />
+{% endblock %}
+
+{% block full_width_top %}
+  <section class="pd-hero"{% if product.banner %} style="--pd-hero-image: url('{{ product.banner.url }}')"{% endif %}>
+    <div class="bl-container pd-hero__inner">
+      <nav class="pd-breadcrumb pd-breadcrumb--light" aria-label="{% trans 'Đường dẫn' %}">
+        <a href="{% url 'home' %}">{% trans "Trang chủ" %}</a>
+        <span aria-hidden="true">›</span>
+        <a href="{% url 'products:list' customer_path=customer_path %}">{% trans "Sản phẩm" %}</a>
+        <span aria-hidden="true">›</span>
+        <a href="{% url 'products:list' customer_path=customer_path %}?danh-muc={{ product.category.slug }}">{{ product.category.name }}</a>
+      </nav>
+      <h1 class="pd-hero__title">{{ product.name }}</h1>
+      {% if product.summary %}<p class="pd-hero__summary">{{ product.summary }}</p>{% endif %}
+      <div class="pd-hero__actions">
+        {% if product.is_online_sale and product.buy_url %}
+          <a class="bl-btn bl-btn--primary" href="{{ product.buy_url }}" target="_blank" rel="noopener">{% trans "Mua online" %}</a>
+        {% endif %}
+        <a class="bl-btn bl-btn--outline pd-hero__consult" href="{{ consult_url }}">{% trans "Đăng ký tư vấn" %}</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}
+  <section class="bl-section pd-detail">
+    {% if tabs %}
+      <div class="pd-tabs" data-pd-tabs>
+        <div class="pd-tabs__list" role="tablist" aria-label="{% trans 'Thông tin sản phẩm' %}">
+          {% for tab in tabs %}
+            <button type="button" class="pd-tabs__tab" role="tab" id="pd-tab-{{ tab.pk }}"
+                    aria-controls="pd-panel-{{ tab.pk }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                    {% if not forloop.first %}tabindex="-1"{% endif %}>{{ tab.title }}</button>
+          {% endfor %}
+        </div>
+        {% for tab in tabs %}
+          <div class="pd-tabs__panel" role="tabpanel" id="pd-panel-{{ tab.pk }}" aria-labelledby="pd-tab-{{ tab.pk }}"
+               {% if not forloop.first %}hidden{% endif %}>
+            {{ tab.content|safe }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    {% if documents %}
+      <div class="pd-docs">
+        <h2 class="bl-section__title">{% trans "Tài liệu tải về" %}</h2>
+        <ul class="pd-docs__list">
+          {% for doc in documents %}
+            <li class="pd-docs__item">
+              <span class="pd-docs__type">{{ doc.get_doc_type_display }}</span>
+              <a class="pd-docs__link" href="{{ doc.file.url }}" download>{{ doc.title }}</a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+  </section>
+
+  {% if related %}
+    <section class="bl-section pd-related">
+      <h2 class="bl-section__title">{% trans "Sản phẩm cùng danh mục" %}</h2>
+      <div class="pd-grid pd-grid--4">
+        {% for item in related %}
+          <article class="pd-card">
+            <a class="pd-card__media" href="{{ item.get_absolute_url }}" tabindex="-1" aria-hidden="true">
+              {% if item.thumbnail %}<img src="{{ item.thumbnail.url }}" alt="" loading="lazy" />{% endif %}
+            </a>
+            <div class="pd-card__body">
+              <h3 class="pd-card__title"><a href="{{ item.get_absolute_url }}">{{ item.name }}</a></h3>
+              <a class="pd-card__link" href="{{ item.get_absolute_url }}">{% trans "Xem chi tiết" %} →</a>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'js/main/products.js' %}?v=20261207" defer></script>
+{% endblock %}

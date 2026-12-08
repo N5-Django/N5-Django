@@ -1,0 +1,38 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ site_settings.company_name|default:"Bảo hiểm Bảo Long" }}{% endblock %}</title>
+  {% if site_settings.favicon %}
+    <link rel="icon" href="{{ site_settings.favicon.url }}" />
+  {% else %}
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" />
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261205" />
+  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20261205" />
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  {% include "blocks/loader.html" %}
+  {% include "blocks/header.html" %}
+
+  {% block full_width_top %}{% endblock %}
+
+  <main class="bl-container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <div class="bl-float-actions" aria-label="Hỗ trợ nhanh">
+    <a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="bl-float-btn bl-float-btn--blue" title="Lên đầu trang">▲</a>
+    <a href="tel:1900545517" class="bl-float-btn bl-float-btn--gold" title="Hotline 1900 545517">📞</a>
+    <a href="/lien-he/" class="bl-float-btn bl-float-btn--amber" title="Tư vấn trực tuyến">💬</a>
+    <a href="{{ site_settings.zalo_url|default:'/lien-he/' }}" class="bl-float-btn bl-float-btn--zalo" title="Zalo Bảo Long">Zalo</a>
+  </div>
+
+  {% include "blocks/footer.html" %}
+  <script src="{% static 'js/ui3d.js' %}?v=20261205"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

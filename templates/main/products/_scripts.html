@@ -1,0 +1,5 @@
+{% load static %}
+{# products.js chạy trước (nội dung hiện ngay); GSAP 3 (skill gsap-core) chỉ bổ sung hiệu ứng khi CDN tải xong. #}
+<script src="{% static 'js/main/products.js' %}?v=20261207g" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>

@@ -2,8 +2,8 @@
 
 ## 1. Tổng quan
 - Dự án: Website Tổng công ty Cổ phần Bảo hiểm Bảo Long (Python / Django).
-- Stack: Python <điền>, Django <điền>, DB <điền>, đa ngôn ngữ: <điền thư viện đã chốt>.
-- Chạy dự án: <điền lệnh tạo venv, cài requirements, migrate, runserver>.
+- Stack: Python 3.12, Django 5.2, DB PostgreSQL 16+ (bắt buộc cho cả local, CI và production), đa ngôn ngữ: `django-modeltranslation` + Django i18n (`vi`/`en`).
+- Chạy dự án: `python -m venv .venv`, `.venv\Scripts\activate`, `pip install -r requirements.txt`, `python manage.py migrate`, `python manage.py setup_groups`, `python manage.py runserver`.
 - Đọc trước khi làm: `CONTRIBUTING.md`, `docs/GIT_FLOW.md`, `docs/KeHoach/README.md`, `docs/known-issues/`.
 
 ## 2. Git
@@ -33,3 +33,10 @@
 
 ## 5. Ghi chú kỹ thuật
 - Lỗi đã gặp ghi vào `docs/known-issues/<module>.md` để lần sau không lặp lại.
+
+## 6. Quy ước Code, Giao diện & Bảo mật
+1. **CSS & Giao diện:** Dùng biến CSS từ `static/css/tokens.css`, không hardcode mã màu/font rải rác; tách file CSS riêng theo module (`static/css/main/<app>.css`, `static/css/bctn/`), đặt tiền tố class theo module và hỗ trợ `prefers-reduced-motion`.
+2. **Đa ngôn ngữ (i18n):** Dùng `django-modeltranslation` (`_vi`/`_en`) và `{% trans %}`; không viết rẽ nhánh thủ công `if lang == 'en'` trong template hay view.
+3. **Tách `selectors.py` / `services.py`:** Logic lọc dữ liệu dùng chung đặt ở app sở hữu dữ liệu đó; app khác cần thì gọi lại, không viết trùng lặp câu query ở nhiều nơi.
+4. **An toàn Git & Cấu hình chung:** Luôn kiểm tra `git status` trước khi `git add` (không `git add .` bừa bãi); PR tính năng không tự ý sửa `.github/workflows/`, `settings` chung hay `requirements.txt` khi chưa thống nhất; không đặt `ALLOWED_HOSTS = ["*"]` hay tắt test để qua CI.
+5. **Báo lỗi (Bug) trên Jira:** Ghi rõ *Tóm tắt → Các bước tái hiện → Ảnh/log minh chứng → Nguyên nhân/Hướng sửa* trực tiếp trên thẻ Jira.

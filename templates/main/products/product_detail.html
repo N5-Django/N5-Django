@@ -1,0 +1,138 @@
+{% extends "main/base.html" %}
+{% load static i18n %}
+
+{% block title %}{{ product.meta_title }} | {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <meta name="description" content="{{ product.meta_description|truncatechars:300 }}" />
+  {% include "main/products/_head.html" %}
+{% endblock %}
+
+{% block full_width_top %}
+  <div class="pd-subnav" data-pd-subnav aria-hidden="true">
+    <div class="pd-wrap pd-subnav__inner">
+      <span class="pd-subnav__name">{{ product.name }}</span>
+      <div class="pd-actions pd-subnav__actions">
+        <a class="pd-more" href="{{ consult_url }}" tabindex="-1">{% trans "Đăng ký tư vấn" %}</a>
+        {% if product.is_online_sale and product.buy_url %}
+          <a class="pd-btn" href="{{ product.buy_url }}" target="_blank" rel="noopener" tabindex="-1">{% trans "Mua online" %}</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <section class="pd-phero" aria-labelledby="pd-product-name" data-pd-hero>
+    <div class="pd-wrap">
+      <nav class="pd-breadcrumb" aria-label="{% trans 'Đường dẫn' %}">
+        <a href="{% url 'home' %}">{% trans "Trang chủ" %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'products:list' customer_path=customer_path %}">{% trans "Sản phẩm" %}</a>
+        <span aria-hidden="true">/</span>
+        <a href="{% url 'products:list' customer_path=customer_path %}?danh-muc={{ product.category.slug }}">{{ product.category.name }}</a>
+      </nav>
+
+      <div class="pd-phero__head">
+        <h1 class="pd-display" id="pd-product-name" data-pd-split>{{ product.name }}</h1>
+        {% if product.summary %}<p class="pd-lead" data-pd-reveal style="--pd-i:2">{{ product.summary }}</p>{% endif %}
+        <div class="pd-actions" data-pd-reveal style="--pd-i:3">
+          {% if product.is_online_sale and product.buy_url %}
+            <a class="pd-btn" href="{{ product.buy_url }}" target="_blank" rel="noopener">{% trans "Mua online" %}</a>
+          {% endif %}
+          <a class="pd-more" href="{{ consult_url }}">{% trans "Đăng ký tư vấn" %}</a>
+        </div>
+      </div>
+
+      {% with image=product.banner|default:product.thumbnail %}
+        {% if image %}
+          <div class="pd-phero__media" data-pd-reveal style="--pd-i:4">
+            <img src="{{ image.url }}" alt="" width="1600" height="686" data-pd-parallax />
+          </div>
+        {% endif %}
+      {% endwith %}
+    </div>
+  </section>
+{% endblock %}
+
+{% block content %}
+<div class="pd-page" data-pd-page="detail">
+  {% if tabs %}
+    <section class="pd-section" aria-labelledby="pd-info-title">
+      <div class="pd-section__head" data-pd-reveal>
+        <h2 class="pd-title" id="pd-info-title">{% trans "Thông tin sản phẩm" %}</h2>
+      </div>
+      <div class="pd-tabs" data-pd-tabs>
+        <div class="pd-tabs__list" role="tablist" aria-label="{% trans 'Thông tin sản phẩm' %}" data-pd-reveal style="--pd-i:1">
+          {% for tab in tabs %}
+            <button type="button" class="pd-tabs__tab" role="tab" id="pd-tab-{{ tab.pk }}"
+                    aria-controls="pd-panel-{{ tab.pk }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+                    {% if not forloop.first %}tabindex="-1"{% endif %}>{{ tab.title }}</button>
+          {% endfor %}
+        </div>
+        {% for tab in tabs %}
+          <div class="pd-tabs__panel" role="tabpanel" id="pd-panel-{{ tab.pk }}" aria-labelledby="pd-tab-{{ tab.pk }}" tabindex="0"
+               {% if not forloop.first %}hidden{% endif %}>
+            {{ tab.content|safe }}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if documents %}
+    <section class="pd-section" aria-labelledby="pd-docs-title">
+      <div class="pd-section__head" data-pd-reveal>
+        <h2 class="pd-title" id="pd-docs-title">{% trans "Tài liệu tải về" %}</h2>
+        <p class="pd-note">{% trans "Quy tắc, biểu mẫu và tờ giới thiệu chính thức của sản phẩm." %}</p>
+      </div>
+      <ul class="pd-docs">
+        {% for doc in documents %}
+          <li data-pd-reveal style="--pd-i:{{ forloop.counter0 }}">
+            <a class="pd-docs__link" href="{{ doc.file.url }}" download>
+              <span class="pd-docs__type">{{ doc.get_doc_type_display }}</span>
+              <span class="pd-docs__title">{{ doc.title }}</span>
+              <span class="pd-docs__get">
+                {% trans "Tải về" %}
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12"></path><path d="m6 11 6 6 6-6"></path><path d="M5 20h14"></path></svg>
+              </span>
+            </a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  <section class="pd-field pd-bleed" aria-labelledby="pd-consult-title">
+    <div class="pd-wrap pd-field__inner">
+      <h2 class="pd-title" id="pd-consult-title" data-pd-reveal>{% blocktrans with name=product.name %}Cần tư vấn về {{ name }}?{% endblocktrans %}</h2>
+      <div class="pd-field__side" data-pd-reveal style="--pd-i:1">
+        <p class="pd-lead">{% trans "Để lại số điện thoại, chuyên viên Bảo Long sẽ gọi lại và giải thích quyền lợi, phí và hồ sơ cần chuẩn bị." %}</p>
+        <a class="pd-btn pd-btn--field" href="{{ consult_url }}">{% trans "Đăng ký tư vấn" %}</a>
+      </div>
+    </div>
+  </section>
+
+  {% if related %}
+    <section class="pd-section" aria-labelledby="pd-related-title">
+      <div class="pd-section__head" data-pd-reveal>
+        <h2 class="pd-title" id="pd-related-title">{% trans "Sản phẩm cùng danh mục" %}</h2>
+      </div>
+      <ul class="pd-rail">
+        {% for item in related %}
+          <li class="pd-rail__item" data-pd-reveal style="--pd-i:{{ forloop.counter0 }}">
+            <div class="pd-rail__media">
+              {% if item.thumbnail %}<img src="{{ item.thumbnail.url }}" alt="" width="1200" height="900" loading="lazy" />{% endif %}
+            </div>
+            <a href="{{ item.get_absolute_url }}">{{ item.name }}</a>
+          </li>
+        {% endfor %}
+      </ul>
+    </section>
+  {% endif %}
+
+  {% include "main/products/_theme_switcher.html" %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+  {% include "main/products/_scripts.html" %}
+{% endblock %}

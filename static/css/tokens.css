@@ -1,0 +1,29 @@
+/* Design Tokens dùng chung toàn dự án N5-Django */
+:root {
+  --bl-primary: #0860b0;
+  --bl-primary-dark: #054480;
+  --bl-primary-deep: #032242;
+  --bl-primary-soft: #eef5fc;
+  --bl-accent: #e8a818;
+  --bl-accent-light: #f6c445;
+  --bl-accent-dark: #c78d0e;
+  --bl-text: #0f172a;
+  --bl-muted: #475569;
+  --bl-bg: #f4f7fb;
+  --bl-surface: #ffffff;
+  --bl-border: rgba(8, 96, 176, 0.14);
+  --bl-white: #ffffff;
+  --bl-glass: rgba(255, 255, 255, 0.82);
+  --bl-glass-dark: rgba(5, 34, 66, 0.72);
+  --bl-footer-bg: #041830;
+  --bl-footer-text: #cbd5e1;
+
+  --bl-font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+  --bl-radius-sm: 6px;
+  --bl-radius-md: 12px;
+  --bl-radius-lg: 20px;
+  --bl-shadow-sm: 0 4px 14px rgba(3, 34, 66, 0.08);
+  --bl-shadow-3d: 0 20px 45px -12px rgba(3, 34, 66, 0.25), 0 4px 12px rgba(8, 96, 176, 0.12);
+  --bl-shadow-gold: 0 10px 25px -5px rgba(232, 168, 24, 0.45);
+  --bl-container-max: 1240px;
+}

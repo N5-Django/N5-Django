@@ -1,0 +1,62 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Tin tức & Sự kiện" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/news.css' %}" />
+{% endblock %}
+
+{% block content %}
+  {% include "blocks/page_banner.html" %}
+
+  <div class="bl-news-toolbar">
+    <div class="bl-news-pills">
+      <a href="{% url 'news:article_list' %}" class="bl-news-pill {% if not active_category %}is-active{% endif %}">{% trans "Tất cả" %}</a>
+      {% for cat in categories %}
+        <a href="{% url 'news:article_list' %}?chuyen_muc={{ cat.slug }}" class="bl-news-pill {% if active_category == cat.slug %}is-active{% endif %}">{{ cat.name }}</a>
+      {% endfor %}
+    </div>
+
+    <form method="get" class="bl-news-search">
+      {% if active_category %}<input type="hidden" name="chuyen_muc" value="{{ active_category }}" />{% endif %}
+      <input type="text" name="q" value="{{ query }}" placeholder="{% trans 'Tìm bài viết...' %}" />
+      <button type="submit" class="bl-news-doc-btn">{% trans "Tìm" %}</button>
+    </form>
+  </div>
+
+  <div class="bl-news-grid">
+    {% for article in page_obj %}
+      <article class="bl-news-card">
+        {% if article.thumbnail %}
+          <img src="{{ article.thumbnail.url }}" alt="{{ article.title }}" class="bl-news-card__img" />
+        {% endif %}
+        <div class="bl-news-card__body">
+          <div class="bl-news-card__meta">
+            {{ article.category.name }} · {{ article.published_at|date:"d/m/Y" }}
+          </div>
+          <h2 class="bl-news-card__title">
+            <a href="{% url 'news:article_detail' article.slug %}">{{ article.title }}</a>
+          </h2>
+          {% if article.summary %}<p>{{ article.summary }}</p>{% endif %}
+        </div>
+      </article>
+    {% empty %}
+      <p>{% trans "Chưa có bài viết nào." %}</p>
+    {% endfor %}
+  </div>
+
+  {% if page_obj.has_other_pages %}
+    <nav class="bl-news-pagination" aria-label="{% trans 'Phân trang tin tức' %}">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}{% if active_category %}&chuyen_muc={{ active_category }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}" class="bl-news-pill">{% trans "Trước" %}</a>
+      {% endif %}
+      <span class="bl-news-pill is-active">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}{% if active_category %}&chuyen_muc={{ active_category }}{% endif %}{% if query %}&q={{ query|urlencode }}{% endif %}" class="bl-news-pill">{% trans "Sau" %}</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+
+  {% include "blocks/cta_block.html" %}
+{% endblock %}

@@ -33,6 +33,7 @@ INSTALLED_APPS = [
     'cloudinary_storage',
     # Project apps
     'apps.core',
+    'apps.news',
 ]
 
 MIDDLEWARE = [

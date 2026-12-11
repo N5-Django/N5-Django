@@ -1,0 +1,45 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+
+{% block title %}{{ article.title }} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/news.css' %}" />
+{% endblock %}
+
+{% block content %}
+  {% include "blocks/page_banner.html" %}
+
+  <article class="bl-news-article">
+    <div class="bl-news-card__meta" style="margin-bottom: 10px;">
+      {{ article.category.name }} · {{ article.published_at|date:"d/m/Y" }}
+      {% if article.author_name %} · {{ article.author_name }}{% endif %}
+    </div>
+    <h1>{{ article.title }}</h1>
+    {% if article.summary %}<p style="font-weight: 500; color: var(--bl-muted);">{{ article.summary }}</p>{% endif %}
+    <div class="bl-news-article__content">{{ article.content|safe }}</div>
+  </article>
+
+  {% if related_articles %}
+    <section style="margin-bottom: 28px;">
+      <h2 class="bl-section__title">{% trans "Bài viết liên quan" %}</h2>
+      <div class="bl-news-grid">
+        {% for item in related_articles %}
+          <article class="bl-news-card">
+            {% if item.thumbnail %}
+              <img src="{{ item.thumbnail.url }}" alt="{{ item.title }}" class="bl-news-card__img" />
+            {% endif %}
+            <div class="bl-news-card__body">
+              <div class="bl-news-card__meta">{{ item.published_at|date:"d/m/Y" }}</div>
+              <h3 class="bl-news-card__title">
+                <a href="{% url 'news:article_detail' item.slug %}">{{ item.title }}</a>
+              </h3>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% include "blocks/cta_block.html" %}
+{% endblock %}

@@ -1,0 +1,8 @@
+{% load i18n %}
+<nav class="bl-pages-nav" aria-label="{% trans 'Điều hướng Giới thiệu' %}">
+  <a href="{% url 'pages:about' %}" class="bl-pages-nav__link {% if request.resolver_match.url_name == 'about' %}is-active{% endif %}">{% trans "Giới thiệu chung" %}</a>
+  <a href="{% url 'pages:history' %}" class="bl-pages-nav__link {% if request.resolver_match.url_name == 'history' %}is-active{% endif %}">{% trans "Lịch sử hình thành" %}</a>
+  <a href="{% url 'pages:leadership' %}" class="bl-pages-nav__link {% if request.resolver_match.url_name == 'leadership' %}is-active{% endif %}">{% trans "Ban lãnh đạo" %}</a>
+  <a href="{% url 'pages:awards' %}" class="bl-pages-nav__link {% if request.resolver_match.url_name == 'awards' %}is-active{% endif %}">{% trans "Giải thưởng" %}</a>
+</nav>
+

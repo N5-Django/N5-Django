@@ -19,6 +19,7 @@ urlpatterns += i18n_patterns(
     path('bctn/', core_views.bctn_home, name='bctn_home_fallback'),
     path('bctn/<int:year>/', core_views.bctn_home, name='bctn_home_year_fallback'),
     path('', include('apps.news.urls')),
+    path('', include('apps.pages.urls')),
     prefix_default_language=False,
 )
 

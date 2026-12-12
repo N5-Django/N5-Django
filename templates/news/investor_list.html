@@ -1,0 +1,48 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Quan hệ cổ đông" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/news.css' %}" />
+{% endblock %}
+
+{% block content %}
+  {% include "blocks/page_banner.html" %}
+
+  <div class="bl-news-toolbar">
+    <div class="bl-news-pills">
+      <a href="{% url 'news:investor_list' %}" class="bl-news-pill {% if not active_doc_type %}is-active{% endif %}">{% trans "Tất cả tài liệu" %}</a>
+      {% for dtype in doc_types %}
+        <a href="{% url 'news:investor_list' %}?loai={{ dtype.slug }}{% if active_year %}&nam={{ active_year }}{% endif %}" class="bl-news-pill {% if active_doc_type == dtype.slug %}is-active{% endif %}">{{ dtype.name }}</a>
+      {% endfor %}
+    </div>
+
+    <form method="get" class="bl-news-search">
+      {% if active_doc_type %}<input type="hidden" name="loai" value="{{ active_doc_type }}" />{% endif %}
+      <select name="nam" class="bl-news-filter-select" onchange="this.form.submit()">
+        <option value="">{% trans "Tất cả các năm" %}</option>
+        {% for y in years %}
+          <option value="{{ y }}" {% if active_year == y %}selected{% endif %}>{{ y }}</option>
+        {% endfor %}
+      </select>
+    </form>
+  </div>
+
+  <div class="bl-news-doc-list">
+    {% for doc in documents %}
+      <article class="bl-news-doc-item">
+        <div>
+          <div class="bl-news-card__meta">{{ doc.doc_type.name }} · {{ doc.year }} · {{ doc.published_date|date:"d/m/Y" }}</div>
+          <h2 class="bl-news-card__title" style="margin-top: 4px;">{{ doc.title }}</h2>
+          {% if doc.summary %}<p style="margin: 6px 0 0;">{{ doc.summary }}</p>{% endif %}
+        </div>
+        <a href="{{ doc.file.url }}" target="_blank" rel="noopener noreferrer" class="bl-news-doc-btn">{% trans "Tải tài liệu" %}</a>
+      </article>
+    {% empty %}
+      <p>{% trans "Chưa có tài liệu cổ đông nào." %}</p>
+    {% endfor %}
+  </div>
+
+  {% include "blocks/cta_block.html" %}
+{% endblock %}

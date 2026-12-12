@@ -34,6 +34,8 @@ INSTALLED_APPS = [
     # Project apps
     'apps.core',
     'apps.products',
+    'apps.news',
+    'apps.pages',
 ]
 
 MIDDLEWARE = [
@@ -59,6 +61,10 @@ AUTHENTICATION_BACKENDS = [
 AXES_FAILURE_LIMIT = 5
 AXES_COOLOFF_TIME = 0.25
 AXES_RESET_ON_SUCCESS = True
+
+# Phiên Admin hết hạn sau 30 phút không thao tác (FR-001, SDS 2.3)
+SESSION_COOKIE_AGE = 1800
+SESSION_SAVE_EVERY_REQUEST = True
 
 ROOT_URLCONF = 'config.urls'
 

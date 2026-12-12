@@ -1,0 +1,65 @@
+{% load i18n %}
+{# Nút & bảng Cài đặt giao diện – lưu lựa chọn vào localStorage (bl-theme, bl-motion). #}
+<div class="pd-settings" data-pd-settings>
+  <div class="pd-settings__panel" id="pd-settings-panel" role="dialog" aria-modal="false"
+       aria-labelledby="pd-settings-title" hidden>
+    <div class="pd-settings__head">
+      <h2 class="pd-settings__title" id="pd-settings-title">{% trans "Giao diện" %}</h2>
+      <button type="button" class="pd-settings__close" data-pd-settings-close aria-label="{% trans 'Đóng cài đặt giao diện' %}">&times;</button>
+    </div>
+    <fieldset>
+      <legend>{% trans "Chọn phong cách hiển thị" %}</legend>
+      <label class="pd-theme-option">
+        <input type="radio" name="pd-theme" value="light" />
+        <span class="pd-theme-option__swatch" aria-hidden="true"><i class="pd-sw--paper"></i><i class="pd-sw--blue"></i></span>
+        <span class="pd-theme-option__text">
+          <span class="pd-theme-option__name">{% trans "Thuần khiết" %}</span>
+          <span class="pd-theme-option__desc">{% trans "Sáng, tối giản" %}</span>
+        </span>
+      </label>
+      <label class="pd-theme-option">
+        <input type="radio" name="pd-theme" value="dark" />
+        <span class="pd-theme-option__swatch" aria-hidden="true"><i class="pd-sw--black"></i><i class="pd-sw--gold"></i></span>
+        <span class="pd-theme-option__text">
+          <span class="pd-theme-option__name">{% trans "Đêm" %}</span>
+          <span class="pd-theme-option__desc">{% trans "Nền tối, điểm nhấn vàng kim" %}</span>
+        </span>
+      </label>
+      <label class="pd-theme-option">
+        <input type="radio" name="pd-theme" value="royal" />
+        <span class="pd-theme-option__swatch" aria-hidden="true"><i class="pd-sw--navy"></i><i class="pd-sw--gold"></i></span>
+        <span class="pd-theme-option__text">
+          <span class="pd-theme-option__name">{% trans "Hoàng kim" %}</span>
+          <span class="pd-theme-option__desc">{% trans "Xanh đêm, chữ có chân sang trọng" %}</span>
+        </span>
+      </label>
+      <label class="pd-theme-option">
+        <input type="radio" name="pd-theme" value="contrast" />
+        <span class="pd-theme-option__swatch" aria-hidden="true"><i class="pd-sw--white"></i><i class="pd-sw--black"></i></span>
+        <span class="pd-theme-option__text">
+          <span class="pd-theme-option__name">{% trans "Tương phản cao" %}</span>
+          <span class="pd-theme-option__desc">{% trans "Chữ lớn, rõ nét, không chuyển động" %}</span>
+        </span>
+      </label>
+      <label class="pd-theme-option">
+        <input type="radio" name="pd-theme" value="system" />
+        <span class="pd-theme-option__swatch" aria-hidden="true"><i class="pd-sw--paper"></i><i class="pd-sw--black"></i></span>
+        <span class="pd-theme-option__text">
+          <span class="pd-theme-option__name">{% trans "Theo hệ thống" %}</span>
+          <span class="pd-theme-option__desc">{% trans "Sáng hoặc tối theo thiết bị" %}</span>
+        </span>
+      </label>
+    </fieldset>
+    <label class="pd-settings__motion">
+      <span>{% trans "Giảm chuyển động" %}</span>
+      <input type="checkbox" class="pd-switch" role="switch" data-pd-motion-toggle />
+    </label>
+  </div>
+  <button type="button" class="pd-settings__toggle" data-pd-settings-toggle
+          aria-expanded="false" aria-controls="pd-settings-panel" aria-label="{% trans 'Cài đặt giao diện' %}">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="3"></circle>
+      <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+    </svg>
+  </button>
+</div>

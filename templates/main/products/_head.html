@@ -1,0 +1,31 @@
+{% load static %}
+{# Phần <head> dùng chung cho 2 trang sản phẩm: font, CSS, áp dụng phong cách đã lưu trước khi vẽ trang (không nháy màu). #}
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600&display=swap" />
+<link rel="stylesheet" href="{% static 'css/main/products.css' %}?v=20261207g" />
+<script>
+  (function () {
+    var root = document.documentElement;
+    var themes = ['light', 'dark', 'royal', 'contrast'];
+    var theme = 'light';
+    var motion = '';
+    try {
+      theme = localStorage.getItem('bl-theme') || 'light';
+      motion = localStorage.getItem('bl-motion') || '';
+    } catch (e) {}
+    if (theme === 'system') {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    if (themes.indexOf(theme) < 0) theme = 'light';
+    root.setAttribute('data-bl-theme', theme);
+    if (motion === 'reduce') root.setAttribute('data-bl-motion', 'reduce');
+    var reduce = motion === 'reduce' || theme === 'contrast' ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduce) {
+      root.classList.add('pd-motion');
+      // Nếu products.js không chạy được, bỏ trạng thái ẩn để nội dung luôn hiện.
+      setTimeout(function () { if (!window.pdReady) root.classList.remove('pd-motion'); }, 2500);
+    }
+  })();
+</script>

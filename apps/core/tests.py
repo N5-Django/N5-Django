@@ -2,15 +2,24 @@ from datetime import timedelta
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from django.contrib.admin.models import LogEntry
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import Group
+from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.utils import timezone
 
-from .management.commands.setup_groups import GROUP_NAMES
+from .management.commands.setup_groups import (
+    GROUP_CSKH,
+    GROUP_EDITOR,
+    GROUP_HR,
+    GROUP_IR,
+    GROUP_NAMES,
+    LEGACY_GROUP_NAMES,
+)
 from .models import Banner, CTABlock, FAQ, MenuItem, PageBanner, SiteSetting
 from .selectors import get_cta_block, get_faqs, get_page_banner
 
@@ -124,9 +133,109 @@ class PrivateFileAndGroupsTests(TestCase):
                     staff_res.file_to_stream.close()
 
     def test_setup_groups_command_is_idempotent(self):
+        Group.objects.create(name=LEGACY_GROUP_NAMES[0])
         call_command('setup_groups')
         call_command('setup_groups')
         self.assertEqual(Group.objects.filter(name__in=GROUP_NAMES).count(), len(GROUP_NAMES))
+        self.assertFalse(Group.objects.filter(name=LEGACY_GROUP_NAMES[0]).exists())
+
+        editor_group = Group.objects.get(name=GROUP_EDITOR)
+        editor_codes = set(editor_group.permissions.values_list('codename', flat=True))
+        self.assertIn('view_sitesetting', editor_codes)
+        self.assertNotIn('change_sitesetting', editor_codes)
+        self.assertNotIn('delete_sitesetting', editor_codes)
+        self.assertIn('add_menuitem', editor_codes)
+        self.assertIn('change_banner', editor_codes)
+
+
+class RBACFiveAccountsTests(TestCase):
+    def setUp(self):
+        call_command('seed_test_accounts', password='QaTestPass!2026', force=True)
+        self.qa_admin = User.objects.get(username='qa_admin')
+        self.qa_editor = User.objects.get(username='qa_editor')
+        self.qa_ir = User.objects.get(username='qa_ir')
+        self.qa_hr = User.objects.get(username='qa_hr')
+        self.qa_cskh = User.objects.get(username='qa_cskh')
+        self.qa_inactive = User.objects.get(username='qa_inactive')
+        self.qa_nonstaff = User.objects.get(username='qa_nonstaff')
+        self.setting = SiteSetting.get_solo()
+
+    def test_seed_test_accounts_assigns_expected_roles(self):
+        self.assertTrue(self.qa_admin.is_superuser)
+        self.assertEqual(list(self.qa_editor.groups.values_list('name', flat=True)), [GROUP_EDITOR])
+        self.assertEqual(list(self.qa_ir.groups.values_list('name', flat=True)), [GROUP_IR])
+        self.assertEqual(list(self.qa_hr.groups.values_list('name', flat=True)), [GROUP_HR])
+        self.assertEqual(list(self.qa_cskh.groups.values_list('name', flat=True)), [GROUP_CSKH])
+
+    def test_inactive_and_nonstaff_cannot_login_admin(self):
+        for username in ('qa_inactive', 'qa_nonstaff'):
+            client = Client()
+            res = client.post('/admin/login/', {'username': username, 'password': 'QaTestPass!2026'})
+            self.assertEqual(res.status_code, 200)
+            self.assertFalse(res.wsgi_request.user.is_authenticated and res.wsgi_request.user.is_staff)
+
+    def test_logentry_view_only_for_superuser_and_readonly(self):
+        ct = ContentType.objects.get_for_model(SiteSetting)
+        entry = LogEntry.objects.create(
+            user=self.qa_admin,
+            content_type=ct,
+            object_id=str(self.setting.pk),
+            object_repr=str(self.setting),
+            action_flag=2,
+        )
+
+        admin_client = Client()
+        admin_client.force_login(self.qa_admin)
+        self.assertEqual(admin_client.get('/admin/admin/logentry/').status_code, 200)
+        self.assertEqual(admin_client.get('/admin/admin/logentry/add/').status_code, 403)
+        self.assertEqual(admin_client.get(f'/admin/admin/logentry/{entry.pk}/delete/').status_code, 403)
+
+        for user in (self.qa_editor, self.qa_ir, self.qa_hr, self.qa_cskh):
+            client = Client()
+            client.force_login(user)
+            self.assertEqual(client.get('/admin/admin/logentry/').status_code, 403)
+
+    def test_five_accounts_core_and_auth_matrix(self):
+        # auth.User chỉ Superuser truy cập được
+        for user, expected in (
+            (self.qa_admin, 200),
+            (self.qa_editor, 403),
+            (self.qa_ir, 403),
+            (self.qa_hr, 403),
+            (self.qa_cskh, 403),
+        ):
+            client = Client()
+            client.force_login(user)
+            self.assertEqual(client.get('/admin/auth/user/').status_code, expected)
+
+        # core.SiteSetting: QT=VC, BT=V, còn lại 403; không ai xóa được
+        for user, list_code, delete_code in (
+            (self.qa_admin, 200, 403),
+            (self.qa_editor, 200, 403),
+            (self.qa_ir, 403, 403),
+            (self.qa_hr, 403, 403),
+            (self.qa_cskh, 403, 403),
+        ):
+            client = Client()
+            client.force_login(user)
+            self.assertEqual(client.get('/admin/core/sitesetting/').status_code, list_code)
+            self.assertEqual(
+                client.get(f'/admin/core/sitesetting/{self.setting.pk}/delete/').status_code,
+                delete_code,
+            )
+
+        # core.MenuItem & core.Banner: QT và BT có VACD, 3 nhóm còn lại 403
+        for user, expected in (
+            (self.qa_admin, 200),
+            (self.qa_editor, 200),
+            (self.qa_ir, 403),
+            (self.qa_hr, 403),
+            (self.qa_cskh, 403),
+        ):
+            client = Client()
+            client.force_login(user)
+            self.assertEqual(client.get('/admin/core/menuitem/add/').status_code, expected)
+            self.assertEqual(client.get('/admin/core/banner/add/').status_code, expected)
 
 
 class CommonBlocksAndSelectorsTests(TestCase):

@@ -1,13 +1,21 @@
 from pathlib import Path
 
+from django.apps import apps
 from django.conf import settings
+from django.contrib.admin.views.decorators import staff_member_required
 from django.contrib.auth.decorators import login_required
 from django.db import connections
 from django.http import FileResponse, Http404, HttpResponseForbidden, JsonResponse
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, render
 
 from .models import Banner
 from .selectors import get_active_banners, get_cta_block, get_faqs, get_page_banner
+
+ALLOWED_PRIVATE_FIELDS = {
+    ('careers', 'jobapplication', 'cv_file'),
+    ('contact', 'contactrequest', 'attachment'),
+    ('contact', 'agentregistration', 'attachment'),
+}
 
 
 def home(request):
@@ -54,3 +62,36 @@ def private_file(request, file_path):
         raise Http404('Không tìm thấy tệp.')
 
     return FileResponse(target.open('rb'), as_attachment=False, filename=target.name)
+
+
+@staff_member_required
+def admin_private_file(request, app_label, model_name, pk, field_name):
+    """Tải tệp nhạy cảm theo đúng quyền model (API-025, AR-004)."""
+    key = (app_label.lower(), model_name.lower(), field_name.lower())
+    if key not in ALLOWED_PRIVATE_FIELDS:
+        return HttpResponseForbidden('Trường tệp không được phép tải.')
+
+    if not request.user.has_perm(f'{key[0]}.view_{key[1]}'):
+        return HttpResponseForbidden('Bạn không có quyền xem tệp này.')
+
+    try:
+        model_cls = apps.get_model(key[0], key[1])
+    except LookupError as exc:
+        raise Http404('Model không tồn tại.') from exc
+
+    obj = get_object_or_404(model_cls, pk=pk)
+    file_field = getattr(obj, key[2], None)
+    if not file_field or not file_field.name:
+        raise Http404('Bản ghi không có tệp đính kèm.')
+
+    private_root = Path(settings.PRIVATE_MEDIA_ROOT).resolve()
+    target = Path(file_field.path).resolve()
+    try:
+        target.relative_to(private_root)
+    except ValueError as exc:
+        raise Http404('Đường dẫn tệp không hợp lệ.') from exc
+
+    if not target.is_file():
+        raise Http404('Không tìm thấy tệp trên máy chủ.')
+
+    return FileResponse(target.open('rb'), as_attachment=True, filename=target.name)

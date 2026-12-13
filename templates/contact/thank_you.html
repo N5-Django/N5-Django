@@ -1,0 +1,28 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Đã tiếp nhận yêu cầu" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}" />
+{% endblock %}
+
+{% block content %}
+  <section class="bl-section">
+    <div class="bl-bl9-panel" style="max-width: 720px; margin: 24px auto; text-align: center;">
+      <span class="bl-bl9-badge" style="margin-bottom: 12px;">{% if LANGUAGE_CODE == 'en' %}Submission Confirmed{% else %}Đã ghi nhận thành công{% endif %}</span>
+      <h1 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}Thank you for contacting Bao Long Insurance{% else %}Cảm ơn quý khách đã gửi yêu cầu tới Bảo hiểm Bảo Long{% endif %}</h1>
+      <p class="bl-bl9-muted" style="margin: 14px 0 24px;">
+        {% if LANGUAGE_CODE == 'en' %}
+          Our specialists have received your information and will contact you shortly.
+        {% else %}
+          Bộ phận phụ trách đã tiếp nhận thông tin và sẽ liên hệ lại với quý khách trong thời gian sớm nhất.
+        {% endif %}
+      </p>
+      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+        <a href="{% url 'home' %}" class="bl-btn bl-btn--primary">{% if LANGUAGE_CODE == 'en' %}Back to Home{% else %}Về trang chủ{% endif %}</a>
+        <a href="{% url 'network:branch_list' %}" class="bl-switch-pill" style="padding:12px 18px;">{% if LANGUAGE_CODE == 'en' %}Find Branches{% else %}Tra cứu mạng lưới{% endif %}</a>
+      </div>
+    </div>
+  </section>
+{% endblock %}

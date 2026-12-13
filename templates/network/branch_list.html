@@ -1,0 +1,84 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Mạng lưới điểm giao dịch" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}" />
+{% endblock %}
+
+{% block content %}
+  {% if page_banner %}
+    {% include "blocks/page_banner.html" %}
+  {% else %}
+    <section class="bl-page-banner">
+      <h1 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}Nationwide Network{% else %}Mạng lưới hoạt động Bảo Long{% endif %}</h1>
+      <p>{% if LANGUAGE_CODE == 'en' %}Find head office, member companies, sales offices and service points across Vietnam.{% else %}Tra cứu trụ sở chính, công ty thành viên, văn phòng kinh doanh và điểm giao dịch trên toàn quốc.{% endif %}</p>
+    </section>
+  {% endif %}
+
+  <section class="bl-section bl-bl9-panel">
+    <form method="get" class="bl-bl9-filters" id="network-filter-form">
+      <select name="vung" aria-label="{% trans 'Chọn miền' %}">
+        <option value="">{% if LANGUAGE_CODE == 'en' %}All Regions{% else %}Tất cả các miền{% endif %}</option>
+        {% for code, label in regions %}
+          <option value="{{ code }}" {% if active_region == code %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+
+      <select name="tinh" aria-label="{% trans 'Chọn tỉnh/thành' %}">
+        <option value="">{% if LANGUAGE_CODE == 'en' %}All Provinces/Cities{% else %}Tất cả tỉnh/thành{% endif %}</option>
+        {% for prov in provinces %}
+          <option value="{{ prov.code }}" {% if active_province == prov.code %}selected{% endif %}>{{ prov.name }}</option>
+        {% endfor %}
+      </select>
+
+      <input type="text" name="q" value="{{ query }}" placeholder="{% if LANGUAGE_CODE == 'en' %}Search by branch name, address or phone...{% else %}Nhập tên đơn vị, địa chỉ hoặc số điện thoại...{% endif %}" />
+      <button type="submit" class="bl-btn bl-btn--primary">{% if LANGUAGE_CODE == 'en' %}Search{% else %}Tìm kiếm{% endif %}</button>
+    </form>
+
+    <div class="bl-bl9-table-wrap">
+      <table class="bl-bl9-table">
+        <thead>
+          <tr>
+            <th>STT</th>
+            <th>{% if LANGUAGE_CODE == 'en' %}Branch / Office{% else %}Tên đơn vị{% endif %}</th>
+            <th>{% if LANGUAGE_CODE == 'en' %}Type{% else %}Loại{% endif %}</th>
+            <th>{% if LANGUAGE_CODE == 'en' %}Province{% else %}Tỉnh/Thành{% endif %}</th>
+            <th>{% if LANGUAGE_CODE == 'en' %}Address{% else %}Địa chỉ{% endif %}</th>
+            <th>{% if LANGUAGE_CODE == 'en' %}Phone / Fax{% else %}Điện thoại / Fax{% endif %}</th>
+            <th>{% if LANGUAGE_CODE == 'en' %}Map{% else %}Bản đồ{% endif %}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in branch_rows %}
+            <tr>
+              <td><strong>{{ row.no }}</strong></td>
+              <td><strong>{{ row.branch.name }}</strong></td>
+              <td><span class="bl-bl9-badge">{{ row.branch.get_branch_type_display }}</span></td>
+              <td>{{ row.branch.province.name }}</td>
+              <td>{{ row.branch.address }}</td>
+              <td>
+                {% if row.branch.phone %}<div>{{ row.branch.phone }}</div>{% endif %}
+                {% if row.branch.fax %}<div class="bl-bl9-muted">Fax: {{ row.branch.fax }}</div>{% endif %}
+              </td>
+              <td>
+                <a href="{{ row.branch.maps_url }}" target="_blank" rel="noopener" class="bl-card-3d__link">
+                  {% if LANGUAGE_CODE == 'en' %}Directions →{% else %}Chỉ đường →{% endif %}
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" style="text-align:center; padding: 24px;">
+                {% if LANGUAGE_CODE == 'en' %}No matching branches or offices found.{% else %}Không tìm thấy điểm giao dịch phù hợp.{% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  {% include "blocks/cta_block.html" %}
+{% endblock %}

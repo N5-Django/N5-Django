@@ -1,0 +1,12 @@
+[
+  {"model": "network.province", "pk": 1, "fields": {"code": "HCM", "name": "TP. Hồ Chí Minh", "name_vi": "TP. Hồ Chí Minh", "name_en": "Ho Chi Minh City", "region": "SOUTH", "sort_order": 1}},
+  {"model": "network.province", "pk": 2, "fields": {"code": "HN", "name": "Hà Nội", "name_vi": "Hà Nội", "name_en": "Hanoi", "region": "NORTH", "sort_order": 2}},
+  {"model": "network.province", "pk": 3, "fields": {"code": "DN", "name": "Đà Nẵng", "name_vi": "Đà Nẵng", "name_en": "Da Nang", "region": "CENTRAL", "sort_order": 3}},
+  {"model": "network.province", "pk": 4, "fields": {"code": "CT", "name": "Cần Thơ", "name_vi": "Cần Thơ", "name_en": "Can Tho", "region": "SOUTH", "sort_order": 4}},
+  {"model": "network.province", "pk": 5, "fields": {"code": "HP", "name": "Hải Phòng", "name_vi": "Hải Phòng", "name_en": "Hai Phong", "region": "NORTH", "sort_order": 5}},
+  {"model": "network.province", "pk": 6, "fields": {"code": "BD", "name": "Bình Dương", "name_vi": "Bình Dương", "name_en": "Binh Duong", "region": "SOUTH", "sort_order": 6}},
+  {"model": "network.province", "pk": 7, "fields": {"code": "DNA", "name": "Đồng Nai", "name_vi": "Đồng Nai", "name_en": "Dong Nai", "region": "SOUTH", "sort_order": 7}},
+  {"model": "network.province", "pk": 8, "fields": {"code": "KH", "name": "Khánh Hòa", "name_vi": "Khánh Hòa", "name_en": "Khanh Hoa", "region": "CENTRAL", "sort_order": 8}},
+  {"model": "network.province", "pk": 9, "fields": {"code": "NA", "name": "Nghệ An", "name_vi": "Nghệ An", "name_en": "Nghe An", "region": "CENTRAL", "sort_order": 9}},
+  {"model": "network.province", "pk": 10, "fields": {"code": "QN", "name": "Quảng Ninh", "name_vi": "Quảng Ninh", "name_en": "Quang Ninh", "region": "NORTH", "sort_order": 10}}
+]

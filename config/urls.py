@@ -11,6 +11,11 @@ urlpatterns = [
     path('i18n/', include('django.conf.urls.i18n')),
     path('ckeditor5/', include('django_ckeditor_5.urls')),
     path('private/<path:file_path>', core_views.private_file, name='private_file'),
+    path(
+        'admin/private/<str:app_label>/<str:model_name>/<int:pk>/<str:field_name>/',
+        core_views.admin_private_file,
+        name='admin_private_file',
+    ),
 ]
 
 urlpatterns += i18n_patterns(
@@ -19,6 +24,9 @@ urlpatterns += i18n_patterns(
     path('san-pham/', include('apps.products.urls')),
     path('bctn/', core_views.bctn_home, name='bctn_home_fallback'),
     path('bctn/<int:year>/', core_views.bctn_home, name='bctn_home_year_fallback'),
+    path('', include('apps.network.urls')),
+    path('', include('apps.careers.urls')),
+    path('', include('apps.contact.urls')),
     path('', include('apps.news.urls')),
     path('', include('apps.pages.urls')),
     prefix_default_language=False,

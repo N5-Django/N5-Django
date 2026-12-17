@@ -21,3 +21,11 @@ fi
 if python manage.py help seed_products >/dev/null 2>&1; then
   python manage.py seed_products
 fi
+
+if python manage.py help seed_news >/dev/null 2>&1; then
+  python manage.py seed_news
+fi
+
+if python manage.py help seed_pages >/dev/null 2>&1; then
+  python manage.py seed_pages
+fi

@@ -1,9 +1,27 @@
 from pathlib import Path
 
+from django.conf import settings
 from django.core.files import File
 from django.core.management.base import BaseCommand
 
 from apps.core.models import Banner, CTABlock, FAQ, MenuItem, PageBanner, SiteSetting
+
+CLOUDINARY_LOGO_IDS = {
+    'logo': 'core/logo/logo_koer5y',
+    'logo_white': 'core/logo/logo-vang-kim_jw9i41',
+    'favicon': 'core/logo/favicon_i2wgml',
+}
+
+CLOUDINARY_BANNER_IDS = {
+    'banner-nha.jpg': 'core/banners/banner-nha_l3agqv',
+    'banner-suc-khoe-toan-dien.jpg': 'core/banners/banner-suc-khoe-toan-dien_xm6uca',
+    'banner-xe-o-to.jpg': 'core/banners/banner-xe-o-to_wpntjj',
+    'banner-du-lich.jpg': 'core/banners/banner-du-lich_v7ctyh',
+    'banner-suc-khoe-cao-cap.jpg': 'core/banners/banner-suc-khoe-cao-cap_vbwyda',
+    'banner-binh-an.jpg': 'core/banners/banner-binh-an_xz1bz1',
+    'banner-hang-hoa.jpg': 'core/banners/banner-hang-hoa_jg01sh',
+    'banner-xe-may.jpg': 'core/banners/banner-xe-may_qwsngx',
+}
 
 
 class Command(BaseCommand):
@@ -154,10 +172,12 @@ class Command(BaseCommand):
                 cta_label_en='Learn more',
             )
 
-        # Đính kèm logo/banner nếu có --media-dir
+        # Đính kèm logo/banner: ưu tiên --media-dir nếu có, ngược lại gắn sẵn public_id Cloudinary
         media_dir_str = (options.get('media_dir') or '').strip()
-        if media_dir_str:
-            media_dir = Path(media_dir_str)
+        media_dir = Path(media_dir_str) if media_dir_str else None
+        use_cloudinary = bool(getattr(settings, 'CLOUDINARY_URL', '').strip())
+
+        if media_dir:
             logo_path = media_dir / 'logo' / 'logo.png'
             logo_white_path = media_dir / 'logo' / 'logo-vang-kim.png'
             favicon_path = media_dir / 'logo' / 'favicon.ico'
@@ -170,32 +190,47 @@ class Command(BaseCommand):
             if favicon_path.is_file() and not site.favicon:
                 with favicon_path.open('rb') as f:
                     site.favicon.save('favicon.ico', File(f), save=True)
+        elif use_cloudinary:
+            updated_fields = []
+            for field_name, public_id in CLOUDINARY_LOGO_IDS.items():
+                if not getattr(site, field_name):
+                    setattr(site, field_name, public_id)
+                    updated_fields.append(field_name)
+            if updated_fields:
+                site.save(update_fields=updated_fields)
 
-            banner_specs = [
-                (Banner.Placement.HOME_HERO, 'Bảo hiểm Nhà tư nhân', 'Che chở tổ ấm trước rủi ro cháy nổ, thiên tai.', 'banner-nha.jpg', 0),
-                (Banner.Placement.HOME_HERO, 'Bảo hiểm Sức khỏe Toàn diện', 'Bảo vệ toàn diện cho bạn và gia đình trước mọi rủi ro.', 'banner-suc-khoe-toan-dien.jpg', 1),
-                (Banner.Placement.HOME_HERO, 'Bảo hiểm Xe Ô tô Bảo Long', 'An tâm trên mọi hành trình với dịch vụ cứu hộ và bồi thường nhanh chóng.', 'banner-xe-o-to.jpg', 2),
-                (Banner.Placement.HOME_HERO, 'Bảo hiểm Du lịch Quốc tế & Nội địa', 'Tự tin khám phá thế giới với gói bảo vệ hành trình toàn diện.', 'banner-du-lich.jpg', 3),
-                (Banner.Placement.HOME_PROMO, 'Bảo hiểm Sức khỏe Cao cấp', 'Đặc quyền chăm sóc y tế tại hệ thống bệnh viện hàng đầu.', 'banner-suc-khoe-cao-cap.jpg', 1),
-                (Banner.Placement.HOME_PROMO, 'Bảo hiểm Bình An', 'Điểm tựa tài chính vững chắc cho gia đình trước biến cố.', 'banner-binh-an.jpg', 2),
-                (Banner.Placement.HOME_PROMO, 'Bảo hiểm Hàng hóa Xuất nhập khẩu', 'Bảo vệ chuỗi cung ứng doanh nghiệp trên mọi tuyến vận tải.', 'banner-hang-hoa.jpg', 3),
-                (Banner.Placement.HOME_PROMO, 'Bảo hiểm Xe máy', 'Thủ tục nhanh gọn, chi phí hợp lý, bảo vệ mọi nẻo đường.', 'banner-xe-may.jpg', 4),
-            ]
-            for placement, title, subtitle, filename, order in banner_specs:
-                img_path = media_dir / 'banners' / filename
-                if img_path.is_file():
-                    banner, created = Banner.objects.get_or_create(
-                        title=title,
-                        placement=placement,
-                        defaults={
-                            'subtitle': subtitle,
-                            'cta_label': 'Tìm hiểu ngay',
-                            'cta_url': '/san-pham/',
-                            'sort_order': order,
-                        },
-                    )
-                    if created or not banner.image:
-                        with img_path.open('rb') as f:
-                            banner.image.save(filename, File(f), save=True)
+        banner_specs = [
+            (Banner.Placement.HOME_HERO, 'Bảo hiểm Nhà tư nhân', 'Che chở tổ ấm trước rủi ro cháy nổ, thiên tai.', 'banner-nha.jpg', 0),
+            (Banner.Placement.HOME_HERO, 'Bảo hiểm Sức khỏe Toàn diện', 'Bảo vệ toàn diện cho bạn và gia đình trước mọi rủi ro.', 'banner-suc-khoe-toan-dien.jpg', 1),
+            (Banner.Placement.HOME_HERO, 'Bảo hiểm Xe Ô tô Bảo Long', 'An tâm trên mọi hành trình với dịch vụ cứu hộ và bồi thường nhanh chóng.', 'banner-xe-o-to.jpg', 2),
+            (Banner.Placement.HOME_HERO, 'Bảo hiểm Du lịch Quốc tế & Nội địa', 'Tự tin khám phá thế giới với gói bảo vệ hành trình toàn diện.', 'banner-du-lich.jpg', 3),
+            (Banner.Placement.HOME_PROMO, 'Bảo hiểm Sức khỏe Cao cấp', 'Đặc quyền chăm sóc y tế tại hệ thống bệnh viện hàng đầu.', 'banner-suc-khoe-cao-cap.jpg', 1),
+            (Banner.Placement.HOME_PROMO, 'Bảo hiểm Bình An', 'Điểm tựa tài chính vững chắc cho gia đình trước biến cố.', 'banner-binh-an.jpg', 2),
+            (Banner.Placement.HOME_PROMO, 'Bảo hiểm Hàng hóa Xuất nhập khẩu', 'Bảo vệ chuỗi cung ứng doanh nghiệp trên mọi tuyến vận tải.', 'banner-hang-hoa.jpg', 3),
+            (Banner.Placement.HOME_PROMO, 'Bảo hiểm Xe máy', 'Thủ tục nhanh gọn, chi phí hợp lý, bảo vệ mọi nẻo đường.', 'banner-xe-may.jpg', 4),
+        ]
+        for placement, title, subtitle, filename, order in banner_specs:
+            title_en, sub_en = banner_en_map.get(title, (title, subtitle))
+            banner, created = Banner.objects.get_or_create(
+                title=title,
+                placement=placement,
+                defaults={
+                    'title_en': title_en,
+                    'subtitle': subtitle,
+                    'subtitle_en': sub_en,
+                    'cta_label': 'Tìm hiểu ngay',
+                    'cta_label_en': 'Learn more',
+                    'cta_url': '/san-pham/',
+                    'sort_order': order,
+                },
+            )
+            if created or not banner.image:
+                img_path = (media_dir / 'banners' / filename) if media_dir else None
+                if img_path and img_path.is_file():
+                    with img_path.open('rb') as f:
+                        banner.image.save(filename, File(f), save=True)
+                elif use_cloudinary and filename in CLOUDINARY_BANNER_IDS:
+                    banner.image = CLOUDINARY_BANNER_IDS[filename]
+                    banner.save(update_fields=['image'])
 
         self.stdout.write(self.style.SUCCESS('Đã đồng bộ dữ liệu mẫu Bảo Long (song ngữ VI/EN) thành công.'))

@@ -11,11 +11,19 @@ from .selectors import get_active_banners, get_cta_block, get_faqs, get_page_ban
 
 
 def home(request):
+    # Kim Long (12/2026): trang chủ lấy thêm sản phẩm nổi bật và tin mới qua selector của từng app.
+    from apps.news.selectors import get_published_articles
+    from apps.products.models import Product
+    from apps.products.selectors import get_featured_products
+
     context = {
         'hero_banners': get_active_banners(Banner.Placement.HOME_HERO),
         'promo_banners': get_active_banners(Banner.Placement.HOME_PROMO),
         'featured_faqs': get_faqs(featured_only=True),
         'home_cta': get_cta_block('home_consult'),
+        'featured_products': get_featured_products(limit=6),
+        'product_total': Product.objects.visible().count(),
+        'latest_articles': get_published_articles()[:3],
     }
     return render(request, 'main/home.html', context)
 

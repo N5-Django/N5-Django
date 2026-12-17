@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Kim Long – Phòng thử rồng (màn diễn ở banner)</title>
+  <!--
+    Trang thử ĐỘC LẬP (không cần Django): dựng lại banner trang chủ bằng đúng CSS / JS của website để xem cả màn diễn:
+    rồng bay một vòng quanh banner → đáp về dáng nghỉ → tụ khí → phun: mạ vàng navbar, dát vàng tiêu đề.
+    Chạy từ thư mục static/ của dự án (trang dùng ../../css và ../kimlong*.js):
+        cd static
+        python -m http.server 8080
+    rồi mở  http://localhost:8080/js/dragon/lab.html   (thêm ?kl-debug để có window.__klDbg / __klBless)
+    ES module không chạy khi mở file trực tiếp bằng file://. Three.js + GSAP + font tải từ CDN nên máy cần có mạng.
+    Bố cục phải giữ khớp templates/main/home.html (phần .kl-hero) và templates/blocks/header.html – engine đo các lớp này.
+  -->
+  <!-- importmap sinh động kèm ?v=thời-gian: sửa look.js / engine.js xong chỉ cần F5, trình duyệt không giữ bản cũ -->
+  <script>
+    window.__v = Date.now();
+    const im = document.createElement('script'); im.type = 'importmap';
+    im.textContent = JSON.stringify({ imports: {
+      'three': 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+      'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/',
+      'kimlong/dragon-look': './look.js?v=' + window.__v,
+    } });
+    document.currentScript.after(im);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400..700;1,400..700&display=swap" />
+  <link rel="stylesheet" href="../../css/tokens.css" />
+  <link rel="stylesheet" href="../../css/base.css" />
+  <link rel="stylesheet" href="../../css/kimlong.css" />
+  <link rel="stylesheet" href="../../css/main/home-kimlong.css" />
+  <!-- trang thử: mỗi lần mở là một lần "mở trang chủ" mới – không giữ trạng thái navbar đã mạ vàng của lần trước -->
+  <script>try { sessionStorage.removeItem('kl-blessed'); } catch (e) {}</script>
+</head>
+<body class="kl kl-home">
+  <header class="kl-header" data-kl-header>
+    <div class="kl-header__bar">
+      <a href="#" class="kl-header__brand" aria-label="Bảo Long – Trang chủ"><img src="../../img/logo-vang-kim.png" alt="Bảo Long" width="140" height="40" /></a>
+      <nav class="kl-header__nav" aria-label="Menu chính" data-kl-nav>
+        <ul class="kl-nav" data-kl-nav-list>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link" aria-current="page"><span class="kl-nav__text kl-glint" data-kl-text="Trang chủ">Trang chủ</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text kl-glint" data-kl-text="Giới thiệu">Giới thiệu</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text kl-glint" data-kl-text="Sản phẩm">Sản phẩm</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text kl-glint" data-kl-text="Nhà đầu tư">Nhà đầu tư</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text kl-glint" data-kl-text="Bồi thường">Bồi thường</span></a></li>
+          <li class="kl-nav__item kl-nav__more has-sub" data-kl-nav-more hidden>
+            <button type="button" class="kl-nav__link" aria-expanded="false" aria-controls="kl-nav-more"><span class="kl-nav__text kl-glint" data-kl-text="Thêm">Thêm</span><span class="kl-nav__count" data-kl-nav-count></span></button>
+            <div class="kl-nav__panel kl-nav__panel--more" id="kl-nav-more"><ul data-kl-nav-more-list></ul></div>
+          </li>
+        </ul>
+      </nav>
+      <div class="kl-header__actions">
+        <a href="tel:1900545517" class="kl-btn kl-btn--gold kl-header__hotline">1900 545517</a>
+        <button type="button" class="kl-header__menu-btn" aria-expanded="false"><span class="kl-burger" aria-hidden="true"><i></i><i></i></span><span>Menu</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="noi-dung" class="kl-home__main">
+    <section class="kl-hero" data-dragon-hero data-kl-quick-clear>
+      <div class="kl-dragon-stage" aria-hidden="true" data-dragon-stage>
+        <canvas class="kl-dragon-canvas" data-dragon-canvas></canvas>
+      </div>
+      <div class="kl-hero__perch" aria-hidden="true" data-dragon-perch></div>
+      <div class="kl-hero__copy">
+        <h1 class="kl-hero__title" data-kl-split>Giữ bình an, như rồng giữ ngọc.</h1>
+        <p class="kl-hero__lead" data-kl-rise>Bảo Long nghĩa là “rồng canh giữ”. Từ năm 1995, chúng tôi bảo hiểm sức khỏe, xe, nhà, chuyến đi và tài sản doanh nghiệp cho người Việt.</p>
+        <div class="kl-hero__actions" data-kl-rise>
+          <a class="kl-btn kl-btn--navy kl-btn--lg" href="#">Chọn bảo hiểm cho bạn</a>
+          <a class="kl-link" href="#">Dành cho doanh nghiệp</a>
+        </div>
+      </div>
+      <nav class="kl-chooser" aria-label="Bạn muốn bảo vệ điều gì?" data-kl-rise>
+        <p class="kl-chooser__q">Bạn muốn bảo vệ điều gì?</p>
+        <ul>
+          <li><a href="#">Sức khỏe</a></li>
+          <li><a href="#">Chiếc xe</a></li>
+          <li><a href="#">Chuyến đi</a></li>
+          <li><a href="#">Tài sản doanh nghiệp</a></li>
+        </ul>
+      </nav>
+    </section>
+  </main>
+
+  <nav class="kl-quick" aria-label="Hỗ trợ nhanh" data-dragon-avoid>
+    <a href="tel:1900545517" class="kl-quick__btn kl-quick__btn--gold"><span>1900 545517</span></a>
+    <a href="#" class="kl-quick__btn">Zalo</a>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script>
+    // kimlong.js (tách chữ tiêu đề, hiện dần, nút nổi…) + kimlong-bless.js (mạ vàng navbar, dát vàng tiêu đề) – bản mới nhất
+    for (const src of ['../kimlong.js', '../kimlong-bless.js']) {
+      const s = document.createElement('script'); s.src = src + '?v=' + window.__v; s.defer = true; s.async = false; document.body.append(s);
+    }
+    const m = document.createElement('script'); m.type = 'module'; m.src = './engine.js?v=' + window.__v; document.body.append(m);
+  </script>
+</body>
+</html>

@@ -198,6 +198,9 @@
           document.title = doc.title;
           if (push) window.history.pushState({ pdCatalog: true }, '', url);
           watchReveal(catalog);
+          if (window.klGild) window.klGild(catalog);
+          if (window.pdStack) window.pdStack(catalog);
+          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
           if (focusHref && chooser) {
             var again = chooser.querySelector('[data-pd-filter][href="' + focusHref + '"]');
             if (again) again.focus({ preventScroll: true });
@@ -235,6 +238,7 @@
   /* ---------- Chuyển động GSAP (skill gsap-core) ---------- */
   function splitWords(heading) {
     var text = heading.textContent.trim().replace(/\s+/g, ' ');
+    var gilt = !!heading.querySelector('.kl-gilt');            // giữ kiểu chữ Bảo Long (kimlong.js) cho chữ cuối
     heading.setAttribute('aria-label', text);
     heading.textContent = '';
     return text.split(' ').map(function (word, index, all) {
@@ -242,7 +246,10 @@
       span.className = 'pd-word';
       span.setAttribute('aria-hidden', 'true');
       span.style.display = 'inline-block';
-      span.textContent = word;
+      if (gilt && window.klGildWord && index >= all.length - Math.min(2, all.length)) {
+        span.innerHTML = window.klGildWord(word, index === all.length - 1);
+        var em = span.querySelector('.kl-gilt'); if (em) em.classList.add('is-gilt');
+      } else span.textContent = word;
       heading.appendChild(span);
       if (index < all.length - 1) heading.appendChild(document.createTextNode(' '));
       return span;
@@ -267,7 +274,7 @@
 
       if (window.ScrollTrigger) {
         document.querySelectorAll('[data-pd-parallax]').forEach(function (img) {
-          gsap.fromTo(img, { scale: 1.14 }, {
+          gsap.fromTo(img, { scale: 1.05 }, {   // ≤ 1,05: chữ in trong banner không bị cắt
             scale: 1,
             ease: 'none',
             scrollTrigger: { trigger: img.parentNode, start: 'top bottom', end: 'bottom 30%', scrub: true },
@@ -275,9 +282,107 @@
         });
       }
 
+      // Bộ thẻ xếp chồng: thẻ dưới lùi sâu, ngả ra sau, nội dung mờ dần khi thẻ kế tiếp trượt lên phủ (không làm tối)
+      var stackTweens = [];
+      window.pdStack = function (scope) {
+        if (!window.ScrollTrigger) return;
+        stackTweens.forEach(function (t) { if (t.scrollTrigger) t.scrollTrigger.kill(); t.kill(); });
+        stackTweens = [];
+        var cards = Array.prototype.slice.call((scope || document).querySelectorAll('[data-pd-scard]'));
+        var small = window.innerWidth <= 720;
+        cards.forEach(function (card, i) {
+          card.style.setProperty('--pd-k', Math.min(i, 6));
+          var img = card.querySelector('[data-pd-scard-img]');
+          if (img) {
+            // ảnh "thở" rất nhẹ (không trôi lệch) để banner luôn trọn chữ
+            stackTweens.push(gsap.fromTo(img, { scale: 1.03 }, {
+              scale: 1, ease: 'none',
+              scrollTrigger: { trigger: card, start: 'top bottom', end: 'top 30%', scrub: true },
+            }));
+          }
+          var next = cards[i + 1];
+          if (!next || small) return;
+          // Thẻ bị phủ "lật trang": lùi sâu và ngả ra sau theo trục mép trên, nội dung mờ dần như trang giấy đã đọc.
+          // Nền thẻ giữ nguyên màu (không dùng brightness) → không còn mảng đen khi cuộn. Chỉ bắt đầu khi thẻ sau đã lên nửa màn hình.
+          var st = { trigger: next, start: 'top 55%', end: 'top ' + (150 + Math.min(i + 1, 6) * 14) + 'px', scrub: 0.4 };
+          stackTweens.push(gsap.to(card.querySelector('.pd-scard__inner'), {
+            scale: 0.92, rotateX: 7, transformPerspective: 1600, yPercent: -1.5, ease: 'none', transformOrigin: '50% 0%', scrollTrigger: st,
+          }));
+          stackTweens.push(gsap.to(card.querySelectorAll('.pd-scard__body, .pd-scard__media'), {
+            opacity: 0.18, ease: 'none', scrollTrigger: Object.assign({}, st),
+          }));
+        });
+      };
+      window.pdStack(document);
+
+      if (window.ScrollTrigger) {
+        // Ảnh lớn trang chi tiết: từ tấm thẻ bo góc nở tràn màn hình
+        document.querySelectorAll('[data-pd-expand]').forEach(function (fig) {
+          gsap.fromTo(fig, { '--pd-x': '3vw', '--pd-r': '36px' }, {   // 3vw: không lẹm vào chữ in sát mép banner
+            '--pd-x': '0vw', '--pd-r': '0px', ease: 'none',
+            scrollTrigger: { trigger: fig, start: 'top 85%', end: 'top 15%', scrub: true },
+          });
+        });
+        // Bộ thẻ 3D: bay vào một lần khi mở trang; cuộn xuống thì xoè rộng & dựng thẳng dần (không tự chạy)
+        var deck = document.querySelector('[data-pd-deck]');
+        if (deck) {
+          var stage = deck.querySelector('[data-pd-deck-stage]');
+          var cards = deck.querySelectorAll('[data-pd-deck-card]');
+          gsap.from(deck, { y: 80, autoAlpha: 0, duration: 1.4, ease: 'expo.out', delay: 0.2 });
+          // Đổi chỗ: mỗi 4,5 giây thẻ trước nhất lùi về sau cùng, các thẻ khác tiến lên một bậc (CSS trôi êm 1,8 giây).
+          // Tạm dừng khi đang rê chuột/focus vào bộ thẻ, khi cuộn khuất hoặc khi tab ẩn.
+          var deckHold = false, deckSeen = true, n = cards.length;
+          cards.forEach(function (c, k) { c.dataset.slot = k; });
+          deck.addEventListener('pointerenter', function () { deckHold = true; });
+          deck.addEventListener('pointerleave', function () { deckHold = false; });
+          deck.addEventListener('focusin', function () { deckHold = true; });
+          deck.addEventListener('focusout', function () { deckHold = false; });
+          if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { deckSeen = es[0].isIntersecting; }).observe(deck);
+          if (n > 1) setInterval(function () {
+            if (deckHold || !deckSeen || document.hidden || !motionAllowed()) return;
+            cards.forEach(function (c) {
+              var s = (Number(c.dataset.slot) + 1) % n;
+              c.dataset.slot = s;
+              c.style.setProperty('--s', s);
+            });
+          }, 4500);
+          gsap.fromTo(deck, { '--spread': '21%' }, {
+            '--spread': '30%', ease: 'none',
+            scrollTrigger: { trigger: deck.closest('.pd-hero'), start: 'top top', end: 'bottom top', scrub: 0.8 },
+          });
+          // nghiêng theo chuột (chỉ khi có chuột), về lại tư thế gốc khi rời
+          if (finePointer.matches) {
+            var rx = gsap.quickTo(stage, '--rx', { duration: 0.8, ease: 'power3.out' });
+            var ry = gsap.quickTo(stage, '--ry', { duration: 0.8, ease: 'power3.out' });
+            var heroEl = deck.closest('.pd-hero');
+            gsap.set(stage, { '--rx': 18, '--ry': -22 });
+            stage.style.transform = 'rotateX(calc(var(--rx) * 1deg)) rotateY(calc(var(--ry) * 1deg)) rotateZ(6deg)';
+            heroEl.addEventListener('pointermove', function (e) {
+              var r = heroEl.getBoundingClientRect();
+              var px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+              rx(18 - py * 12); ry(-22 + px * 16);
+            });
+            heroEl.addEventListener('pointerleave', function () { rx(18); ry(-22); });
+          }
+        }
+        // Sản phẩm cùng danh mục: ghim lại, cuộn dọc → dải thẻ trượt ngang
+        gsap.matchMedia().add('(min-width: 901px)', function () {
+          var rail = document.querySelector('[data-pd-hscroll]');
+          if (!rail || rail.children.length < 3) return undefined;
+          var sec = rail.closest('.pd-related');
+          sec.classList.add('is-pinned');
+          var dist = function () { return Math.max(0, rail.scrollWidth - rail.clientWidth); };
+          var tw = gsap.to(rail, {
+            x: function () { return -dist(); }, ease: 'none',
+            scrollTrigger: { trigger: sec, start: 'top 120px', end: function () { return '+=' + dist(); }, pin: true, scrub: 0.6, invalidateOnRefresh: true },
+          });
+          return function () { sec.classList.remove('is-pinned'); tw.scrollTrigger && tw.scrollTrigger.kill(); tw.kill(); gsap.set(rail, { clearProps: 'x' }); };
+        });
+      }
+
       var cleanups = [];
       if (finePointer.matches) {
-        document.querySelectorAll('.pd-page .pd-btn, .pd-phero .pd-btn').forEach(function (btn) {
+        document.querySelectorAll('.pd-page .pd-btn, .pd-phero .pd-btn, [data-pd-magnet]').forEach(function (btn) {
           var toX = gsap.quickTo(btn, 'x', { duration: 0.4, ease: 'power3.out' });
           var toY = gsap.quickTo(btn, 'y', { duration: 0.4, ease: 'power3.out' });
           function move(event) {
@@ -307,6 +412,9 @@
   watchReveal(document);
 
   // GSAP được nạp ngay sau file này; DOMContentLoaded chỉ bắn khi các script defer đã chạy xong.
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGsap);
-  else initGsap();
+  // Lưu ý: khi script defer chạy, readyState đã là "interactive" nhưng GSAP (defer phía sau) chưa chạy.
+  var gsapStarted = false;
+  function startGsap() { if (gsapStarted || !window.gsap) return; gsapStarted = true; initGsap(); }
+  if (window.gsap) startGsap();
+  else { document.addEventListener('DOMContentLoaded', startGsap); window.addEventListener('load', startGsap); }
 })();

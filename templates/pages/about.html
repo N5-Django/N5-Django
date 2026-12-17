@@ -1,46 +1,59 @@
-{% extends "main/base.html" %}
-{% load i18n static %}
+{% extends "pages/_layout.html" %}
+{% load i18n %}
 
 {% block title %}{% if about_page %}{{ about_page.seo_title|default:about_page.title }}{% else %}{% trans "Giới thiệu" %}{% endif %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
 
-{% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/pages.css' %}" />
-{% endblock %}
+{% block hero_title %}{% if page_banner %}{{ page_banner.title }}{% elif about_page %}{{ about_page.title }}{% else %}{% trans "Rồng canh giữ, từ 1995." %}{% endif %}{% endblock %}
+{% block hero_lead %}{% if page_banner.subtitle %}{{ page_banner.subtitle }}{% elif about_page.summary %}{{ about_page.summary }}{% else %}{% trans "Bảo Long bảo hiểm sức khỏe, xe, nhà, chuyến đi và tài sản doanh nghiệp cho người Việt, với một cam kết: hợp đồng rõ ràng, bồi thường không vòng vo." %}{% endif %}{% endblock %}
 
-{% block content %}
-  {% include "blocks/page_banner.html" %}
-  {% include "pages/_nav.html" %}
-
-  {% if about_page %}
-    <section class="bl-pages-card">
-      <h1>{{ about_page.title }}</h1>
-      {% if about_page.summary %}<p>{{ about_page.summary }}</p>{% endif %}
-      <div class="bl-pages-richtext">{{ about_page.content|safe }}</div>
-    </section>
-  {% endif %}
+{% block body %}
+  {# Lời mở: câu tuyên bố lớn bên trái, nội dung chi tiết bên phải #}
+  <section class="kl-intro">
+    <p class="kl-intro__statement" data-kl-rise>{% if about_page and page_banner and about_page.summary %}{{ about_page.summary }}{% else %}{% trans "Chúng tôi tin bảo hiểm tốt là thứ bạn ít phải nghĩ tới, cho đến ngày cần nó, và hôm đó nó phải chạy đúng như đã hứa." %}{% endif %}</p>
+    <div class="kl-intro__body kl-prose" data-kl-rise>
+      {% if about_page %}{{ about_page.content|safe }}{% else %}<p>{% trans "Nội dung giới thiệu đang được cập nhật trong trang quản trị." %}</p>{% endif %}
+    </div>
+  </section>
 
   {% if vision_page %}
-    <section class="bl-pages-card">
-      <h2>{{ vision_page.title }}</h2>
-      <div class="bl-pages-richtext">{{ vision_page.content|safe }}</div>
-    </section>
+  <section class="kl-field kl-field--gold">
+    <div class="kl-field__inner">
+      <h2 class="kl-field__title" data-kl-rise>{{ vision_page.title }}</h2>
+      <div class="kl-field__body kl-prose" data-kl-rise>{{ vision_page.content|safe }}</div>
+    </div>
+  </section>
   {% endif %}
 
   {% if core_values %}
-    <section style="margin-bottom: 28px;">
-      <h2 class="bl-section__title">{% trans "Giá trị cốt lõi" %}</h2>
-      <div class="bl-pages-grid">
-        {% for item in core_values %}
-          <article class="bl-pages-value-card">
-            <div class="bl-pages-value-card__icon">{{ item.icon }}</div>
-            <h3>{{ item.title }}</h3>
-            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
-          </article>
-        {% endfor %}
-      </div>
-    </section>
+  <section class="kl-values" aria-labelledby="kl-values-title">
+    <h2 id="kl-values-title" class="kl-values__title" data-kl-rise>{% trans "Điều Bảo Long giữ." %}</h2>
+    <ul class="kl-values__list">
+      {% for item in core_values %}
+        <li class="kl-value" data-kl-card>
+          <h3 class="kl-value__name">{{ item.title }}</h3>
+          {% if item.description %}<p class="kl-value__desc">{{ item.description }}</p>{% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
   {% endif %}
 
-  {% include "blocks/cta_block.html" %}
+  {# Ba lối đi tiếp: lịch sử, lãnh đạo, giải thưởng – mỗi lối là một tấm thẻ lớn có xem trước nội dung thật #}
+  <section class="kl-paths" aria-label="{% trans 'Tìm hiểu thêm về Bảo Long' %}">
+    <a class="kl-path kl-path--navy" href="{% url 'pages:history' %}" data-kl-card>
+      <span class="kl-path__name">{% trans "Lịch sử hình thành" %}</span>
+      {% if milestones %}<span class="kl-path__years" aria-hidden="true">{% for m in milestones %}<b>{{ m.year }}</b>{% endfor %}</span>{% endif %}
+      <span class="kl-path__go">{% trans "Xem hành trình" %}</span>
+    </a>
+    <a class="kl-path" href="{% url 'pages:leadership' %}" data-kl-card>
+      <span class="kl-path__name">{% trans "Ban lãnh đạo" %}</span>
+      {% if leaders %}<span class="kl-path__faces" aria-hidden="true">{% for l in leaders %}{% with parts=l.full_name.split %}<i>{{ parts|last|slice:":1" }}</i>{% endwith %}{% endfor %}</span>{% endif %}
+      <span class="kl-path__go">{% trans "Gặp đội ngũ" %}</span>
+    </a>
+    <a class="kl-path kl-path--gold" href="{% url 'pages:awards' %}" data-kl-card>
+      <span class="kl-path__name">{% trans "Giải thưởng & Danh hiệu" %}</span>
+      {% if awards %}<span class="kl-path__note">{% blocktrans count n=awards|length %}{{ n }} ghi nhận tiêu biểu{% plural %}{{ n }} ghi nhận tiêu biểu{% endblocktrans %}</span>{% endif %}
+      <span class="kl-path__go">{% trans "Xem các giải thưởng" %}</span>
+    </a>
+  </section>
 {% endblock %}
-

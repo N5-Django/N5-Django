@@ -1,74 +1,93 @@
 {% load i18n static %}
-<header class="bl-site-header">
-  <!-- Tầng 1: Thanh trắng Logo + Tìm kiếm + Hotline + Ngôn ngữ + Chuyển trang -->
-  <div class="bl-header-top">
-    <div class="bl-container bl-header-top__inner">
-      <a href="{% url 'home' %}" class="bl-brand">
-        {% if site_settings.logo_white %}
-          <img src="{{ site_settings.logo_white.url }}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" style="height:46px;width:auto;" />
-        {% else %}
-          <img src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" style="height:46px;width:auto;" />
-        {% endif %}
-      </a>
+{# Kim Long – thanh đầu trang: logo · menu chính (lấy từ CMS) · ngôn ngữ · hotline · nút Menu mở bảng đầy đủ #}
+<header class="kl-header" data-kl-header>
+  <div class="kl-header__bar">
+    <a href="{% url 'home' %}" class="kl-header__brand" aria-label="{{ site_settings.short_name|default:'Bảo Long' }} – {% trans 'Trang chủ' %}">
+      {% if site_settings.logo_white %}
+        <img src="{{ site_settings.logo_white.url }}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" width="140" height="40" />
+      {% else %}
+        <img src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" width="140" height="40" />
+      {% endif %}
+    </a>
 
-      <div class="bl-header-top__right">
-        <form action="/san-pham/" method="get" class="bl-search-box" role="search">
-          <input type="text" name="q" placeholder="{% if LANGUAGE_CODE == 'en' %}Search{% else %}Tìm kiếm{% endif %}" aria-label="Search" />
-          <button type="submit" aria-label="Search">🔍</button>
-        </form>
-
-        <a href="tel:1900545517" class="bl-hotline-pill">
-          <span>📞</span>
-          <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong>
-        </a>
-
-        <form action="{% url 'set_language' %}" method="post" class="bl-lang-form bl-lang-form--light">
-          {% csrf_token %}
-          <input type="hidden" name="next" value="{% if request.path|slice:':4' == '/en/' %}{{ request.get_full_path|slice:'3:'|default:'/' }}{% else %}{{ request.get_full_path }}{% endif %}" />
-          <button type="submit" name="language" value="vi" class="bl-lang-btn {% if LANGUAGE_CODE == 'vi' %}is-active{% endif %}">VN</button>
-          <button type="submit" name="language" value="en" class="bl-lang-btn {% if LANGUAGE_CODE == 'en' %}is-active{% endif %}">EN</button>
-        </form>
-
-        <a href="{% url 'bctn_home_fallback' %}" class="bl-switch-pill">{% if LANGUAGE_CODE == 'en' %}Annual Report{% else %}BCTN{% endif %}</a>
-        <a href="{% url 'admin:index' %}" class="bl-switch-pill">Admin</a>
-      </div>
-    </div>
-  </div>
-
-  <!-- Tầng 2: Thanh menu xanh dương full-width -->
-  <nav class="bl-navbar" aria-label="Menu chính">
-    <div class="bl-container">
-      <ul class="bl-nav__list">
+    {# Menu ưu tiên: đủ mọi mục CMS; mục không vừa bề ngang tự gom vào "Thêm"; mục có con mở bảng thả xuống. #}
+    <nav class="kl-header__nav" aria-label="{% trans 'Menu chính' %}" data-kl-nav>
+      <ul class="kl-nav" data-kl-nav-list>
         {% for item in header_menus %}
-          <li class="bl-nav__item {% if item.url == request.path %}is-current{% endif %}">
-            <a href="{{ item.url }}" class="bl-nav__link" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>
-              {{ item.title }}
-            </a>
+          <li class="kl-nav__item{% if item.children.all %} has-sub{% endif %}" data-kl-nav-item>
+            <a href="{{ item.url }}" class="kl-nav__link" {% if item.url == request.path %}aria-current="page"{% endif %} {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}><span class="kl-nav__text kl-glint" data-kl-text="{{ item.title }}">{{ item.title }}</span>{% if item.children.all %}<svg class="kl-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>{% endif %}</a>
             {% if item.children.all %}
-              <div class="bl-megamenu">
-                {% for child in item.children.all %}
-                  <div>
-                    <a href="{{ child.url }}" class="bl-megamenu__group-title" {% if child.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>
-                      {{ child.title }}
-                    </a>
-                    {% if child.children.all %}
-                      <ul class="bl-megamenu__sublist">
-                        {% for grand in child.children.all %}
-                          <li>
-                            <a href="{{ grand.url }}" class="bl-megamenu__sublink" {% if grand.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>
-                              {{ grand.title }}
-                            </a>
-                          </li>
-                        {% endfor %}
-                      </ul>
-                    {% endif %}
-                  </div>
-                {% endfor %}
+              <div class="kl-nav__panel">
+                <ul>
+                  {% for child in item.children.all %}
+                    <li><a href="{{ child.url }}" {% if child.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a></li>
+                  {% endfor %}
+                </ul>
               </div>
             {% endif %}
           </li>
         {% endfor %}
+        <li class="kl-nav__item kl-nav__more has-sub" data-kl-nav-more hidden>
+          <button type="button" class="kl-nav__link" aria-expanded="false" aria-controls="kl-nav-more"><span class="kl-nav__text kl-glint" data-kl-text="{% trans 'Thêm' %}">{% trans "Thêm" %}</span><span class="kl-nav__count" data-kl-nav-count></span><svg class="kl-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+          <div class="kl-nav__panel kl-nav__panel--more" id="kl-nav-more">
+            <ul data-kl-nav-more-list></ul>
+          </div>
+        </li>
       </ul>
+    </nav>
+
+    <div class="kl-header__actions">
+      <form action="{% url 'set_language' %}" method="post" class="kl-lang">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% if request.path|slice:':4' == '/en/' %}{{ request.get_full_path|slice:'3:'|default:'/' }}{% else %}{{ request.get_full_path }}{% endif %}" />
+        <button type="submit" name="language" value="vi" {% if LANGUAGE_CODE == 'vi' %}aria-pressed="true"{% endif %}>VI</button>
+        <button type="submit" name="language" value="en" {% if LANGUAGE_CODE == 'en' %}aria-pressed="true"{% endif %}>EN</button>
+      </form>
+      <a href="tel:{{ site_settings.hotline|default:'1900545517'|cut:' ' }}" class="kl-btn kl-btn--gold kl-header__hotline">{{ site_settings.hotline|default:"1900 545517" }}</a>
+      <button type="button" class="kl-header__menu-btn" aria-expanded="false" aria-controls="kl-menu" data-kl-menu-open>
+        <span class="kl-burger" aria-hidden="true"><i></i><i></i></span>
+        <span>{% trans "Menu" %}</span>
+      </button>
     </div>
-  </nav>
+  </div>
+
+  <div class="kl-menu" id="kl-menu" hidden data-kl-menu>
+    <div class="kl-menu__inner">
+      <div class="kl-menu__top">
+        <form action="/san-pham/ca-nhan/" method="get" class="kl-search" role="search">
+          <label class="kl-visually-hidden" for="kl-search-q">{% trans "Tìm sản phẩm" %}</label>
+          <input id="kl-search-q" type="search" name="q" placeholder="{% trans 'Bạn muốn bảo vệ điều gì?' %}" />
+          <button type="submit" class="kl-btn kl-btn--navy">{% trans "Tìm" %}</button>
+        </form>
+        <button type="button" class="kl-menu__close" data-kl-menu-close>{% trans "Đóng" %}</button>
+      </div>
+      <nav class="kl-menu__grid" aria-label="{% trans 'Toàn bộ trang' %}">
+        {% for item in header_menus %}
+          <div class="kl-menu__group">
+            <a href="{{ item.url }}" class="kl-menu__title" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a>
+            {% if item.children.all %}
+              <ul>
+                {% for child in item.children.all %}
+                  <li>
+                    <a href="{{ child.url }}" {% if child.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a>
+                    {% if child.children.all %}
+                      <ul class="kl-menu__sub">
+                        {% for grand in child.children.all %}
+                          <li><a href="{{ grand.url }}" {% if grand.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ grand.title }}</a></li>
+                        {% endfor %}
+                      </ul>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </nav>
+      <div class="kl-menu__foot">
+        <a href="{% url 'bctn_home_fallback' %}">{% trans "Báo cáo thường niên" %}</a>
+        <a href="{% url 'admin:index' %}">{% trans "Quản trị" %}</a>
+      </div>
+    </div>
+  </div>
 </header>

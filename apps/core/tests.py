@@ -184,7 +184,8 @@ class CommonBlocksAndSelectorsTests(TestCase):
 
         en_res = self.client.get('/en/')
         self.assertEqual(en_res.status_code, 200)
-        self.assertContains(en_res, 'INSURANCE BY NEED')
+        # Kim Long (12/2026): trang chủ đổi nội dung; kiểm tra trang EN hiển thị đúng ngôn ngữ.
+        self.assertContains(en_res, '<html lang="en">')
         self.assertContains(en_res, 'Products')
 
         # Kiểm tra chuyển từ EN (/en/) về VI (/) không bị kẹt ở /en/

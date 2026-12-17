@@ -10,7 +10,7 @@ class SiteSettingAdmin(TranslationAdmin):
     list_display = ('company_name', 'hotline', 'email', 'updated_at')
 
     def has_add_permission(self, request):
-        return not SiteSetting.objects.exists()
+        return super().has_add_permission(request) and not SiteSetting.objects.exists()
 
     def has_delete_permission(self, request, obj=None):
         return False
@@ -63,6 +63,9 @@ class LogEntryAdmin(admin.ModelAdmin):
     list_filter = ('action_flag', 'content_type')
     search_fields = ('object_repr', 'change_message', 'user__username')
     date_hierarchy = 'action_time'
+
+    def has_view_permission(self, request, obj=None):
+        return bool(request.user and request.user.is_superuser)
 
     def has_add_permission(self, request):
         return False

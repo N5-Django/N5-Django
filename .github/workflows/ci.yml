@@ -6,6 +6,10 @@ on:
   push:
     branches: [ main, develop ]
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   django-check:
     runs-on: ubuntu-latest
@@ -44,26 +48,47 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements/*.txt"
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f requirements/prod.txt ]; then
+            pip install -r requirements/prod.txt
+          elif [ -f requirements.txt ]; then
+            pip install -r requirements.txt
+          fi
 
-      - name: Run Django checks, migrate, and tests (PostgreSQL 16)
+      - name: Run Django checks, collectstatic, migrate, seed, and tests (PostgreSQL 16)
         env:
-          SECRET_KEY: "ci-dummy-secret-key"
+          SECRET_KEY: "ci-dummy-secret-key-for-testing-only"
           DEBUG: "True"
+          ALLOWED_HOSTS: "localhost,127.0.0.1"
           DATABASE_URL: "postgres://postgres:ci_password@localhost:5432/baolong_ci"
         run: |
-          if [ -f manage.py ]; then
-            python manage.py check
-            python manage.py makemigrations --check --dry-run
-            python manage.py migrate --noinput
-            python manage.py test
-          else
+          if [ ! -f manage.py ]; then
             echo "manage.py not found yet; skipping Django checks."
+            exit 0
           fi
+
+          python manage.py check
+          python manage.py check --settings=config.settings.prod
+          python manage.py makemigrations --check --dry-run
+          python manage.py collectstatic --noinput --clear --settings=config.settings.prod
+          python manage.py migrate --noinput
+
+          if python manage.py help setup_groups >/dev/null 2>&1; then
+            python manage.py setup_groups
+          fi
+          if python manage.py help seed_core_data >/dev/null 2>&1; then
+            python manage.py seed_core_data
+          fi
+          if python manage.py help seed_products >/dev/null 2>&1; then
+            python manage.py seed_products
+          fi
+
+          python manage.py test --verbosity=2
 
       - name: Run SQL schema & constraint tests (if present)
         env:

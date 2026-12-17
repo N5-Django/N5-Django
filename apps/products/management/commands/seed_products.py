@@ -203,10 +203,19 @@ def _placeholder_document(filename, title):
             archive.writestr('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8"?><Types/>')
             archive.writestr('README.txt', f'Tai lieu minh hoa: {title}')
         return buffer.getvalue()
-    return (
-        b'%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n'
-        b'2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n'
-    )
+
+    from PIL import Image, ImageDraw
+
+    image = Image.new('RGB', (595, 200), _SOFT)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle([0, 0, 595, 56], fill=_BLUE)
+    draw.rectangle([0, 56, 595, 62], fill=_GOLD)
+    safe_title = title.encode('ascii', 'ignore').decode('ascii') or 'Bao Long Document'
+    draw.text((24, 20), f'BAO LONG - {safe_title[:60]}', fill=_WHITE)
+    draw.text((24, 96), 'Sample insurance document generated for seed data.', fill=_DEEP)
+    buffer = io.BytesIO()
+    image.save(buffer, format='PDF')
+    return buffer.getvalue()
 
 
 class Command(BaseCommand):
@@ -218,7 +227,25 @@ class Command(BaseCommand):
     def _ensure_file(self, path, content_factory):
         if not self.make_files or default_storage.exists(path):
             return path
-        return default_storage.save(path, ContentFile(content_factory()))
+        payload = content_factory()
+        try:
+            return default_storage.save(path, ContentFile(payload))
+        except Exception as exc:
+            if not path.lower().endswith(('.jpg', '.jpeg', '.png', '.webp', '.gif')):
+                try:
+                    from cloudinary_storage.storage import RawMediaCloudinaryStorage
+
+                    raw_storage = RawMediaCloudinaryStorage()
+                    if raw_storage.exists(path):
+                        return path
+                    return raw_storage.save(path, ContentFile(payload))
+                except Exception as raw_exc:
+                    self.stderr.write(
+                        self.style.WARNING(f'Bỏ qua upload {path} lên storage ({raw_exc}).')
+                    )
+                    return ''
+            self.stderr.write(self.style.WARNING(f'Bỏ qua upload {path} lên storage ({exc}).'))
+            return ''
 
     @transaction.atomic
     def handle(self, *args, **options):

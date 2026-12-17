@@ -1,0 +1,22 @@
+{% load i18n %}
+<section class="kl-team" aria-labelledby="kl-team-{{ key }}">
+  <h2 id="kl-team-{{ key }}" class="kl-team__title" data-kl-rise>{{ title }}</h2>
+  <ul class="kl-team__grid">
+    {% for leader in people %}
+      <li class="kl-leader" data-kl-card>
+        <div class="kl-leader__portrait">
+          {% if leader.photo %}<img src="{{ leader.photo.url }}" alt="{{ leader.full_name }}" loading="lazy" />
+          {% else %}{% with parts=leader.full_name.split %}<span class="kl-leader__mono" aria-hidden="true">{{ parts|last|slice:":1" }}</span>{% endwith %}{% endif %}
+        </div>
+        <h3 class="kl-leader__name">{{ leader.full_name }}</h3>
+        <p class="kl-leader__role">{{ leader.position }}</p>
+        {% if leader.bio %}
+          <details class="kl-leader__bio">
+            <summary>{% trans "Xem tiểu sử" %}</summary>
+            <div class="kl-prose">{{ leader.bio|safe }}</div>
+          </details>
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+</section>

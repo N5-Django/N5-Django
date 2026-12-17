@@ -1,64 +1,256 @@
 {% extends "main/base.html" %}
+{% load i18n static %}
+{% comment %}Kim Long – Trang chủ. "Bảo Long" = giữ + rồng. Mở trang, rồng vàng 3D ở banner tự diễn một lần: bay một vòng
+   quanh banner → đáp về dáng "Long thăng" → tụ khí → "nhả ngọc phun châu": mạ vàng navbar, dát vàng tiêu đề (mép sáng quét
+   từ phía rồng, chữ navy hoá vàng ròng và giữ nguyên) – static/js/dragon/, static/js/kimlong-bless.js. Nút gọi/Zalo nổi tự
+   mờ đi khi đè lên nút bấm của banner (data-kl-quick-clear, kimlong.js).
+   Phần dưới không còn đường bay của rồng; mạch xuyên suốt là viên ngọc: tiêu đề khối nào cũng kết bằng dấu chấm ngọc,
+   các bước bồi thường là những viên ngọc trên sợi chỉ vàng.{% endcomment %}
 
-{% block full_width_top %}
-  {% include "blocks/hero_slider.html" with hero_banners=hero_banners %}
+{% block body_class %}kl-home{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/home-kimlong.css' %}?v=20261216h" />
 {% endblock %}
 
-{% block content %}
-  {% if promo_banners %}
-    {% include "blocks/promo_grid.html" with promo_banners=promo_banners promo_title="Sản phẩm nổi bật" promo_title_en="Featured Products" %}
+{% block main %}
+<main id="noi-dung" class="kl-home__main">
+  <section class="kl-hero" data-dragon-hero data-kl-quick-clear>
+    {# Sân khấu rồng: canvas WebGL chỉ phủ banner, nằm dưới chữ. Không có WebGL → ẩn, tiêu đề + navbar vẫn được mạ vàng. #}
+    <div class="kl-dragon-stage" aria-hidden="true" data-dragon-stage>
+      <canvas class="kl-dragon-canvas" data-dragon-canvas></canvas>
+    </div>
+    {# Màn hẹp (≤900px, chữ chiếm hết bề ngang): ô đậu riêng cho rồng phía trên tiêu đề – rồng không nằm sau nút/chữ #}
+    <div class="kl-hero__perch" aria-hidden="true" data-dragon-perch></div>
+    <div class="kl-hero__copy">
+      <h1 class="kl-hero__title" data-kl-split>{% trans "Giữ bình an, như rồng giữ ngọc." %}</h1>
+      <p class="kl-hero__lead" data-kl-rise>{% blocktrans %}Bảo Long nghĩa là “rồng canh giữ”. Từ năm 1995, chúng tôi bảo hiểm sức khỏe, xe, nhà, chuyến đi và tài sản doanh nghiệp cho người Việt.{% endblocktrans %}</p>
+      <div class="kl-hero__actions" data-kl-rise>
+        <a class="kl-btn kl-btn--navy kl-btn--lg" href="/san-pham/ca-nhan/">{% trans "Chọn bảo hiểm cho bạn" %}</a>
+        <a class="kl-link" href="/san-pham/doanh-nghiep/">{% trans "Dành cho doanh nghiệp" %}</a>
+      </div>
+    </div>
+    <nav class="kl-chooser" aria-label="{% trans 'Bạn muốn bảo vệ điều gì?' %}" data-kl-rise>
+      <p class="kl-chooser__q">{% trans "Bạn muốn bảo vệ điều gì?" %}</p>
+      <ul>
+        <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-suc-khoe">{% trans "Sức khỏe" %}</a></li>
+        <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-xe-co-gioi">{% trans "Chiếc xe" %}</a></li>
+        <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-du-lich">{% trans "Chuyến đi" %}</a></li>
+        <li><a href="/san-pham/doanh-nghiep/">{% trans "Tài sản doanh nghiệp" %}</a></li>
+      </ul>
+    </nav>
+  </section>
+
+  {# 1. Che chở điều bạn quý: hai cánh cửa lớn – cá nhân & gia đình | doanh nghiệp #}
+  <section class="kl-care" aria-labelledby="kl-care-title">
+    <div class="kl-care__head">
+      <h2 id="kl-care-title" class="kl-care__title" data-kl-rise>{% trans "Che chở điều bạn quý." %}</h2>
+      <p class="kl-care__lead" data-kl-rise>{% trans "Sức khỏe của cả nhà, chiếc xe đi làm mỗi ngày, những chuyến đi xa. Nhà xưởng, công trình và lô hàng của doanh nghiệp. Mỗi điều một hợp đồng rõ ràng, chung một số điện thoại để gọi." %}</p>
+    </div>
+    <div class="kl-care__grid">
+      <article class="kl-care__panel" data-kl-card>
+        {% with p=featured_products.0 %}{% if p and p.thumbnail %}
+          <figure class="kl-care__media kl-frame" style="--kl-img:url('{{ p.thumbnail.url }}')"><img src="{{ p.thumbnail.url }}" alt="" loading="lazy" width="2953" height="1169" /></figure>
+        {% endif %}{% endwith %}
+        <div class="kl-care__body">
+          <h3 class="kl-care__name">{% trans "Cá nhân & gia đình" %}</h3>
+          <p class="kl-care__text">{% trans "Cho từng người trong nhà và những thứ đi cùng họ mỗi ngày." %}</p>
+          <ul class="kl-care__list">
+            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-suc-khoe"><span>{% trans "Sức khỏe" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-xe-co-gioi"><span>{% trans "Xe cơ giới" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-du-lich"><span>{% trans "Du lịch" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+          </ul>
+          <a class="kl-btn kl-btn--navy" href="/san-pham/ca-nhan/">{% trans "Xem sản phẩm cá nhân" %}</a>
+        </div>
+      </article>
+      <article class="kl-care__panel kl-care__panel--navy kl-scales" data-kl-card data-kl-dark>
+        {% with p=featured_products.3 %}{% if p and p.thumbnail %}
+          <figure class="kl-care__media kl-frame" style="--kl-img:url('{{ p.thumbnail.url }}')"><img src="{{ p.thumbnail.url }}" alt="" loading="lazy" width="2953" height="1169" /></figure>
+        {% endif %}{% endwith %}
+        <div class="kl-care__body">
+          <h3 class="kl-care__name">{% trans "Doanh nghiệp" %}</h3>
+          <p class="kl-care__text">{% trans "Hợp đồng thiết kế theo đúng rủi ro của ngành bạn, từ nhà xưởng tới từng lô hàng." %}</p>
+          <ul class="kl-care__list">
+            <li><a href="/san-pham/doanh-nghiep/?danh-muc=bao-hiem-tai-san"><span>{% trans "Tài sản" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="/san-pham/doanh-nghiep/?danh-muc=bao-hiem-hang-hoa"><span>{% trans "Hàng hóa" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="/san-pham/doanh-nghiep/?danh-muc=bao-hiem-ky-thuat"><span>{% trans "Kỹ thuật" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+          </ul>
+          <a class="kl-btn kl-btn--gold" href="/san-pham/doanh-nghiep/">{% trans "Xem sản phẩm doanh nghiệp" %}</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  {% if featured_products %}
+  {% comment %}2. Sản phẩm nổi bật – hàng thẻ (ảnh – tên – mô tả – mũi tên) trượt ngang như trang chính chủ, nút tròn trước/sau,
+     tự trượt nhẹ, vuốt trên điện thoại.{% endcomment %}
+  <section class="kl-picks" aria-labelledby="kl-picks-title">
+    <div class="kl-picks__head">
+      <h2 id="kl-picks-title" class="kl-picks__title" data-kl-rise>{% trans "Sản phẩm nổi bật." %}</h2>
+      <a class="kl-link" href="/san-pham/ca-nhan/" data-kl-rise>{% trans "Xem tất cả sản phẩm" %}</a>
+    </div>
+    <div class="kl-prods" data-kl-prods data-kl-rise role="region" aria-roledescription="carousel" aria-label="{% trans 'Sản phẩm nổi bật' %}">
+      <button type="button" class="kl-prods__nav kl-prods__nav--prev" data-kl-prods-prev aria-label="{% trans 'Sản phẩm trước' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="kl-prods__viewport" data-kl-prods-viewport tabindex="-1">
+        <ul class="kl-prods__track">
+          {% for p in featured_products %}
+          <li class="kl-prods__slide" aria-roledescription="slide" aria-label="{{ forloop.counter }} / {{ featured_products|length }}">
+            <article class="kl-prod">
+              <figure class="kl-prod__media kl-frame"{% if p.thumbnail %} style="--kl-img:url('{{ p.thumbnail.url }}')"{% endif %}>
+                {% if p.thumbnail %}<img src="{{ p.thumbnail.url }}" alt="" loading="lazy" width="2953" height="1169" />{% endif %}
+              </figure>
+              <div class="kl-prod__body">
+                <p class="kl-prod__cat">{{ p.category.name }}</p>
+                <h3 class="kl-prod__title"><a href="{{ p.get_absolute_url }}">{{ p.name }}</a></h3>
+                {% if p.summary %}<p class="kl-prod__text">{{ p.summary|truncatewords:24 }}</p>{% endif %}
+                <span class="kl-prod__arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>
+              </div>
+            </article>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      <button type="button" class="kl-prods__nav kl-prods__nav--next" data-kl-prods-next aria-label="{% trans 'Sản phẩm sau' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      <div class="kl-prods__dots" data-kl-prods-dots aria-hidden="true"></div>
+    </div>
+  </section>
   {% endif %}
 
-  <section class="bl-section">
-    <div class="bl-section__head">
-      <div>
-        <h2 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}INSURANCE BY NEED{% else %}BẢO HIỂM THEO NHU CẦU{% endif %}</h2>
-        <p class="bl-section__desc">{% if LANGUAGE_CODE == 'en' %}Choose tailored protection plans for individuals, families, and businesses.{% else %}Lựa chọn giải pháp bảo vệ phù hợp cho cá nhân, gia đình và doanh nghiệp.{% endif %}</p>
+  {# 3. Bồi thường: dải navy tràn màn hình, hoa văn vảy rồng rất mờ; 4 bước là 4 viên ngọc trên sợi chỉ vàng #}
+  <section class="kl-claim kl-scales" aria-labelledby="kl-claim-title" data-kl-dark>
+    <div class="kl-claim__inner">
+      <div class="kl-claim__intro">
+        <h2 id="kl-claim-title" class="kl-claim__title" data-kl-rise>{% trans "Bồi thường, không vòng vo." %}</h2>
+        <p class="kl-claim__lead" data-kl-rise>{% trans "Có sự cố, bạn chỉ cần gọi một cuộc. Phần còn lại, người của Bảo Long đi cùng bạn tới ngày nhận tiền." %}</p>
       </div>
-    </div>
-    <div class="bl-need-grid">
-      <article class="bl-card-3d bl-need-card">
-        <div class="bl-card-3d__body">
-          <span class="bl-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Individual Customers{% else %}Khách hàng cá nhân{% endif %}</span>
-          <h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Personal Products{% else %}Sản phẩm cá nhân{% endif %}</h3>
-          <p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Health, Auto, Motorcycle, Homeowners, International Travel, and Personal Accident Insurance.{% else %}Bảo hiểm Sức khỏe, Xe ô tô, Xe máy, Nhà tư nhân, Du lịch quốc tế và Tai nạn con người.{% endif %}</p>
-          <a href="/san-pham/san-pham-ca-nhan" class="bl-card-3d__link">{% if LANGUAGE_CODE == 'en' %}Explore Personal Products →{% else %}Khám phá sản phẩm cá nhân →{% endif %}</a>
-        </div>
-      </article>
-      <article class="bl-card-3d bl-need-card">
-        <div class="bl-card-3d__body">
-          <span class="bl-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Corporate Customers{% else %}Khách hàng doanh nghiệp{% endif %}</span>
-          <h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Corporate Products{% else %}Sản phẩm doanh nghiệp{% endif %}</h3>
-          <p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Property & Engineering, Marine Cargo, Hull, and Professional Liability Insurance.{% else %}Bảo hiểm Tài sản Kỹ thuật, Hàng hóa xuất nhập khẩu, Tàu thuyền và Trách nhiệm nghề nghiệp.{% endif %}</p>
-          <a href="/san-pham/san-pham-doanh-nghiep" class="bl-card-3d__link">{% if LANGUAGE_CODE == 'en' %}Explore Corporate Products →{% else %}Khám phá sản phẩm doanh nghiệp →{% endif %}</a>
-        </div>
-      </article>
+      <ol class="kl-claim__steps" data-kl-steps>
+        <li class="kl-claim__step">
+          <span class="kl-claim__pearl" aria-hidden="true"></span>
+          <h3 class="kl-claim__name">{% trans "Gọi báo tổn thất" %}</h3>
+          <p>{% trans "Gọi đường dây nóng bất kể ngày đêm để báo sự cố và được hướng dẫn giữ hiện trường, giấy tờ." %}</p>
+        </li>
+        <li class="kl-claim__step">
+          <span class="kl-claim__pearl" aria-hidden="true"></span>
+          <h3 class="kl-claim__name">{% trans "Giám định tận nơi" %}</h3>
+          <p>{% trans "Giám định viên đến hiện trường, gara hoặc bệnh viện để cùng bạn xác định thiệt hại." %}</p>
+        </li>
+        <li class="kl-claim__step">
+          <span class="kl-claim__pearl" aria-hidden="true"></span>
+          <h3 class="kl-claim__name">{% trans "Theo dõi hồ sơ" %}</h3>
+          <p>{% trans "Bạn được báo hồ sơ đang ở bước nào và còn thiếu giấy tờ gì để bổ sung sớm." %}</p>
+        </li>
+        <li class="kl-claim__step">
+          <span class="kl-claim__pearl" aria-hidden="true"></span>
+          <h3 class="kl-claim__name">{% trans "Nhận tiền bồi thường" %}</h3>
+          <p>{% trans "Hồ sơ đầy đủ, tiền bồi thường được chuyển cho bạn theo đúng điều khoản hợp đồng." %}</p>
+        </li>
+      </ol>
+      <div class="kl-claim__call" data-kl-rise>
+        <p class="kl-claim__label">{% trans "Đường dây nóng 24/7" %}</p>
+        <a class="kl-claim__phone" href="tel:{{ site_settings.hotline|default:'1900545517'|cut:' ' }}">{{ site_settings.hotline|default:"1900 545517" }}</a>
+        <a class="kl-btn kl-btn--gold" href="/boi-thuong">{% trans "Xem quy trình bồi thường" %}</a>
+      </div>
     </div>
   </section>
 
-  <section class="bl-section">
-    <div class="bl-section__head">
-      <div>
-        <h2 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}CERTIFICATIONS & AWARDS{% else %}CHỨNG NHẬN - GIẢI THƯỞNG{% endif %}</h2>
-        <p class="bl-section__desc">{% if LANGUAGE_CODE == 'en' %}Over 30 years of trusted non-life insurance excellence in Vietnam.{% else %}Khẳng định uy tín thương hiệu Bảo hiểm Bảo Long hơn 30 năm đồng hành cùng khách hàng.{% endif %}</p>
+  {# 4. Những con số – số lớn chạy đếm khi hiện ra; số sản phẩm lấy từ cơ sở dữ liệu #}
+  <section class="kl-numbers" aria-labelledby="kl-numbers-title">
+    <h2 id="kl-numbers-title" class="kl-numbers__title" data-kl-rise>{% trans "Bảo Long qua những con số." %}</h2>
+    <dl class="kl-numbers__list">
+      <div class="kl-number kl-number--big">
+        <dt><span data-kl-count="31">31</span> <small>{% trans "năm" %}</small></dt>
+        <dd>{% trans "đồng hành cùng thị trường bảo hiểm phi nhân thọ Việt Nam, từ năm 1995." %}</dd>
       </div>
+      <div class="kl-number kl-number--navy">
+        <dt><span data-kl-count="{{ product_total }}">{{ product_total }}</span> <small>{% trans "sản phẩm" %}</small></dt>
+        <dd>{% trans "bảo hiểm đang mở bán cho cá nhân và doanh nghiệp." %}</dd>
+      </div>
+      <div class="kl-number kl-number--gold">
+        <dt>24/7</dt>
+        <dd>{% trans "đường dây nóng tiếp nhận tư vấn và báo tổn thất." %}</dd>
+      </div>
+      <div class="kl-number kl-number--map">
+        <dt><span data-kl-count="34">34</span> <small>{% trans "tỉnh thành" %}</small></dt>
+        <dd>{% trans "Chi nhánh, giám định viên và bệnh viện liên kết trải khắp cả nước, nên khi cần, người của Bảo Long ở ngay gần bạn." %}
+          <a class="kl-link" href="/mang-luoi">{% trans "Tìm chi nhánh gần bạn" %}</a></dd>
+      </div>
+    </dl>
+  </section>
+
+  {# 5. Dải lụa vàng quấn quanh ảnh: chữ chạy theo nhịp cuộn #}
+  <section class="kl-ribbon" aria-labelledby="kl-ribbon-title">
+    <div class="kl-ribbon__copy">
+      <h2 id="kl-ribbon-title" class="kl-ribbon__title" data-kl-rise>{% trans "Một hợp đồng, trọn vòng che chở." %}</h2>
+      <p class="kl-ribbon__lead" data-kl-rise>{% trans "Từ sức khỏe của cả nhà đến chiếc xe, căn nhà và lô hàng: Bảo Long quấn quanh những gì bạn quý như rồng ôm ngọc." %}</p>
+      <a class="kl-btn kl-btn--navy" href="/san-pham/ca-nhan/" data-kl-rise>{% trans "Xem các nhóm bảo hiểm" %}</a>
     </div>
-    <div class="bl-promo-grid">
-      <div class="bl-card-3d"><div class="bl-card-3d__body"><h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Top 10 Prestigious Non-Life Insurers{% else %}Top 10 Doanh nghiệp Bảo hiểm Phi nhân thọ uy tín{% endif %}</h3><p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Strong financial capacity and fast, transparent claim settlement.{% else %}Năng lực tài chính vững mạnh và dịch vụ bồi thường nhanh chóng, minh bạch.{% endif %}</p></div></div>
-      <div class="bl-card-3d"><div class="bl-card-3d__body"><h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Vietnam Strong Brand{% else %}Thương hiệu mạnh Việt Nam{% endif %}</h3><p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Recognized for innovation and digital transformation in customer care.{% else %}Ghi nhận đổi mới sáng tạo và chuyển đổi số trong phục vụ khách hàng.{% endif %}</p></div></div>
-      <div class="bl-card-3d"><div class="bl-card-3d__body"><h3 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}24/7 Claim Assistance{% else %}Giải pháp Bồi thường 24/7{% endif %}</h3><p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Nationwide network of claim surveyors and partner hospitals across 63 provinces.{% else %}Mạng lưới giám định và đối tác y tế phủ khắp 63 tỉnh thành.{% endif %}</p></div></div>
+    <div class="kl-ribbon__stage">
+      {# ảnh thứ 3 trong nhóm nổi bật, thiếu thì lấy ảnh đầu; không có sản phẩm nổi bật thì bỏ ảnh (không lỗi) #}
+      {% for rp in featured_products|slice:"2:3" %}<figure class="kl-ribbon__photo kl-frame"{% if rp.thumbnail %} style="--kl-img:url('{{ rp.thumbnail.url }}')"{% endif %}>{% if rp.thumbnail %}<img src="{{ rp.thumbnail.url }}" alt="{{ rp.name }}" loading="lazy" width="2953" height="1169" data-kl-ribbon-photo />{% endif %}</figure>{% empty %}{% for rp in featured_products|slice:":1" %}<figure class="kl-ribbon__photo kl-frame"{% if rp.thumbnail %} style="--kl-img:url('{{ rp.thumbnail.url }}')"{% endif %}>{% if rp.thumbnail %}<img src="{{ rp.thumbnail.url }}" alt="{{ rp.name }}" loading="lazy" width="2953" height="1169" data-kl-ribbon-photo />{% endif %}</figure>{% endfor %}{% endfor %}
+      {% for band in "ab" %}
+      <div class="kl-ribbon__band kl-ribbon__band--{{ band }}" aria-hidden="true">
+        <div class="kl-ribbon__track" data-kl-ribbon-track="{{ band }}">
+          {% for _ in "123" %}
+          <span>{% trans "Sức khỏe" %}</span><i>✦</i><span>{% trans "Xe cơ giới" %}</span><i>✦</i><span>{% trans "Nhà ở" %}</span><i>✦</i><span>{% trans "Du lịch" %}</span><i>✦</i><span>{% trans "Tài sản" %}</span><i>✦</i><span>{% trans "Hàng hóa" %}</span><i>✦</i><span>{% trans "Kỹ thuật" %}</span><i>✦</i>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
     </div>
   </section>
 
-  {% if featured_faqs %}
-    {% if LANGUAGE_CODE == 'en' %}
-      {% include "blocks/faq_accordion.html" with faqs=featured_faqs faq_title="Frequently Asked Questions" %}
-    {% else %}
-      {% include "blocks/faq_accordion.html" with faqs=featured_faqs faq_title="Câu hỏi thường gặp" %}
+  {% if latest_articles %}
+  {# 6. Tin mới: một tin lớn + hai tin nhỏ kiểu trang báo #}
+  <section class="kl-news" aria-labelledby="kl-news-title">
+    <div class="kl-news__head">
+      <h2 id="kl-news-title" class="kl-news__title" data-kl-rise>{% trans "Tin mới từ Bảo Long." %}</h2>
+      <a class="kl-link" href="{% url 'news:article_list' %}" data-kl-rise>{% trans "Xem tất cả tin" %}</a>
+    </div>
+    <div class="kl-news__grid">
+      {% for a in latest_articles %}
+        <article class="kl-news__item{% if forloop.first %} kl-news__item--lead{% endif %}" data-kl-card>
+          <a href="{% url 'news:article_detail' slug=a.slug %}">
+            {% if a.thumbnail %}<img src="{{ a.thumbnail.url }}" alt="" loading="lazy" width="800" height="500" />{% endif %}
+            <span class="kl-news__text">
+              <span class="kl-news__meta">{{ a.category.name }} · <time datetime="{{ a.published_at|date:'c' }}">{{ a.published_at|date:"d/m/Y" }}</time></span>
+              <h3 class="kl-news__name">{{ a.title }}</h3>
+              {% if forloop.first and a.summary %}<span class="kl-news__sum">{{ a.summary|truncatewords:30 }}</span>{% endif %}
+            </span>
+          </a>
+        </article>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  {% if featured_faqs or home_cta %}
+  {# 7. Hỏi đáp + lời mời tư vấn đặt cạnh nhau #}
+  <section class="kl-help{% if featured_faqs and home_cta %} kl-help--pair{% endif %}">
+    {% if featured_faqs %}
+    <div class="kl-faq-wrap" data-kl-rise>
+      {% trans "Câu hỏi thường gặp." as faq_title %}
+      {% include "blocks/faq_accordion.html" with faqs=featured_faqs faq_title=faq_title %}
+    </div>
     {% endif %}
+    {% if home_cta %}
+    <div class="kl-cta-wrap" data-kl-rise data-kl-gold>
+      {% include "blocks/cta_block.html" with cta_block=home_cta %}
+    </div>
+    {% endif %}
+  </section>
   {% endif %}
+</main>
+{% endblock %}
 
-  {% if home_cta %}
-    {% include "blocks/cta_block.html" with cta_block=home_cta %}
-  {% endif %}
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script type="importmap">
+    { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+                   "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
+                   "kimlong/dragon-look": "{% static 'js/dragon/look.js' %}?v=20261216d" } }
+  </script>
+  <script src="{% static 'js/kimlong-home.js' %}?v=20261216f" defer></script>
+  {# Rồng: engine.js (màn diễn ở banner) + look.js (ngoại hình – thay được, xem static/js/dragon/README.md) #}
+  <script type="module" src="{% static 'js/dragon/engine.js' %}?v=20261216h"></script>
 {% endblock %}

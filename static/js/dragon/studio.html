@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Kim Long – Studio rồng (LOOK_API 3)</title>
+  <!--
+    Trang thử cho người phát triển, không liên kết từ website. Chạy qua máy chủ tĩnh (ES module không chạy với file://):
+      python -m http.server 8091 --directory static/js/dragon   → http://localhost:8091/studio.html
+    Soi cận đầu, há miệng, tụ năng lượng, tua từng pha cất cánh – đáp (flight.js). Kéo chuột: xoay · lăn: phóng to.
+  -->
+  <script>
+    window.__v = Date.now();
+    const im = document.createElement('script'); im.type = 'importmap';
+    im.textContent = JSON.stringify({ imports: {
+      'three': 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
+      'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/',
+      'kimlong/dragon-look': './look.js?v=' + window.__v,
+    } });
+    document.currentScript.after(im);
+  </script>
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; font: 13px system-ui, sans-serif; }
+    body { background: #f7f4ec; } body.dark { background: #0a1a33; }
+    canvas { width: 100%; height: 100%; display: block; }
+    .bar { position: fixed; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 60vw; }
+    .bar button { border: 0; background: #c9a04a; color: #0a1a33; padding: 7px 13px; border-radius: 99px; cursor: pointer; font: inherit; font-weight: 600; }
+    .panel { position: fixed; top: 12px; right: 12px; width: 250px; background: rgba(255,255,255,.88); border-radius: 12px; padding: 10px 12px; color: #0a1a33; }
+    .panel label { display: grid; grid-template-columns: 82px 1fr 38px; gap: 6px; align-items: center; margin: 3px 0; }
+    .panel input { width: 100%; }
+    .panel output { text-align: right; font-variant-numeric: tabular-nums; }
+    .hint { position: fixed; bottom: 10px; left: 12px; color: #6f5214; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button data-view="head">Cận đầu</button>
+    <button data-view="side">Cận đầu – nghiêng</button>
+    <button data-view="body">Toàn thân</button>
+    <button data-act="play">Chạy / dừng đồng hồ bay</button>
+    <button data-act="mouth">Há / ngậm</button>
+    <button data-act="bg">Nền sáng / tối</button>
+  </div>
+  <form class="panel" id="panel" onsubmit="return false"></form>
+  <p class="hint">Kéo chuột: xoay · Lăn chuột: phóng to · Chuột phải: dời</p>
+  <canvas id="c"></canvas>
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { createDragonLook, LOOK_API } from 'kimlong/dragon-look';
+    import { sampleFlight, duration } from './flight.js';
+
+    const canvas = document.getElementById('c');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setClearColor(0x000000, 0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(30, 1, 1, 20000);
+    const controls = new OrbitControls(camera, canvas);
+    controls.enableDamping = true;
+
+    const SEG = 150;
+    let loaded = false;
+    const look = createDragonLook({ scene, renderer, isSmall: () => false, onReady: () => { loaded = true; view('body'); } });
+    const P = { jaw: 0, glow: 0, orb: 0, charge: 0, pos: 0.5, aura: 0, stream: 0, raise: 0, yaw: 1.98, clock: 0, scale: 95 };
+    const ranges = { jaw: [0, 1, .01], glow: [0, 1.5, .01], orb: [0, 1.5, .01], charge: [0, 1.5, .01], pos: [0, 1.1, .01],
+      aura: [0, 1, .01], stream: [0, 1, .01], raise: [0, .8, .01], yaw: [.6, 2.6, .01], clock: [0, duration, .01], scale: [30, 160, 1] };
+    const panel = document.getElementById('panel');
+    for (const key of Object.keys(P)) {
+      const [min, max, step] = ranges[key];
+      const row = document.createElement('label');
+      row.innerHTML = `<span>${key}</span><input type="range" min="${min}" max="${max}" step="${step}" value="${P[key]}"><output>${P[key]}</output>`;
+      const input = row.querySelector('input'), out = row.querySelector('output');
+      input.oninput = () => { P[key] = +input.value; out.textContent = input.value; };
+      row.sync = () => { input.value = P[key]; out.textContent = (+P[key]).toFixed(2); };
+      panel.append(row);
+    }
+    const sync = () => [...panel.children].forEach((r) => r.sync());
+
+    const frame = { n: SEG, R: 46, L: 1400, time: 0, dt: 0, speed: 0, reduceMotion: false, seek: false,
+      head: { pos: new THREE.Vector3(), fwd: new THREE.Vector3() }, mouth: {}, charge: {} };
+    const flight = { live: true };
+    let W = 1, H = 1, playing = false, time = 0, last = performance.now();
+
+    function setFrame(dt) {
+      const rest = { x: 0, y: -H * 0.32, yaw: P.yaw };
+      sampleFlight(flight, P.clock, rest, rest, W, H, look.motion);
+      flight.live = true;
+      flight.raise = P.raise;
+      Object.assign(frame, { time, dt, scale: P.scale, perch: flight, speed: flight.air });
+      Object.assign(frame.mouth, { open: P.jaw, glow: P.glow, orb: P.orb });
+      Object.assign(frame.charge, { level: P.charge, pos: P.pos, aura: P.aura, stream: P.stream });
+    }
+
+    function view(kind) {
+      if (!loaded) return;
+      setFrame(0); look.pose(frame);
+      const m = look.mouth(new THREE.Vector3());
+      if (kind === 'body') { controls.target.set(0, 0, 0); camera.position.set(0, 0, (H / 2) / Math.tan(THREE.MathUtils.degToRad(15))); }
+      else if (kind === 'head') { controls.target.copy(m); camera.position.copy(m).add(new THREE.Vector3(-P.scale * 1.2, P.scale * 0.4, P.scale * 4.2)); }
+      else { controls.target.copy(m); camera.position.copy(m).add(new THREE.Vector3(-P.scale * 4.2, P.scale * 0.3, P.scale * 1.3)); }
+      controls.update();
+    }
+    document.querySelectorAll('[data-view]').forEach((el) => el.onclick = () => view(el.dataset.view));
+    document.querySelector('[data-act="play"]').onclick = () => { playing = !playing; };
+    document.querySelector('[data-act="mouth"]').onclick = () => { P.jaw = P.jaw > .5 ? 0 : 1; sync(); };
+    document.querySelector('[data-act="bg"]').onclick = () => document.body.classList.toggle('dark');
+
+    function resize() {
+      W = innerWidth; H = innerHeight;
+      renderer.setSize(W, H, false); camera.aspect = W / H; camera.near = 2; camera.far = 20000; camera.updateProjectionMatrix();
+      look.build({ R: 46, L: 1400, SEG, width: W, height: H });
+    }
+    addEventListener('resize', resize); resize();
+
+    renderer.setAnimationLoop((now) => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      time += dt;
+      if (playing) { P.clock = (P.clock + dt / look.motion.duration) % duration; sync(); }
+      setFrame(dt);
+      look.pose(frame);
+      controls.update();
+      renderer.render(scene, camera);
+    });
+    window.__studio = { scene, camera, controls, look, frame, P, sync, view, LOOK_API, THREE };   // soi trong DevTools
+  </script>
+</body>
+</html>

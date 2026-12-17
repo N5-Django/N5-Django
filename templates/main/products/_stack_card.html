@@ -1,0 +1,20 @@
+{% load i18n %}
+{# Một tấm thẻ trong bộ thẻ xếp chồng (danh sách sản phẩm). tone: field | paper | gold #}
+<article class="pd-scard pd-scard--{{ tone }}" data-pd-scard>
+  <div class="pd-scard__inner">
+    <div class="pd-scard__body">
+      <p class="pd-card__category">{{ product.category.name }}{% if featured %}<span class="pd-scard__flag">{% trans "Nổi bật" %}</span>{% endif %}</p>
+      <h3 class="pd-scard__title"><a class="pd-stretch" href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+      {% if product.summary %}<p class="pd-scard__text">{{ product.summary|truncatewords:34 }}</p>{% endif %}
+      <div class="pd-card__actions">
+        <span class="pd-go" aria-hidden="true">{% trans "Tìm hiểu thêm" %}</span>
+        {% if product.is_online_sale and product.buy_url %}
+          <a class="pd-btn pd-btn--field pd-lift" href="{{ product.buy_url }}" target="_blank" rel="noopener">{% trans "Mua online" %}</a>
+        {% endif %}
+      </div>
+    </div>
+    <div class="pd-scard__media kl-frame"{% if product.thumbnail %} style="--kl-img:url('{{ product.thumbnail.url }}')"{% endif %}>
+      {% if product.thumbnail %}<img src="{{ product.thumbnail.url }}" alt="" width="2953" height="1169" loading="lazy" data-pd-scard-img />{% endif %}
+    </div>
+  </div>
+</article>

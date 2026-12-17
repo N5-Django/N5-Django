@@ -1,29 +1,73 @@
-/* Design Tokens dùng chung toàn dự án N5-Django */
+/* Design Tokens dùng chung toàn dự án N5-Django
+   Ngôn ngữ thiết kế "Kim Long" (12/2026): nền trắng ngà, chữ navy, nhấn vàng kim – bạch kim.
+   Mọi CSS khác chỉ đọc màu/chữ/khoảng cách từ file này. */
 :root {
-  --bl-primary: #0860b0;
-  --bl-primary-dark: #054480;
-  --bl-primary-deep: #032242;
-  --bl-primary-soft: #eef5fc;
-  --bl-accent: #e8a818;
-  --bl-accent-light: #f6c445;
-  --bl-accent-dark: #c78d0e;
-  --bl-text: #0f172a;
-  --bl-muted: #475569;
-  --bl-bg: #f4f7fb;
-  --bl-surface: #ffffff;
-  --bl-border: rgba(8, 96, 176, 0.14);
-  --bl-white: #ffffff;
-  --bl-glass: rgba(255, 255, 255, 0.82);
-  --bl-glass-dark: rgba(5, 34, 66, 0.72);
-  --bl-footer-bg: #041830;
-  --bl-footer-text: #cbd5e1;
+  /* --- Kim Long: màu gốc --- */
+  --kl-ivory: #f7f4ec;        /* nền chính */
+  --kl-ivory-2: #efe9dc;      /* bậc tông nền (thay cho đường kẻ) */
+  --kl-paper: #ffffff;        /* thẻ nổi trên nền ngà */
+  --kl-navy: #0a1a33;         /* chữ chính, nền khối tối */
+  --kl-navy-2: #112a52;
+  --kl-navy-3: #1d3a6b;
+  --kl-ink-soft: #3d4b62;     /* chữ phụ (đủ tương phản trên nền ngà) */
+  --kl-gold: #c9a04a;         /* vàng kim – nền nút, điểm nhấn */
+  --kl-gold-bright: #f1d58f;  /* vàng sáng trên nền navy */
+  --kl-gold-ink: #6f5214;     /* chữ vàng trên nền sáng (≥ 4.5:1) */
+  --kl-gold-deep: #b8862c;    /* vàng đồng – viền ánh vàng, hạt kim tuyến nổi trên nền ngà */
+  --kl-gold-cream: #fff6dc;   /* lõi ánh vàng trên chữ đã vàng sẵn (chữ dát vàng, ngọc) */
+  --kl-gold-lit: #d9a944;     /* vàng rực nhất vẫn đọc được trên nền ngà – lõi vệt sáng quét qua chữ navy */
+  --kl-gilt-leaf: linear-gradient(100deg, #6f5214 0%, #a47b2a 24%, #d9a944 42%, #e8bd57 50%, #d9a944 58%, #a47b2a 78%, #b8862c 100%); /* lá vàng khi chữ được phun tới (không có tông kem: chữ không bị "mất" trên nền ngà) */
+  /* vàng ròng cho chữ hiển thị cỡ lớn trên nền ngà (tiêu đề sau khi rồng phun): dải sáng hẹp ở giữa thân chữ, phần lớn là
+     vàng đậm nên vẫn ≥ 3:1 với nền (chữ lớn); bản "lit" sáng hơn cho hai chữ dát vàng sẵn */
+  --kl-gold-metal: linear-gradient(180deg, #6f5214 0%, #8a6420 16%, #b8862c 30%, #dcb055 40%, #efcf82 45%, #c99a3e 53%, #8a6420 67%, #6f5214 82%, #8f6a22 93%, #a47b2a 100%);
+  --kl-gold-metal-lit: linear-gradient(180deg, #7a5a18 0%, #a47b2a 16%, #d4a443 31%, #f3d68c 41%, #fbe7b0 45%, #e2b551 52%, #b8862c 66%, #8a6420 82%, #a47b2a 100%);
+  --kl-platinum: #e6e4df;     /* bạch kim */
+  --kl-platinum-2: #c3c6cc;
+  --kl-metal: linear-gradient(100deg, #8a6a24 0%, #f3dc9a 22%, #c9a04a 40%, #fff6dc 52%, #b8913e 66%, #e9e6e0 84%, #9a7a33 100%);
 
-  --bl-font-sans: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
-  --bl-radius-sm: 6px;
-  --bl-radius-md: 12px;
-  --bl-radius-lg: 20px;
-  --bl-shadow-sm: 0 4px 14px rgba(3, 34, 66, 0.08);
-  --bl-shadow-3d: 0 20px 45px -12px rgba(3, 34, 66, 0.25), 0 4px 12px rgba(8, 96, 176, 0.12);
-  --bl-shadow-gold: 0 10px 25px -5px rgba(232, 168, 24, 0.45);
-  --bl-container-max: 1240px;
+  /* --- Chữ --- */
+  --kl-font-display: "Noto Serif Display", "Noto Serif", Georgia, serif;
+  --kl-font-text: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
+  --kl-step-hero: clamp(3rem, 8.4vw, 8.75rem);
+  --kl-step-1: clamp(2.5rem, 5vw, 5rem);
+  --kl-step-2: clamp(1.7rem, 2.7vw, 2.6rem);
+  --kl-step-body: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --kl-step-small: 0.9375rem;
+
+  /* --- Không gian & hình khối --- */
+  --kl-gutter: clamp(16px, 2.2vw, 32px);
+  --kl-section: clamp(96px, 12vw, 200px);
+  --kl-radius: 28px;
+  --kl-radius-sm: 14px;
+  --kl-max: 1320px;
+  --kl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --kl-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* --- Tên cũ (giữ để các trang chưa đổi vẫn chạy, ánh xạ sang bảng màu mới) --- */
+  --bl-primary: var(--kl-navy-3);
+  --bl-primary-dark: var(--kl-navy-2);
+  --bl-primary-deep: var(--kl-navy);
+  --bl-primary-soft: var(--kl-ivory-2);
+  --bl-accent: var(--kl-gold);
+  --bl-accent-light: var(--kl-gold-bright);
+  --bl-accent-dark: #a9822f;
+  --bl-text: var(--kl-navy);
+  --bl-muted: var(--kl-ink-soft);
+  --bl-bg: var(--kl-ivory);
+  --bl-surface: var(--kl-paper);
+  --bl-border: rgba(10, 26, 51, 0.1);
+  --bl-white: #ffffff;
+  --bl-glass: rgba(255, 255, 255, 0.92);
+  --bl-glass-dark: rgba(10, 26, 51, 0.86);
+  --bl-footer-bg: var(--kl-navy);
+  --bl-footer-text: #d5d9e0;
+
+  --bl-font-sans: var(--kl-font-text);
+  --bl-radius-sm: 8px;
+  --bl-radius-md: var(--kl-radius-sm);
+  --bl-radius-lg: var(--kl-radius);
+  --bl-shadow-sm: none;
+  --bl-shadow-3d: 0 30px 60px -30px rgba(10, 26, 51, 0.35);
+  --bl-shadow-gold: none;
+  --bl-container-max: var(--kl-max);
 }

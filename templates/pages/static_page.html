@@ -1,21 +1,14 @@
-{% extends "main/base.html" %}
-{% load i18n static %}
+{% extends "pages/_layout.html" %}
+{% load i18n %}
 
 {% block title %}{{ static_page.seo_title|default:static_page.title }} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
 
-{% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/pages.css' %}" />
-{% endblock %}
+{% block hero_title %}{{ static_page.title }}{% endblock %}
+{% block hero_lead_wrap %}{% if static_page.summary %}<p class="kl-sub-hero__lead" data-kl-rise>{{ static_page.summary }}</p>{% endif %}{% endblock %}
+{% block subnav %}{% endblock %}
 
-{% block content %}
-  {% include "blocks/page_banner.html" %}
-
-  <article class="bl-pages-card" style="margin-top: 24px;">
-    <h1>{{ static_page.title }}</h1>
-    {% if static_page.summary %}<p>{{ static_page.summary }}</p>{% endif %}
-    <div class="bl-pages-richtext">{{ static_page.content|safe }}</div>
+{% block body %}
+  <article class="kl-article">
+    <div class="kl-article__body kl-prose" data-kl-rise>{{ static_page.content|safe }}</div>
   </article>
-
-  {% include "blocks/cta_block.html" %}
 {% endblock %}
-

@@ -34,6 +34,8 @@ INSTALLED_APPS = [
     # Project apps
     'apps.core',
     'apps.products',
+    'apps.news',
+    'apps.pages',
 ]
 
 MIDDLEWARE = [

@@ -1,0 +1,77 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Ban lãnh đạo" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/pages.css' %}" />
+{% endblock %}
+
+{% block content %}
+  {% include "blocks/page_banner.html" %}
+  {% include "pages/_nav.html" %}
+
+  {% if static_page %}
+    <section class="bl-pages-card">
+      <h1>{{ static_page.title }}</h1>
+      <div class="bl-pages-richtext">{{ static_page.content|safe }}</div>
+    </section>
+  {% endif %}
+
+  {% if bod_leaders %}
+    <section style="margin-bottom: 28px;">
+      <h2 class="bl-section__title">{% trans "Hội đồng quản trị" %}</h2>
+      <div class="bl-pages-grid">
+        {% for leader in bod_leaders %}
+          <article class="bl-pages-leader-card">
+            {% if leader.photo %}<img src="{{ leader.photo.url }}" alt="{{ leader.full_name }}" class="bl-pages-leader-card__img" />{% endif %}
+            <div class="bl-pages-leader-card__body">
+              <h3>{{ leader.full_name }}</h3>
+              <p class="bl-pages-leader-card__role">{{ leader.position }}</p>
+              <div class="bl-pages-richtext">{{ leader.bio|safe }}</div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if exec_leaders %}
+    <section style="margin-bottom: 28px;">
+      <h2 class="bl-section__title">{% trans "Ban điều hành" %}</h2>
+      <div class="bl-pages-grid">
+        {% for leader in exec_leaders %}
+          <article class="bl-pages-leader-card">
+            {% if leader.photo %}<img src="{{ leader.photo.url }}" alt="{{ leader.full_name }}" class="bl-pages-leader-card__img" />{% endif %}
+            <div class="bl-pages-leader-card__body">
+              <h3>{{ leader.full_name }}</h3>
+              <p class="bl-pages-leader-card__role">{{ leader.position }}</p>
+              <div class="bl-pages-richtext">{{ leader.bio|safe }}</div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% if supervisory_leaders %}
+    <section style="margin-bottom: 28px;">
+      <h2 class="bl-section__title">{% trans "Ban kiểm soát" %}</h2>
+      <div class="bl-pages-grid">
+        {% for leader in supervisory_leaders %}
+          <article class="bl-pages-leader-card">
+            {% if leader.photo %}<img src="{{ leader.photo.url }}" alt="{{ leader.full_name }}" class="bl-pages-leader-card__img" />{% endif %}
+            <div class="bl-pages-leader-card__body">
+              <h3>{{ leader.full_name }}</h3>
+              <p class="bl-pages-leader-card__role">{{ leader.position }}</p>
+              <div class="bl-pages-richtext">{{ leader.bio|safe }}</div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% include "blocks/cta_block.html" %}
+{% endblock %}
+

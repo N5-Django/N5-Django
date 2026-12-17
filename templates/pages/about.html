@@ -1,0 +1,46 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if about_page %}{{ about_page.seo_title|default:about_page.title }}{% else %}{% trans "Giới thiệu" %}{% endif %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/pages.css' %}" />
+{% endblock %}
+
+{% block content %}
+  {% include "blocks/page_banner.html" %}
+  {% include "pages/_nav.html" %}
+
+  {% if about_page %}
+    <section class="bl-pages-card">
+      <h1>{{ about_page.title }}</h1>
+      {% if about_page.summary %}<p>{{ about_page.summary }}</p>{% endif %}
+      <div class="bl-pages-richtext">{{ about_page.content|safe }}</div>
+    </section>
+  {% endif %}
+
+  {% if vision_page %}
+    <section class="bl-pages-card">
+      <h2>{{ vision_page.title }}</h2>
+      <div class="bl-pages-richtext">{{ vision_page.content|safe }}</div>
+    </section>
+  {% endif %}
+
+  {% if core_values %}
+    <section style="margin-bottom: 28px;">
+      <h2 class="bl-section__title">{% trans "Giá trị cốt lõi" %}</h2>
+      <div class="bl-pages-grid">
+        {% for item in core_values %}
+          <article class="bl-pages-value-card">
+            <div class="bl-pages-value-card__icon">{{ item.icon }}</div>
+            <h3>{{ item.title }}</h3>
+            {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+          </article>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {% include "blocks/cta_block.html" %}
+{% endblock %}
+

@@ -1,0 +1,131 @@
+/* Styles riêng cho module Pages & About (dùng tokens.css) */
+.bl-pages-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 20px 0 28px;
+}
+
+.bl-pages-nav__link {
+  padding: 9px 16px;
+  border-radius: 999px;
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-border);
+  color: var(--bl-primary-dark);
+  font-weight: 600;
+  font-size: 0.94rem;
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.bl-pages-nav__link:hover,
+.bl-pages-nav__link.is-active {
+  background: var(--bl-primary);
+  color: var(--bl-white);
+  border-color: var(--bl-primary);
+}
+
+.bl-pages-card {
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-border);
+  border-radius: var(--bl-radius-md);
+  box-shadow: var(--bl-shadow-sm);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.bl-pages-richtext {
+  color: var(--bl-text);
+  line-height: 1.75;
+}
+
+.bl-pages-richtext h2,
+.bl-pages-richtext h3 {
+  color: var(--bl-primary-deep);
+  margin-top: 1.2em;
+}
+
+.bl-pages-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 20px;
+}
+
+.bl-pages-value-card {
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-border);
+  border-radius: var(--bl-radius-md);
+  padding: 20px;
+  box-shadow: var(--bl-shadow-sm);
+}
+
+.bl-pages-value-card__icon {
+  font-size: 1.75rem;
+  margin-bottom: 10px;
+}
+
+.bl-pages-timeline {
+  display: grid;
+  gap: 18px;
+  border-left: 3px solid var(--bl-primary);
+  padding-left: 20px;
+}
+
+.bl-pages-timeline__item {
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-border);
+  border-radius: var(--bl-radius-md);
+  padding: 18px 20px;
+  box-shadow: var(--bl-shadow-sm);
+}
+
+.bl-pages-timeline__year {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--bl-accent);
+  color: var(--bl-primary-deep);
+  font-weight: 700;
+  font-size: 0.88rem;
+  margin-bottom: 8px;
+}
+
+.bl-pages-leader-card {
+  background: var(--bl-surface);
+  border: 1px solid var(--bl-border);
+  border-radius: var(--bl-radius-md);
+  overflow: hidden;
+  box-shadow: var(--bl-shadow-sm);
+  display: flex;
+  flex-direction: column;
+}
+
+.bl-pages-leader-card__img {
+  width: 100%;
+  height: 240px;
+  object-fit: cover;
+  background: var(--bl-primary-soft);
+}
+
+.bl-pages-leader-card__body {
+  padding: 18px;
+}
+
+.bl-pages-leader-card__role {
+  color: var(--bl-primary);
+  font-weight: 600;
+  margin: 4px 0 10px;
+}
+
+.bl-pages-award-year {
+  color: var(--bl-accent-dark);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-pages-nav__link {
+    transition: none;
+  }
+}
+

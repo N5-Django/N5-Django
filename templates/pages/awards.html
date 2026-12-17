@@ -1,0 +1,42 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% trans "Giải thưởng & Danh hiệu" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/pages.css' %}" />
+{% endblock %}
+
+{% block content %}
+  {% include "blocks/page_banner.html" %}
+  {% include "pages/_nav.html" %}
+
+  {% if static_page %}
+    <section class="bl-pages-card">
+      <h1>{{ static_page.title }}</h1>
+      <div class="bl-pages-richtext">{{ static_page.content|safe }}</div>
+    </section>
+  {% endif %}
+
+  <section style="margin-bottom: 28px;">
+    <h2 class="bl-section__title">{% trans "Giải thưởng & Danh hiệu" %}</h2>
+    <div class="bl-pages-grid">
+      {% for award in awards %}
+        <article class="bl-pages-leader-card">
+          {% if award.image %}<img src="{{ award.image.url }}" alt="{{ award.title }}" class="bl-pages-leader-card__img" />{% endif %}
+          <div class="bl-pages-leader-card__body">
+            <div class="bl-pages-award-year">{{ award.year }}</div>
+            <h3>{{ award.title }}</h3>
+            {% if award.organization %}<p class="bl-pages-leader-card__role">{{ award.organization }}</p>{% endif %}
+            {% if award.description %}<p>{{ award.description }}</p>{% endif %}
+          </div>
+        </article>
+      {% empty %}
+        <p>{% trans "Chưa có giải thưởng nào." %}</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% include "blocks/cta_block.html" %}
+{% endblock %}
+

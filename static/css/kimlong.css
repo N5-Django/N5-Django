@@ -260,6 +260,8 @@ body.kl-quick-clear .kl-quick { opacity: 0; pointer-events: none; visibility: hi
 
 /* Các khối cũ dùng chung trên trang con: hài hoà màu mới */
 body.kl .bl-section__title { font-family: var(--kl-font-display); letter-spacing: -0.02em; color: var(--kl-navy); }
+/* banner trang con nền navy (blocks/page_banner.html, trang BL-9): tiêu đề phải sáng, không navy trên navy */
+body.kl .bl-page-banner .bl-section__title { color: var(--kl-ivory); }
 body.kl .bl-faq-item { background: var(--kl-paper); border: 0; border-radius: var(--kl-radius-sm); box-shadow: none; }
 body.kl .bl-faq-item summary { font-weight: 600; }
 

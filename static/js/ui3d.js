@@ -99,4 +99,23 @@
       });
     });
   }
+
+  // 3. Chặn nhập chữ vào các ô chỉ nhận số (vd: Số điện thoại)
+  document.querySelectorAll('input[data-digits-only="1"]').forEach((input) => {
+    const sanitize = () => {
+      const maxLen = parseInt(input.getAttribute('maxlength') || '11', 10);
+      const cleaned = input.value.replace(/\D+/g, '').slice(0, maxLen);
+      if (input.value !== cleaned) {
+        input.value = cleaned;
+      }
+    };
+    input.addEventListener('keydown', (e) => {
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (e.key.length === 1 && !/^\d$/.test(e.key)) {
+        e.preventDefault();
+      }
+    });
+    input.addEventListener('input', sanitize);
+    input.addEventListener('paste', () => window.setTimeout(sanitize, 0));
+  });
 })();

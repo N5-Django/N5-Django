@@ -1,0 +1,38 @@
+{% extends "main/base.html" %}
+{% load i18n static %}
+{# Khung chung các trang con Kim Long (Giới thiệu, trang tĩnh):
+   hero navy tràn màn hình → thanh điều hướng viên nổi → các khối nội dung.
+   kimlong-sub.js: ghim dòng thời gian ngang (trang Lịch sử). #}
+
+{% block body_class %}kl-sub{% endblock %}
+
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/main/pages.css' %}?v=20261211b" />
+{% endblock %}
+
+{% block main %}
+<main id="noi-dung" class="kl-sub__main">
+  <header class="kl-sub-hero">
+    <div class="kl-sub-hero__inner">
+      <h1 class="kl-sub-hero__title" data-kl-split>{% block hero_title %}{% endblock %}</h1>
+      {% block hero_lead_wrap %}<p class="kl-sub-hero__lead" data-kl-rise>{% block hero_lead %}{% endblock %}</p>{% endblock %}
+    </div>
+  </header>
+
+  {% block subnav %}{% include "pages/_nav.html" %}{% endblock %}
+
+  {% block body %}{% endblock %}
+
+  {% if cta_block %}
+  <div class="kl-sub__cta" data-kl-rise>
+    {% include "blocks/cta_block.html" %}
+  </div>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  <script src="{% static 'js/kimlong-sub.js' %}?v=20261211b" defer></script>
+{% endblock %}

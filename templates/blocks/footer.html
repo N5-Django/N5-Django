@@ -1,79 +1,99 @@
-{% load static %}
-<footer class="bl-footer">
-  <div class="bl-container">
-    <div class="bl-footer__grid bl-footer__grid--5col">
-      <div>
-        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}About Us{% else %}Giới thiệu{% endif %}</h4>
-        <ul class="bl-footer__list">
-          <li><a href="/gioi-thieu">{% if LANGUAGE_CODE == 'en' %}Company Overview{% else %}Giới thiệu chung về công ty{% endif %}</a></li>
-          <li><a href="/gioi-thieu#tam-nhin">{% if LANGUAGE_CODE == 'en' %}Vision - Mission - Core Values{% else %}Tầm nhìn - Sứ mệnh - Giá trị cốt lõi{% endif %}</a></li>
-          <li><a href="/gioi-thieu#lich-su">{% if LANGUAGE_CODE == 'en' %}History{% else %}Lịch sử hình thành{% endif %}</a></li>
-          <li><a href="/gioi-thieu#co-cau">{% if LANGUAGE_CODE == 'en' %}Organization Chart{% else %}Cơ cấu tổ chức{% endif %}</a></li>
-          <li><a href="/gioi-thieu#thanh-tuu">{% if LANGUAGE_CODE == 'en' %}Achievements{% else %}Thành tựu đạt được{% endif %}</a></li>
-        </ul>
-      </div>
+{% load static i18n %}
+{# Kim Long – chân trang "Long Môn": khối gọi ánh kim · lưới thương hiệu + 4 cột (theo trang chính chủ) · con dấu giấy phép · tên lớn #}
+{% with hotline=site_settings.hotline|default:"1900 545517" %}
+<footer class="kl-footer" data-dragon-anchor="end">
+  <div class="kl-footer__inner">
 
+    <section class="kl-footer__call" aria-labelledby="kl-footer-invite">
       <div>
-        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Products{% else %}Sản phẩm{% endif %}</h4>
-        <ul class="bl-footer__list">
-          <li><a href="/san-pham/san-pham-doanh-nghiep">{% if LANGUAGE_CODE == 'en' %}Corporate Products{% else %}Sản phẩm doanh nghiệp{% endif %}</a></li>
-          <li><a href="/san-pham/san-pham-ca-nhan">{% if LANGUAGE_CODE == 'en' %}Personal Products{% else %}Sản phẩm cá nhân{% endif %}</a></li>
-          <li><a href="/san-pham/suc-khoe">{% if LANGUAGE_CODE == 'en' %}Health Insurance{% else %}Bảo hiểm Sức khỏe{% endif %}</a></li>
-          <li><a href="/san-pham/du-lich">{% if LANGUAGE_CODE == 'en' %}International Travel{% else %}Bảo hiểm Du lịch quốc tế{% endif %}</a></li>
-          <li><a href="/san-pham/xe-may">{% if LANGUAGE_CODE == 'en' %}Motorcycle Insurance{% else %}Bảo hiểm Xe máy{% endif %}</a></li>
-          <li><a href="/san-pham/o-to">{% if LANGUAGE_CODE == 'en' %}Auto Insurance{% else %}Bảo hiểm Ô tô{% endif %}</a></li>
-        </ul>
+        <p class="kl-footer__invite" id="kl-footer-invite">{% trans "Có điều gì bạn muốn được bảo vệ?" %}</p>
+        <p class="kl-footer__sub">{% trans "Gọi cho chúng tôi: một chuyên viên Bảo Long sẽ nghe máy, tư vấn gói phù hợp hoặc tiếp nhận báo tổn thất." %}</p>
       </div>
-
-      <div>
-        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Investors{% else %}Nhà đầu tư{% endif %}</h4>
-        <ul class="bl-footer__list">
-          <li><a href="/nha-dau-tu#bctc">{% if LANGUAGE_CODE == 'en' %}Financial Statements{% else %}Báo cáo tài chính{% endif %}</a></li>
-          <li><a href="{% if site_mode == 'bctn' %}/{% else %}{% url 'bctn_home_fallback' %}{% endif %}">{% if LANGUAGE_CODE == 'en' %}Annual Report{% else %}Báo cáo thường niên{% endif %}</a></li>
-          <li><a href="/nha-dau-tu#co-dong">{% if LANGUAGE_CODE == 'en' %}Shareholder Info{% else %}Thông tin Cổ đông{% endif %}</a></li>
-          <li><a href="/nha-dau-tu#quan-tri-rui-ro">{% if LANGUAGE_CODE == 'en' %}Risk Governance Report{% else %}Báo cáo quản trị rủi ro{% endif %}</a></li>
-          <li><a href="/nha-dau-tu#dieu-le">{% if LANGUAGE_CODE == 'en' %}Charter{% else %}Điều lệ{% endif %}</a></li>
-          {% for item in footer_col1_menus %}
-            <li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
-          {% endfor %}
-        </ul>
+      <div class="kl-footer__dial">
+        <a class="kl-footer__hotline" href="tel:{{ hotline|cut:' ' }}" aria-label="{% trans 'Gọi đường dây nóng' %} {{ hotline }}">{{ hotline }}</a>
+        <p class="kl-footer__dial-note"><b>24/7</b> · {% trans "miễn cước tư vấn và báo tổn thất" %}</p>
       </div>
+    </section>
 
-      <div>
-        <h4 class="bl-footer__heading">{% if LANGUAGE_CODE == 'en' %}Claims{% else %}Bồi thường{% endif %}</h4>
-        <ul class="bl-footer__list">
-          <li><a href="/boi-thuong">{% if LANGUAGE_CODE == 'en' %}Claim Settlement{% else %}Giải quyết quyền lợi bảo hiểm{% endif %}</a></li>
-          <li><a href="/boi-thuong/suc-khoe-du-lich">{% if LANGUAGE_CODE == 'en' %}Health & Travel{% else %}Bảo hiểm Sức khỏe, Du lịch{% endif %}</a></li>
-          <li><a href="/boi-thuong/xe-co-gioi">{% if LANGUAGE_CODE == 'en' %}Motor Insurance{% else %}Bảo hiểm Xe cơ giới{% endif %}</a></li>
-          <li><a href="/boi-thuong/hang-hoa">{% if LANGUAGE_CODE == 'en' %}Cargo Insurance{% else %}Bảo hiểm Hàng hóa{% endif %}</a></li>
-          <li><a href="/boi-thuong/tau-thuyen">{% if LANGUAGE_CODE == 'en' %}Marine Hull{% else %}Bảo hiểm Tàu thuyền{% endif %}</a></li>
-          <li><a href="/boi-thuong/tai-san-ky-thuat">{% if LANGUAGE_CODE == 'en' %}Property & Engineering{% else %}Bảo hiểm Tài sản Kỹ thuật{% endif %}</a></li>
-          {% for item in footer_col2_menus %}
-            <li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>
-          {% endfor %}
+    <div class="kl-footer__grid">
+      <div class="kl-footer__brand">
+        <img class="kl-footer__logo" src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" width="3508" height="2481" loading="lazy" />
+        <p class="kl-footer__motto">{% trans "Rồng canh giữ bình an cho người Việt từ năm 1995." %}</p>
+        <address class="kl-footer__addr">
+          <strong>{{ site_settings.company_name|default:"Tổng Công ty Cổ phần Bảo hiểm Bảo Long" }}</strong>
+          <span>{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</span>
+          <span>{% trans "Điện thoại" %}: <a href="tel:+842838239219">+84 28 3823 9219</a></span>
+          <span>{% trans "Hotline" %}: <a href="tel:{{ hotline|cut:' ' }}">{{ hotline }}</a></span>
+          <span>{% trans "Email" %}: <a href="mailto:{{ site_settings.email|default:'info@baohiembaolong.vn' }}">{{ site_settings.email|default:"info@baohiembaolong.vn" }}</a></span>
+        </address>
+        {% if site_settings.facebook_url or site_settings.youtube_url or site_settings.linkedin_url %}
+        <ul class="kl-footer__social" aria-label="{% trans 'Mạng xã hội' %}">
+          {% if site_settings.facebook_url %}<li><a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V9c0-.6.4-1 1-1z"/></svg></a></li>{% endif %}
+          {% if site_settings.youtube_url %}<li><a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener" aria-label="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15.1V8.9l5.4 3.1z"/></svg></a></li>{% endif %}
+          {% if site_settings.linkedin_url %}<li><a href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.1c.5-1 1.8-2 3.8-2 4 0 4.8 2.6 4.8 6V21h-4v-5.1c0-1.2 0-2.8-1.7-2.8s-2 1.3-2 2.7V21h-4z"/></svg></a></li>{% endif %}
         </ul>
-      </div>
-
-      <div>
-        {% if site_settings.logo_white %}
-          <img src="{{ site_settings.logo_white.url }}" alt="{{ site_settings.short_name }}" class="bl-footer__logo" />
-        {% else %}
-          <img src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" class="bl-footer__logo" />
         {% endif %}
-        <h4 class="bl-footer__heading">{{ site_settings.company_name|default:"TỔNG CÔNG TY CỔ PHẦN BẢO HIỂM BẢO LONG" }}</h4>
-        <p>{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</p>
-        <p>Điện thoại: +84 028 3823 9219<br/>Hotline: <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong><br/>Email: {{ site_settings.email|default:"info@baohiembaolong.vn" }}</p>
-        <p class="bl-footer__license">GIẤY PHÉP THÀNH LẬP VÀ HOẠT ĐỘNG: 71GP/KDBH · Ngày cấp: 15/04/2014 · Cấp tại: Hà Nội · Nơi cấp: Bộ Tài Chính</p>
       </div>
+
+      <nav class="kl-footer__nav" aria-label="{% trans 'Liên kết chân trang' %}">
+        <div>
+          <h2 class="kl-footer__h">{% trans "Giới thiệu" %}</h2>
+          <ul>
+            <li><a href="/gioi-thieu/">{% trans "Giới thiệu chung" %}</a></li>
+            <li><a href="/gioi-thieu/lich-su/">{% trans "Lịch sử hình thành" %}</a></li>
+            <li><a href="/gioi-thieu/ban-lanh-dao/">{% trans "Ban lãnh đạo" %}</a></li>
+            <li><a href="/gioi-thieu/giai-thuong/">{% trans "Giải thưởng" %}</a></li>
+            <li><a href="/tin-tuc/">{% trans "Tin tức – Sự kiện" %}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="kl-footer__h">{% trans "Sản phẩm" %}</h2>
+          <ul>
+            <li><a href="/san-pham/ca-nhan/">{% trans "Sản phẩm cá nhân" %}</a></li>
+            <li><a href="/san-pham/doanh-nghiep/">{% trans "Sản phẩm doanh nghiệp" %}</a></li>
+            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-suc-khoe">{% trans "Bảo hiểm sức khỏe" %}</a></li>
+            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-xe-co-gioi">{% trans "Bảo hiểm xe cơ giới" %}</a></li>
+            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-du-lich">{% trans "Bảo hiểm du lịch" %}</a></li>
+          </ul>
+        </div>
+        <div>
+          <h2 class="kl-footer__h">{% trans "Nhà đầu tư" %}</h2>
+          <ul>
+            <li><a href="/quan-he-co-dong/">{% trans "Quan hệ cổ đông" %}</a></li>
+            <li><a href="{% if site_mode == 'bctn' %}/{% else %}{% url 'bctn_home_fallback' %}{% endif %}">{% trans "Báo cáo thường niên" %}</a></li>
+            {% for item in footer_col1_menus %}<li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>{% endfor %}
+          </ul>
+        </div>
+        <div>
+          <h2 class="kl-footer__h">{% trans "Bồi thường" %}</h2>
+          <ul>
+            <li><a href="/boi-thuong">{% trans "Quy trình bồi thường" %}</a></li>
+            <li><a href="/mang-luoi">{% trans "Mạng lưới chi nhánh" %}</a></li>
+            <li><a href="tel:{{ hotline|cut:' ' }}">{% trans "Báo tổn thất 24/7" %}</a></li>
+            {% for item in footer_col2_menus %}<li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>{% endfor %}
+          </ul>
+        </div>
+      </nav>
     </div>
 
-    <div class="bl-footer__bottom">
+    <div class="kl-footer__legal">
+      <div class="kl-footer__seal" aria-hidden="true">
+        <svg viewBox="0 0 112 112"><defs><path id="kl-seal-path" d="M56 56m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs>
+          <text><textPath href="#kl-seal-path" textLength="272" lengthAdjust="spacing">71GP/KDBH ✦ BỘ TÀI CHÍNH ✦ 15·04·2014 ✦</textPath></text>
+        </svg>
+        <b>1995</b>
+      </div>
+      <p><strong>{% trans "Giấy phép thành lập và hoạt động số 71GP/KDBH" %}</strong> · {% trans "cấp ngày 15/04/2014 tại Hà Nội" %} · {% trans "nơi cấp: Bộ Tài chính." %}</p>
+    </div>
+
+    <p class="kl-footer__word" aria-hidden="true"><span>Bảo</span><span>Long</span></p>
+  </div>
+
+  <div class="kl-footer__inner kl-footer__bottom-wrap">
+    <div class="kl-footer__bottom">
       <span>{{ site_settings.footer_copyright|default:"Copyright © 2022 Bao Long Insurance." }}</span>
-      <span>
-        {% if site_settings.facebook_url %}<a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener">Facebook</a>{% endif %}
-        {% if site_settings.youtube_url %} · <a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener">YouTube</a>{% endif %}
-        {% if site_settings.linkedin_url %} · <a href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
-      </span>
+      <button type="button" class="kl-footer__top" data-kl-top>{% trans "Lên đầu trang" %}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
     </div>
   </div>
 </footer>
+{% endwith %}

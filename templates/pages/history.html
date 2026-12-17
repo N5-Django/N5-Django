@@ -1,38 +1,31 @@
-{% extends "main/base.html" %}
-{% load i18n static %}
+{% extends "pages/_layout.html" %}
+{% load i18n %}
 
 {% block title %}{% trans "Lịch sử hình thành" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
 
-{% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/pages.css' %}" />
-{% endblock %}
+{% block hero_title %}{% if static_page %}{{ static_page.title }}{% else %}{% trans "Lịch sử hình thành" %}{% endif %}{% endblock %}
+{% block hero_lead %}{% trans "Từ một văn phòng ở Sài Gòn năm 1995 đến mạng lưới phục vụ khắp 63 tỉnh thành." %}{% endblock %}
 
-{% block content %}
-  {% include "blocks/page_banner.html" %}
-  {% include "pages/_nav.html" %}
-
-  {% if static_page %}
-    <section class="bl-pages-card">
-      <h1>{{ static_page.title }}</h1>
-      <div class="bl-pages-richtext">{{ static_page.content|safe }}</div>
-    </section>
+{% block body %}
+  {% if static_page.content %}
+  <section class="kl-intro kl-intro--single">
+    <div class="kl-intro__body kl-prose" data-kl-rise>{{ static_page.content|safe }}</div>
+  </section>
   {% endif %}
 
-  <section style="margin-bottom: 28px;">
-    <h2 class="bl-section__title">{% trans "Các cột mốc phát triển" %}</h2>
-    <div class="bl-pages-timeline">
+  {# Dòng thời gian ngang: trên màn hình lớn, khối được ghim lại và cuộn dọc sẽ đẩy các mốc chạy ngang #}
+  <section class="kl-timeline" data-kl-timeline aria-labelledby="kl-timeline-title">
+    <h2 id="kl-timeline-title" class="kl-timeline__title">{% trans "Các cột mốc phát triển" %}</h2>
+    <ol class="kl-timeline__track" data-kl-timeline-track>
       {% for m in milestones %}
-        <article class="bl-pages-timeline__item">
-          <span class="bl-pages-timeline__year">{{ m.year }}</span>
-          <h3>{{ m.title }}</h3>
-          {% if m.description %}<p>{{ m.description }}</p>{% endif %}
-        </article>
+        <li class="kl-milestone">
+          <span class="kl-milestone__year">{{ m.year }}</span>
+          <h3 class="kl-milestone__name">{{ m.title }}</h3>
+          {% if m.description %}<p class="kl-milestone__desc">{{ m.description }}</p>{% endif %}
+        </li>
       {% empty %}
-        <p>{% trans "Chưa có cột mốc lịch sử nào." %}</p>
+        <li class="kl-milestone kl-milestone--empty"><p>{% trans "Chưa có cột mốc lịch sử nào." %}</p></li>
       {% endfor %}
-    </div>
+    </ol>
   </section>
-
-  {% include "blocks/cta_block.html" %}
 {% endblock %}
-

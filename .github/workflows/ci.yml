@@ -1,4 +1,4 @@
-name: Django CI
+name: Django CI/CD
 
 on:
   pull_request:
@@ -113,3 +113,83 @@ jobs:
             echo "::error::Phát hiện test case FAIL trong $TEST_SQL."
             exit 1
           fi
+
+  deploy-staging:
+    needs: django-check
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/develop'
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Trigger Render Staging Deploy Hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::notice::Chưa cấu hình secret RENDER_STAGING_DEPLOY_HOOK; bỏ qua trigger deploy tự động."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$DEPLOY_HOOK"
+          echo "Đã kích hoạt deploy Staging trên Render."
+
+      - name: Smoke test Staging /healthz/
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_STAGING_DEPLOY_HOOK }}
+          HEALTH_URL: ${{ secrets.STAGING_HEALTH_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ] || [ -z "$HEALTH_URL" ]; then
+            echo "::notice::Chưa cấu hình STAGING_HEALTH_URL; bỏ qua smoke test."
+            exit 0
+          fi
+          echo "Chờ Render build & chuyển traffic sang bản mới..."
+          sleep 45
+          for i in $(seq 1 20); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL" || true)
+            if [ "$STATUS" = "200" ]; then
+              echo "Staging /healthz/ OK (200)."
+              exit 0
+            fi
+            echo "Lần thử $i: HTTP $STATUS — chờ 15s..."
+            sleep 15
+          done
+          echo "::error::Staging /healthz/ không trả về 200 sau khi deploy."
+          exit 1
+
+  deploy-production:
+    needs: django-check
+    if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Trigger Render Production Deploy Hook
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::notice::Chưa cấu hình secret RENDER_PROD_DEPLOY_HOOK; bỏ qua trigger deploy tự động."
+            exit 0
+          fi
+          curl --fail --silent --show-error -X POST "$DEPLOY_HOOK"
+          echo "Đã kích hoạt deploy Production trên Render."
+
+      - name: Smoke test Production /healthz/
+        env:
+          DEPLOY_HOOK: ${{ secrets.RENDER_PROD_DEPLOY_HOOK }}
+          HEALTH_URL: ${{ secrets.PROD_HEALTH_URL }}
+        run: |
+          if [ -z "$DEPLOY_HOOK" ] || [ -z "$HEALTH_URL" ]; then
+            echo "::notice::Chưa cấu hình PROD_HEALTH_URL; bỏ qua smoke test."
+            exit 0
+          fi
+          echo "Chờ Render build & chuyển traffic sang bản mới..."
+          sleep 45
+          for i in $(seq 1 20); do
+            STATUS=$(curl -s -o /dev/null -w "%{http_code}" "$HEALTH_URL" || true)
+            if [ "$STATUS" = "200" ]; then
+              echo "Production /healthz/ OK (200)."
+              exit 0
+            fi
+            echo "Lần thử $i: HTTP $STATUS — chờ 15s..."
+            sleep 15
+          done
+          echo "::error::Production /healthz/ không trả về 200 sau khi deploy."
+          exit 1

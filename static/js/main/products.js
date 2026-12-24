@@ -270,8 +270,6 @@
 
       gsap.from(words, { autoAlpha: 0, y: 36, duration: 1, ease: 'power4.out', stagger: 0.07, delay: 0.1 });
 
-      gsap.to('[data-pd-drift]', { scale: 1.08, duration: 14, ease: 'sine.inOut', yoyo: true, repeat: -1 });
-
       if (window.ScrollTrigger) {
         document.querySelectorAll('[data-pd-parallax]').forEach(function (img) {
           gsap.fromTo(img, { scale: 1.05 }, {   // ≤ 1,05: chữ in trong banner không bị cắt

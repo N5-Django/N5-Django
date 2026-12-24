@@ -10,12 +10,17 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.db import IntegrityError, transaction
 from django.db.models import ProtectedError
-from django.test import TestCase, override_settings
+from django.template.loader import get_template
+from django.templatetags.i18n import BlockTranslateNode, TranslateNode
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
+from apps.core.models import MenuItem
+
 from .models import Product, ProductCategory, ProductDocument, ProductTab
 from .selectors import get_category_counts, get_consult_url, get_featured_products, get_related_products
+from .templatetags.localized_links import localize_url
 from .validators import validate_https_url, validate_product_document
 
 User = get_user_model()
@@ -344,6 +349,76 @@ class RedesignViewTests(BaseProductsTestCase):
         response = self.client.get(product.get_absolute_url())
         self.assertContains(response, 'data-pd-subnav')
         self.assertContains(response, 'id="pd-consult-title"')
+
+
+class EnglishInterfaceTests(BaseProductsTestCase):
+    """Bấm EN: chữ giao diện đổi sang tiếng Anh và bấm liên kết không bị đưa về trang tiếng Việt."""
+
+    def setUp(self):
+        super().setUp()
+        self.addCleanup(translation.activate, 'vi')
+
+    def test_home_banner_is_english(self):
+        response = self.client.get('/en/')
+        self.assertContains(response, 'Kept safe, like a dragon’s pearl.')
+        self.assertNotContains(response, 'Giữ bình an')
+        self.assertContains(self.client.get('/'), 'Giữ bình an, như rồng giữ ngọc.')
+
+    def test_home_links_keep_english(self):
+        MenuItem.objects.create(title_vi='Giới thiệu', title_en='About us', url='/gioi-thieu', position=MenuItem.Position.HEADER)
+        response = self.client.get('/en/')
+        for url in ('/en/san-pham/ca-nhan/', '/en/san-pham/doanh-nghiep/', '/en/gioi-thieu/', '/en/boi-thuong/', '/en/mang-luoi/'):
+            self.assertContains(response, f'href="{url}"')
+        self.assertNotContains(response, 'href="/san-pham/')
+        self.assertContains(self.client.get('/'), 'href="/gioi-thieu"')
+
+
+class LocalizeUrlTests(SimpleTestCase):
+    def test_vietnamese_urls_untouched(self):
+        with translation.override('vi'):
+            for url in ('/gioi-thieu', '//[go-hong'):
+                self.assertEqual(localize_url(url), url)
+
+    def test_english_prefix_added_only_to_existing_pages(self):
+        cases = {
+            '/': '/en/',
+            '/gioi-thieu': '/en/gioi-thieu/',
+            '/san-pham/ca-nhan/?danh-muc=xe#ket-qua': '/en/san-pham/ca-nhan/?danh-muc=xe#ket-qua',
+            '/tra-cuu/khong-co': '/tra-cuu/khong-co',
+            '/media/quy-tac.pdf': '/media/quy-tac.pdf',
+            'https://zalo.me/baolong': 'https://zalo.me/baolong',
+            '//cdn.example.com/a.js': '//cdn.example.com/a.js',
+            '//[go-hong': '//[go-hong',
+            'tel:1900545517': 'tel:1900545517',
+            '#': '#',
+            '': '',
+        }
+        with translation.override('en'):
+            for url, expected in cases.items():
+                with self.subTest(url=url):
+                    self.assertEqual(localize_url(url), expected)
+
+
+class EnglishCatalogTests(SimpleTestCase):
+    """Sửa chữ tiếng Việt trong template mà quên bản tiếng Anh thì test này chỉ ra đúng chuỗi còn thiếu."""
+
+    TEMPLATES = (
+        'main/home.html',
+        'main/products/product_list.html',
+        'main/products/product_detail.html',
+        'main/products/_stack_card.html',
+        'main/products/_theme_switcher.html',
+    )
+
+    def test_every_string_has_english(self):
+        missing = []
+        with translation.override('en'):
+            for name in self.TEMPLATES:
+                nodes = get_template(name).template.nodelist
+                strings = {node.filter_expression.var.literal for node in nodes.get_nodes_by_type(TranslateNode)}
+                strings |= {node.render_token_list(node.singular)[0] for node in nodes.get_nodes_by_type(BlockTranslateNode)}
+                missing += [f'{name}: {text}' for text in sorted(strings) if translation.gettext(text) == text]
+        self.assertEqual(missing, [], 'Bổ sung vào apps/products/locale/en/LC_MESSAGES/django.po rồi chạy scripts/i18n/compile_po.py')
 
 
 class AdminTests(BaseProductsTestCase):

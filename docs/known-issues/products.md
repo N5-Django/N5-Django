@@ -6,9 +6,12 @@
 - **Cách xử lý ở products:** `apps/products/validators.py` bọc lại (`validate_product_image`, `validate_product_document`) và chỉ kiểm tra **tệp mới tải lên**; tệp đã lưu thì bỏ qua.
 - **Đề xuất cho core (chưa sửa – ngoài phạm vi BL-7):** áp dụng cùng cách trong `validate_image_file` / `validate_video_file` để Banner, SiteSetting… không bị lỗi tương tự.
 
-## 2. Link trang chủ tới danh sách sản phẩm sai đường dẫn
-- `templates/main/home.html` (core) đang trỏ `/san-pham/san-pham-ca-nhan` và `/san-pham/san-pham-doanh-nghiep` → 404.
-- Đường dẫn đúng theo SDS v1.1 (API-003): `/san-pham/ca-nhan/` và `/san-pham/doanh-nghiep/` (`{% url 'products:list' customer_path='ca-nhan' %}`). Nhờ chủ module core sửa.
+## 2. Link trang chủ tới danh sách sản phẩm sai đường dẫn (đã xử lý)
+- Trước đây `templates/main/home.html` trỏ `/san-pham/san-pham-ca-nhan` và `/san-pham/san-pham-doanh-nghiep` → 404.
+- Đường dẫn đúng theo SDS v1.1 (API-003): `/san-pham/ca-nhan/` và `/san-pham/doanh-nghiep/`. Từ vòng 9 trang chủ dùng `{% url 'products:list' customer_path='ca-nhan' %}` nên bản `/en/` cũng đúng.
+- **Còn lại (dữ liệu của app core, chưa sửa):** menu mẫu trong `seed_core_data` vẫn trỏ `/san-pham/san-pham-ca-nhan`,
+  `/san-pham/san-pham-doanh-nghiep`, `/san-pham/san-pham-tren-moi-truong-mang`, `/san-pham/cong-bo-san-pham-moi` và các mục con của
+  Tin tức (`/tin-tuc/tin-noi-bat`…) → 404. Sửa trong Admin → Menu, hoặc nhờ chủ module core sửa dữ liệu mẫu.
 
 ## 3. `run_local.bat` bước 1 báo "no issues" dù PostgreSQL đang tắt
 - **Hiện tượng (07/12/2026):** dịch vụ `postgresql-x64-18` tắt → bước `[1/5]` vẫn qua, tới `[2/5] migrate` mới lỗi `connection timeout expired`.
@@ -16,7 +19,7 @@
 - **Cách xử lý:** bật dịch vụ (`Start-Service postgresql-x64-18`), tạo DB `baolong_dev`, điền mật khẩu trong `.env`, chạy lại. Đề xuất DevOps đổi bước 1 sang lệnh có kết nối thật (vd `manage.py showmigrations` hoặc `manage.py dbshell -- -c "select 1"`).
 
 ## 4. Giao diện mới (thiết kế lại 07/12/2026)
-- **Bản dịch:** các chuỗi `{% trans %}` mới (tiêu đề mở đầu, bảng Cài đặt giao diện…) chưa có trong `locale/en`. Trang `/en/` vẫn hiện tên sản phẩm tiếng Anh, nhưng chữ giao diện còn tiếng Việt cho tới khi người phụ trách i18n chạy `makemessages` / `compilemessages`.
+- **Bản dịch:** xem mục 9.
 - **GSAP nạp từ CDN jsDelivr** (`gsap@3.13.0`), chưa gắn mã SRI. Nếu nhóm muốn không phụ thuộc CDN: chép 2 tệp vào `static/vendor/gsap/` và đổi đường dẫn trong `templates/main/products/_scripts.html`. CDN lỗi thì trang vẫn hiển thị đủ, chỉ mất hiệu ứng.
 - **Hiệu ứng hiện dần:** khối nằm sẵn trong màn hình được hiện ngay bằng JS, không chờ `IntersectionObserver` (tab nền/ẩn có thể không vẽ khung hình mới → khối đứng ở trạng thái ẩn). Vùng quan sát kéo dài lên trên (`rootMargin: 100000px …`) để cuộn nhanh qua vẫn hiện.
 - Chạy `seed_products` lại để sinh ảnh minh họa mới (`products/thumbs/seed-v2/`); ảnh cũ trong `seed/` không còn dùng, có thể xóa tay.
@@ -50,12 +53,13 @@
 
 ## 8. Vòng 8c – rồng bay quanh banner, tiêu đề dát vàng (16/12/2026)
 Mục 6 ở trên là của vòng 7 (rồng bay theo cuộn trang) – cơ chế đó đã bỏ; `__klDbg.tick()` không còn, dùng `__klDbg.seek(giây)`.
+Từ vòng 9: `__klBless.slow` cũng bỏ, màn phun tua được bằng `__klDbg.seek(giây)`; màn hẹp dùng chữ S nằm ngang thay dáng "Bàn long".
 - **Kiểm thử trong khung xem bị ẩn / tab nền.** `requestAnimationFrame` có thể chỉ còn ~1 khung/giây, `setTimeout` bị dồn → đo
   thời gian thật sai. Cách làm: `?kl-debug` → `__klDbg.seek(giây)` vẽ đúng một khung; `__klBless.slow = 0.1` (0 = dừng hình)
   để chụp màn phun; `__klBless.reset()` trả tiêu đề về navy. Màn phun có chốt chặn thời gian thật: tab ẩn giữa chừng thì mạ
   vàng luôn cho xong.
 - **`runserver --noreload` giữ bản mẫu (template) cũ.** Sửa template hoặc tăng `?v=` xong phải khởi động lại server.
-  `idle.js` / `rig.js` được `look.js` nhập không kèm `?v=` – WhiteNoise chỉ cho trình duyệt giữ 60 giây.
+  Từ vòng 9 mọi file của rồng đều có `?v=` riêng trong importmap của `templates/main/home.html`.
 - **Vòng bay bị gấp khúc / tốc độ trên màn hình giật.** Nguyên nhân: hai mốc của spline quá gần nhau (mốc ở đáy banner sát
   điểm đón đuôi). Cách xử lý: bỏ mốc cách mốc kế tiếp dưới `max(60 px, 0,1·min(W, 1,6H))`.
 - **Rồng bị thu quá nhỏ (k ≈ 55 thay vì 79 ở 1440 px).** Nguyên nhân: đo cả khối `<p>` (rộng hết cột) làm vật cản. Cách xử
@@ -68,7 +72,7 @@ Mục 6 ở trên là của vòng 7 (rồng bay theo cuộn trang) – cơ chế
 - **Đầu rồng tái đi khi tụ khí.** Ánh phát sáng (emissive) của sóng năng lượng cộng lên vàng làm đầu nhạt màu trong ~1 giây.
   Chấp nhận (đúng ý "toả sáng"); nếu muốn giữ màu, giảm hệ số sáng ở vùng đầu trong shader của `look.js`.
 - **Hàm dưới.** Model gốc là tượng miệng khép, không có xương hàm. `scripts/dragon/jaw.mjs` chọn đỉnh hàm dưới gán vào
-  xương Jaw (bản lề dưới mang tai); "khoang miệng" là dải môi tô tối – mở quá ~0,8 sẽ thấy rõ không có lưỡi / răng.
+  xương Jaw (bản lề dưới mang tai). Từ vòng 9, `mouth.js` cắt lưới theo nét môi và dựng khoang miệng thật (lưỡi, nanh, vòm họng).
 - **Chữ vàng nhạt "biến mất" trên nền ngà.** Dải kem / vàng nhạt (#f1d58f, #fff6dc) gần như cùng độ sáng với nền ngà. Tiêu đề
   dát vàng dùng `--kl-gold-metal`: vàng đậm là chủ đạo, dải sáng hẹp giữa thân chữ, thêm viền đồng bằng `filter:
   drop-shadow` (không dùng `text-shadow` – nó vẽ đè lên phần tô `background-clip: text`).
@@ -86,3 +90,56 @@ Mục 6 ở trên là của vòng 7 (rồng bay theo cuộn trang) – cơ chế
 - **`100vw` gồm cả thanh cuộn** → tràn ngang. Dùng lề âm theo gutter của lưới.
 - **Chạy Django với `.bat`:** `set X=` trong cmd là XOÁ biến (không phải gán rỗng) → django-environ lại đọc `CLOUDINARY_URL`
   từ `.env` và tải ảnh lên Cloudinary thật. Muốn tắt Cloudinary khi thử thì gán rỗng ngay trong Python trước khi nạp settings.
+
+## 9. Bản tiếng Anh của giao diện (24/12/2026)
+- **Triệu chứng:** bấm EN thì menu đổi sang tiếng Anh nhưng banner và các khối của trang chủ vẫn tiếng Việt. Bấm tiếp một nút
+  thì lại rơi về trang tiếng Việt.
+- **Nguyên nhân:** chuỗi `{% trans %}` chưa có bản dịch nào; nhiều liên kết viết cứng `/san-pham/…` nên mất tiền tố `/en`.
+- **Cách xử lý:**
+  - Bản dịch đặt trong app: `apps/products/locale/en/LC_MESSAGES/django.po` (Django tự tìm thư mục `locale` của từng app, không phải
+    sửa settings). Dùng thư mục `locale/` chung ở gốc dự án thì phải thêm `LOCALE_PATHS`: nhóm thống nhất trước.
+  - Windows không có sẵn GNU gettext nên `compilemessages` báo thiếu `msgfmt`. Sửa `.po` xong chạy
+    `python scripts/i18n/compile_po.py apps/products/locale/en/LC_MESSAGES/django.po` rồi khởi động lại server.
+  - Liên kết do Admin nhập (menu, footer, nút CTA) đi qua bộ lọc `|localize_url` (`apps/products/templatetags/localized_links.py`):
+    đang xem tiếng Anh thì `/gioi-thieu` thành `/en/gioi-thieu/`; trang không có thật, link ngoài, `tel:` giữ nguyên.
+    Địa chỉ gõ hỏng (vd. `//[abc`) cũng giữ nguyên: `urlsplit` ném `ValueError`, không bắt lại thì một mục menu sai làm **mọi trang** lỗi 500.
+  - Không dùng `{% url 'products:…' %}` trong `templates/blocks/header.html`, `footer.html`: trang con báo cáo thường niên dùng chung hai
+    file này nhưng `config/urls_bctn.py` không có các đường dẫn đó → `NoReverseMatch`.
+  - Test `EnglishCatalogTests` báo ngay khi có chuỗi mới ở trang chủ / trang sản phẩm mà chưa dịch.
+- **Còn thiếu:**
+  - Tóm tắt, quyền lợi… của sản phẩm (`summary_en`, `content_en`) đang trống nên trang `/en/` hiện tiếng Việt: nhập trong Admin.
+  - Chữ giao diện của các module khác (giới thiệu, tin tức, mạng lưới, bồi thường, liên hệ, tuyển dụng) chưa dịch.
+  - Các đường dẫn có trong menu / footer nhưng chưa có trang (404 cả hai ngôn ngữ): `/nha-dau-tu`, `/chinh-sach`, `/tra-cuu`,
+    `/tra-cuu/thanh-toan`, `/tra-cuu/thong-tin`.
+
+## 10. Vòng 9 – rồng (24/12/2026)
+- **Hai chân sau đơ lúc bay.**
+  - Nguyên nhân 1: lúc bay, góc khớp chân là hằng số.
+  - Nguyên nhân 2: da chân trong mô hình gắn sai xương (đùi trái dính cột sống, mu ngón dính ống chân, cả bàn chân một xương) nên
+    vung mạnh là da bị kéo dãn.
+  - Cách xử lý: nhịp đạp chân theo 8 mốc (`HIND`, `ARM` trong `rig.js`, `GAIT` trong `engine.js`); chia lại da và thêm khớp từng ngón
+    trong `scripts/dragon/legs.mjs`, tính sẵn vào `models/dragon.glb`.
+- **Chia da lúc mở trang làm trang khựng 50–150 ms.** Cách xử lý: mọi phép tính trên lưới để trong script tính sẵn, trình duyệt chỉ nạp.
+- **Mảng vảy sau khoé miệng màu da hồng.** Nguyên nhân: vùng đó không có độ kim loại như má nên cùng màu mà nhìn nhạt. Cách xử lý:
+  tăng kim loại / độ nhám riêng cho vùng mang hàm (`kGill` trong `look.js`).
+- **Rồng đổi mô hình nhưng trang báo thiếu xương.** `look.js` chỉ nhận mô hình `version: 4` (81 xương). Thấy lỗi này thì trình duyệt đang
+  giữ `look.js` cũ với mô hình mới hoặc ngược lại: tăng `?v=` và `MODEL_VERSION`.
+- **Chữ trong banner biến mất khoảng 0,4 giây khi trời bắt đầu tối.** Nguyên nhân: chữ đổi sang màu ngà ngay lúc rồng tụ lực, trong khi
+  nền vẫn còn ngà. Cách xử lý: `kimlong-bless.js` đợi trời tối 60% (`kimLongDragon.night()`) rồi mới đổi màu chữ.
+- **WebKit: máy vẽ chậm thì rồng biến mất giữa lúc bay** (gặp trên bản WebKit 26.4 cho Windows, chưa biết Safari thật có bị không).
+  Nguyên nhân: engine hạ độ nét bằng cách đổi cỡ canvas, mà bản này không hiện lại canvas đã đổi cỡ. Cách xử lý: giữ nguyên cỡ canvas,
+  chỉ vẽ vào một góc rồi phóng lên bằng CSS (`sharpness()` trong `engine.js`); lớp phun cũng không đổi cỡ giữa hai lần diễn. Đừng gọi
+  `renderer.setSize` hay `setPixelRatio` giữa màn diễn.
+- **Mép banner hở vệt nền ngà lúc rồng phun.** Nguyên nhân: hiệu ứng rung dời cả canvas vài px. Cách xử lý: rung camera
+  (`setViewOffset`), canvas đứng yên.
+- **Rồng đã đứng nghỉ mà trang vẫn ngốn máy** (màn 165 Hz, card Intel tích hợp: 93% card, còn 32 khung/giây). Nguyên nhân: các hoạt ảnh
+  CSS lặp mãi (viên ngọc, bụi vàng, vệt sáng) đi rất chậm nhưng trình duyệt vẽ lại theo tần số màn hình, mỗi lần phải tính lại bóng chữ.
+  Cách xử lý: `static/js/kimlong.js` tự đẩy đồng hồ các hoạt ảnh tên `kl-…` lặp mãi: 30 lần/giây, vệt sáng đang lướt khoảng 60, khuất
+  màn hình thì dừng. Rồng lúc nghỉ vẽ 15 tới 30 lần/giây. Thêm hoạt ảnh lặp mãi thì đặt tên `kl-…`; loại chỉ chạy ở đầu chu kỳ thì khai
+  thêm vào `SWEEP`.
+- **Lần đầu mở trang, kim tuyến trên menu lệch khỏi chữ tới 23 px.** Nguyên nhân: rải theo bề rộng chữ lúc font chưa về, font về thì chữ
+  đổi bề rộng. Cách xử lý: `kimlong-bless.js` nghe `document.fonts` (`loadingdone`) rồi rải lại. Muốn thấy lại lỗi thì xoá bộ nhớ đệm.
+- **Google Fonts không trả lời thì cả trang trắng** (có từ trước, mọi trang). Nguyên nhân: trình duyệt chờ file CSS của font rồi mới vẽ
+  trang. Cách xử lý: `templates/main/base.html` chờ tối đa 2 giây rồi hiện trang bằng font có sẵn trên máy, font tới sau thì tự thay vào.
+  Đã thử trên Chrome và WebKit. Firefox không cho gỡ kiểu chờ này nên vẫn trắng; muốn dứt hẳn thì đưa file font về `static/`.
+- **Chụp ảnh tự động bị mất rồng.** Mở nhiều cửa sổ WebGL cùng lúc (trên 3–4) thì trình duyệt bỏ bớt ngữ cảnh. Chụp từng cỡ một.

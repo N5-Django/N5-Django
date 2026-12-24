@@ -4,20 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="robots" content="noindex" />
-  <title>Kim Long – Studio rồng (LOOK_API 3)</title>
+  <title>Kim Long – Studio rồng (LOOK_API 4)</title>
   <!--
     Trang thử cho người phát triển, không liên kết từ website. Chạy qua máy chủ tĩnh (ES module không chạy với file://):
       python -m http.server 8091 --directory static/js/dragon   → http://localhost:8091/studio.html
-    Soi cận đầu, há miệng, tụ năng lượng, tua từng pha cất cánh – đáp (flight.js). Kéo chuột: xoay · lăn: phóng to.
+    Soi cận đầu, há miệng, sức nóng trong khe vảy, mắt sáng, tua từng pha cất cánh – đáp (flight.js). Kéo chuột: xoay · lăn: phóng to.
+    Quả cầu năng lượng, trời tối, luồng phun thuộc fx.js / breath.js: xem ở lab.html.
   -->
   <script>
     window.__v = Date.now();
     const im = document.createElement('script'); im.type = 'importmap';
-    im.textContent = JSON.stringify({ imports: {
+    const imports = {
       'three': 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
       'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/',
       'kimlong/dragon-look': './look.js?v=' + window.__v,
-    } });
+    };
+    for (const f of ['rig', 'idle', 'mouth']) imports['./' + f + '.js'] = './' + f + '.js?v=' + window.__v;
+    im.textContent = JSON.stringify({ imports });
     document.currentScript.after(im);
   </script>
   <style>
@@ -64,8 +67,8 @@
     const SEG = 150;
     let loaded = false;
     const look = createDragonLook({ scene, renderer, isSmall: () => false, onReady: () => { loaded = true; view('body'); } });
-    const P = { jaw: 0, glow: 0, orb: 0, charge: 0, pos: 0.5, aura: 0, stream: 0, raise: 0, yaw: 1.98, clock: 0, scale: 95 };
-    const ranges = { jaw: [0, 1, .01], glow: [0, 1.5, .01], orb: [0, 1.5, .01], charge: [0, 1.5, .01], pos: [0, 1.1, .01],
+    const P = { jaw: 0, glow: 0, charge: 0, pos: 0.5, aura: 0, stream: 0, eyes: 0, inhale: 0, raise: 0, yaw: 1.98, clock: 0, scale: 95 };
+    const ranges = { jaw: [0, 1, .01], glow: [0, 1.5, .01], charge: [0, 1.5, .01], pos: [0, 1.1, .01], eyes: [0, 1, .01], inhale: [0, 1, .01],
       aura: [0, 1, .01], stream: [0, 1, .01], raise: [0, .8, .01], yaw: [.6, 2.6, .01], clock: [0, duration, .01], scale: [30, 160, 1] };
     const panel = document.getElementById('panel');
     for (const key of Object.keys(P)) {
@@ -80,7 +83,7 @@
     const sync = () => [...panel.children].forEach((r) => r.sync());
 
     const frame = { n: SEG, R: 46, L: 1400, time: 0, dt: 0, speed: 0, reduceMotion: false, seek: false,
-      head: { pos: new THREE.Vector3(), fwd: new THREE.Vector3() }, mouth: {}, charge: {} };
+      head: { pos: new THREE.Vector3(), fwd: new THREE.Vector3() }, mouth: {}, charge: { drain: -1 }, fx: { night: 0, wind: 0 } };
     const flight = { live: true };
     let W = 1, H = 1, playing = false, time = 0, last = performance.now();
 
@@ -90,7 +93,8 @@
       flight.live = true;
       flight.raise = P.raise;
       Object.assign(frame, { time, dt, scale: P.scale, perch: flight, speed: flight.air });
-      Object.assign(frame.mouth, { open: P.jaw, glow: P.glow, orb: P.orb });
+      Object.assign(frame.mouth, { open: P.jaw, glow: P.glow });
+      Object.assign(frame.fx, { eyes: P.eyes, inhale: P.inhale });
       Object.assign(frame.charge, { level: P.charge, pos: P.pos, aura: P.aura, stream: P.stream });
     }
 

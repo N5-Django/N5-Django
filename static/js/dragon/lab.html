@@ -6,7 +6,7 @@
   <title>Kim Long – Phòng thử rồng (màn diễn ở banner)</title>
   <!--
     Trang thử ĐỘC LẬP (không cần Django): dựng lại banner trang chủ bằng đúng CSS / JS của website để xem cả màn diễn:
-    rồng bay một vòng quanh banner → đáp về dáng nghỉ → tụ khí → phun: mạ vàng navbar, dát vàng tiêu đề.
+    rồng bay một vòng quanh banner → đáp về dáng nghỉ → tụ lực → phun: tiêu đề và menu hoá vàng.
     Chạy từ thư mục static/ của dự án (trang dùng ../../css và ../kimlong*.js):
         cd static
         python -m http.server 8080
@@ -18,11 +18,13 @@
   <script>
     window.__v = Date.now();
     const im = document.createElement('script'); im.type = 'importmap';
-    im.textContent = JSON.stringify({ imports: {
+    const imports = {
       'three': 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js',
       'three/addons/': 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/',
       'kimlong/dragon-look': './look.js?v=' + window.__v,
-    } });
+    };
+    for (const f of ['rig', 'idle', 'mouth', 'fx', 'breath']) imports['./' + f + '.js'] = './' + f + '.js?v=' + window.__v;
+    im.textContent = JSON.stringify({ imports });
     document.currentScript.after(im);
   </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -41,13 +43,13 @@
       <a href="#" class="kl-header__brand" aria-label="Bảo Long – Trang chủ"><img src="../../img/logo-vang-kim.png" alt="Bảo Long" width="140" height="40" /></a>
       <nav class="kl-header__nav" aria-label="Menu chính" data-kl-nav>
         <ul class="kl-nav" data-kl-nav-list>
-          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link" aria-current="page"><span class="kl-nav__text kl-glint" data-kl-text="Trang chủ">Trang chủ</span></a></li>
-          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text kl-glint" data-kl-text="Giới thiệu">Giới thiệu</span></a></li>
-          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text kl-glint" data-kl-text="Sản phẩm">Sản phẩm</span></a></li>
-          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text kl-glint" data-kl-text="Nhà đầu tư">Nhà đầu tư</span></a></li>
-          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text kl-glint" data-kl-text="Bồi thường">Bồi thường</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link" aria-current="page"><span class="kl-nav__text">Trang chủ</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text">Giới thiệu</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text">Sản phẩm</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text">Nhà đầu tư</span></a></li>
+          <li class="kl-nav__item" data-kl-nav-item><a href="#" class="kl-nav__link"><span class="kl-nav__text">Bồi thường</span></a></li>
           <li class="kl-nav__item kl-nav__more has-sub" data-kl-nav-more hidden>
-            <button type="button" class="kl-nav__link" aria-expanded="false" aria-controls="kl-nav-more"><span class="kl-nav__text kl-glint" data-kl-text="Thêm">Thêm</span><span class="kl-nav__count" data-kl-nav-count></span></button>
+            <button type="button" class="kl-nav__link" aria-expanded="false" aria-controls="kl-nav-more"><span class="kl-nav__text">Thêm</span><span class="kl-nav__count" data-kl-nav-count></span></button>
             <div class="kl-nav__panel kl-nav__panel--more" id="kl-nav-more"><ul data-kl-nav-more-list></ul></div>
           </li>
         </ul>
@@ -92,7 +94,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script>
-    // kimlong.js (tách chữ tiêu đề, hiện dần, nút nổi…) + kimlong-bless.js (mạ vàng navbar, dát vàng tiêu đề) – bản mới nhất
+    // kimlong.js (tách chữ tiêu đề, hiện dần, nút nổi…) + kimlong-bless.js (tiêu đề và menu hoá vàng) – bản mới nhất
     for (const src of ['../kimlong.js', '../kimlong-bless.js']) {
       const s = document.createElement('script'); s.src = src + '?v=' + window.__v; s.defer = true; s.async = false; document.body.append(s);
     }

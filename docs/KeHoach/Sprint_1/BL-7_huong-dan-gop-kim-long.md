@@ -88,7 +88,7 @@ Không có thư viện Python mới. Các lệnh chạy ở thư mục gốc d�
 | `/san-pham/ca-nhan/`, `/san-pham/doanh-nghiep/` | Danh sách sản phẩm phong cách mới |
 | `/gioi-thieu/` và các trang con | Bố cục mới, menu trang con |
 | `/lien-he/`, `/mang-luoi/`, `/tuyen-dung-dai-ly/`, `/boi-thuong/` (BL-9) | Header / footer mới. Banner navy, tiêu đề chữ sáng |
-| `/en/` | Giống bản tiếng Việt, chữ trong `{% trans %}` chưa dịch thì vẫn tiếng Việt |
+| `/en/` | Trang chủ, sản phẩm, menu, footer bằng tiếng Anh (từ vòng 9). Tóm tắt sản phẩm chưa nhập bản tiếng Anh thì vẫn tiếng Việt |
 | Bật "Giảm chuyển động" của hệ điều hành | Rồng không bay, tiêu đề vàng tĩnh |
 
 Mở F12 → Console: **không có lỗi đỏ**.
@@ -127,7 +127,7 @@ con, banner navy dùng `blocks/page_banner.html` hoặc `<section class="bl-page
   - CI Linux thường qua; nếu CI đỏ đúng test này, bấm "Re-run jobs".
 - `templates/pages/history.html` (BL-8) còn ghi "63 tỉnh thành", trong khi số tỉnh thành hiện tại là 34. Nhờ chủ
   module pages sửa nội dung.
-- Chuỗi `{% trans %}` mới chưa có trong `locale/en`. Người phụ trách i18n chạy `makemessages` / `compilemessages`.
+- Bản dịch tiếng Anh nằm ở `apps/products/locale/en` (từ vòng 9). Cách sửa: `docs/known-issues/products.md` mục 9.
 - Ghi công: rồng dựa trên module `kimlong-dragon` của giảng viên. Mô hình "Chinese Dragon" từ grab3d.com, giấy phép
   CC0 1.0.
 - Danh sách lỗi đã gặp: `docs/known-issues/products.md` mục 6–8.

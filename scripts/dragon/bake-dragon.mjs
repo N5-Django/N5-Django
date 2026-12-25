@@ -5,7 +5,7 @@
  * Module rồng của thầy (kimlong-dragon, 13/12/2026) tính trục thân, vùng màu, trọng số da… ngay trên trình duyệt lúc mở
  * trang: ~0,4 s chặn luồng chính trên máy tính, điện thoại tầm trung ước 1,5–2 s. Script này chạy đúng các phép tính đó
  * (chép nguyên từ look.js / rig.js của thầy) bằng Node, thêm xương hàm (Jaw) để rồng há miệng, rồi ghi tất cả vào GLB:
- *   POSITION, NORMAL, TEXCOORD_0 · JOINTS_0 / WEIGHTS_0 (71 xương) · _ZONE (vùng màu) · _W (râu, môi, hàm, bụng) · _U
+ *   POSITION, NORMAL, TEXCOORD_0 · JOINTS_0 / WEIGHTS_0 (81 xương) · _ZONE (vùng màu) · _W (râu, môi, hàm, bụng) · _U
  *   · morph "Breath" (lồng ngực thở) · extras.kimlong (trục thân, khung trục, bán kính thân, bản lề hàm, điểm miệng…).
  * Sau đó nén meshopt + lượng tử hoá như bản gốc; texture có thể thu về 1024 px.
  *
@@ -22,6 +22,7 @@ import fs from 'node:fs';
 import crypto from 'node:crypto';
 import zlib from 'node:zlib';
 import { pathToFileURL } from 'node:url';
+import { bakeLegs, TOE_COUNT } from './legs.mjs';
 
 // ------------------------------------------------------------------ tham số dòng lệnh + nạp công cụ
 const args = Object.fromEntries(process.argv.slice(2).reduce((acc, a, i, all) => {
@@ -62,10 +63,10 @@ const BIND_M = 256;
 const SEGMENTS = 51;                       // rig.js: 52 đốt (Spine_0 … Spine_50, Head)
 const FINGERS = [[.395, .39, 2.29, -.38, .021], [.690, .38, 2.31, .01, 0], [.947, .335, 2.26, .39, .042]];
 // Thứ tự xương – runtime (rig.js) dựng ĐÚNG thứ tự này: 0…51 thân + đầu, 52…63 bốn chân (vai/khuỷu/bàn),
-// 64…69 ba ngón tay chống (gốc/móng), 70 hàm dưới.
+// 64…69 ba ngón tay chống (gốc/móng), 70 hàm dưới, 71…80 mười ngón chân sau (vòng 9, legs.mjs).
 const LIMB = (j) => ({ upper: 52 + 3 * j, lower: 53 + 3 * j, paw: 54 + 3 * j });
 const FINGER = (i) => ({ hinge: 64 + 2 * i, claw: 65 + 2 * i });
-const JAW_BONE = 70, BONE_COUNT = 71;
+const JAW_BONE = 70, FIRST_TOE = 71, BONE_COUNT = FIRST_TOE + TOE_COUNT;
 
 // ------------------------------------------------------------------ đọc model gốc
 await MeshoptDecoder.ready; await MeshoptEncoder.ready;
@@ -321,6 +322,10 @@ for (let i = 0; i < NV; i++) {
   skinW[k + 2] = w * (1 - blend); skinW[k + 3] = w * blend;
 }
 
+// hai chân sau: chia lại da theo giải phẫu, thêm xương cho từng ngón (vòng 9) – xem legs.mjs
+const toes = bakeLegs({ mesh: { NV, pos, nrm, canon, deg, adj }, body: { M, uB, dBody, rbOf, cx, cy, cz, bT }, aU, legs: LEGS,
+  segments: SEGMENTS, firstToe: FIRST_TOE, skinIdx, skinW });
+
 // ------------------------------------------------------------------ 3. hàm dưới (thêm mới) – xem jaw.mjs
 const { bakeJaw } = await import(new URL('./jaw.mjs', import.meta.url).href);
 let tex = null;                                          // màu texture tại từng đỉnh – chỉ để vẽ ảnh kiểm tra
@@ -340,10 +345,14 @@ for (let i = 0; i < NV; i++) {
   skinW[k] *= 1 - wj; skinW[k + 1] *= 1 - wj;
   skinIdx[k + 2] = JAW_BONE; skinW[k + 2] = wj; skinIdx[k + 3] = 0; skinW[k + 3] = 0;
 }
-// chuẩn hoá tổng trọng số = 1
+// lưu trọng số dạng 0…255: phần lẻ do làm tròn dồn vào xương nặng nhất để tổng luôn đúng 255 (tổng lệch thì da rung nhẹ)
+const skinU8 = new Uint8Array(NV * 4);
 for (let i = 0; i < NV; i++) {
   const k = 4 * i, s = skinW[k] + skinW[k + 1] + skinW[k + 2] + skinW[k + 3];
-  if (s > 1e-6) for (let c = 0; c < 4; c++) skinW[k + c] /= s; else { skinIdx[k] = SEGMENTS; skinW[k] = 1; }
+  if (s <= 1e-6) { skinIdx[k] = SEGMENTS; skinU8[k] = 255; continue; }
+  let sum = 0, main = 0;
+  for (let c = 0; c < 4; c++) { skinU8[k + c] = Math.round(skinW[k + c] / s * 255); sum += skinU8[k + c]; if (skinU8[k + c] > skinU8[k + main]) main = c; }
+  skinU8[k + main] += 255 - sum;
 }
 
 // ------------------------------------------------------------------ 4. ghi vào tài liệu glTF
@@ -360,7 +369,7 @@ const acc = (array, type, normalized = false) => doc.createAccessor().setArray(a
 prim.setAttribute('POSITION', acc(pos, 'VEC3'));
 prim.setAttribute('NORMAL', acc(nrm, 'VEC3'));
 prim.setAttribute('JOINTS_0', acc(skinIdx, 'VEC4'));
-prim.setAttribute('WEIGHTS_0', acc(skinW, 'VEC4'));
+prim.setAttribute('WEIGHTS_0', acc(skinU8, 'VEC4', true));
 prim.setAttribute('_ZONE', acc(zoneU8, 'VEC4', true));
 prim.setAttribute('_W', acc(wU16, 'VEC4', true));
 const uU16 = new Uint16Array(NV);
@@ -374,9 +383,10 @@ const r4 = (v) => Math.round(v * 1e4) / 1e4;
 gMesh.setExtras({
   targetNames: ['Breath'],
   kimlong: {
-    version: 3,
+    version: 4,
     source: { file: path.basename(args.in), sha256: crypto.createHash('sha256').update(inBytes).digest('hex'), license: 'CC0-1.0 (grab3d.com "Chinese Dragon")' },
-    boneCount: BONE_COUNT, segments: SEGMENTS, jawBone: JAW_BONE, stretch: STRETCH, legs: LEGS,
+    boneCount: BONE_COUNT, segments: SEGMENTS, jawBone: JAW_BONE, stretch: STRETCH,
+    legs: LEGS.map((l, j) => (toes[j] ? { ...l, toes: toes[j].map((t) => ({ root: t.root.map(r4), axis: t.axis.map(r4) })) } : l)),
     M, CP: CP.flatMap((p) => [r4(p.x), r4(p.y), r4(p.z)]), bT: bT.flatMap((v) => [r4(v.x), r4(v.y), r4(v.z)]),
     bN: bN.flatMap((v) => [r4(v.x), r4(v.y), r4(v.z)]), profR: profR.map(r4), R_REF: r4(R_REF), S_RUN: r4(S_RUN), uC: r4(uC),
     geoMax: GEO_MAX, headCore: headCore.map(r4),

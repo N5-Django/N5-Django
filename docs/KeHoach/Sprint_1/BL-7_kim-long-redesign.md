@@ -1,6 +1,7 @@
 # Kế hoạch: Thiết kế lại toàn bộ web Bảo Long – ngôn ngữ "Kim Long" (rồng vàng 3D)
 
-> Trạng thái: **CHỜ DUYỆT** (chưa viết code). Người đề xuất: Nguyễn Anh Đô (AI hỗ trợ). Ngày: 11/12/2026.
+> Trạng thái: vòng 1 đến 8c **đã duyệt, đã gộp vào `develop`** (PR #17 và #21, 17/12/2026). **Vòng 9 ở cuối file đã duyệt, đã làm xong** (24/12/2026).
+> Người đề xuất: Nguyễn Anh Đô (AI hỗ trợ). Viết lần đầu: 11/12/2026.
 > Lý do: thầy nhận xét giao diện hiện tại giống web Bảo Long gốc, thiếu sáng tạo.
 
 ## 1. Học gì từ mindmarket.com (lấy ý tưởng, không sao chép)
@@ -369,3 +370,258 @@ thầy còn dùng), màn diễn trang chủ không dùng nữa. Không đụng m
 - Chụp từng pha của màn quét (`__klBless.slow`).
 - `manage.py check`: sạch. `makemigrations --check`: không có thay đổi. `test`: 71/71 OK.
 
+
+## Vòng 9 (24/12/2026) – dáng chữ S theo hình vẽ, tụ lực như rồng thật, phun kim quang, menu "hoành phi sơn mài"
+
+> Trạng thái: **ĐÃ DUYỆT, đã làm xong** ngày 24/12/2026, xem mục Kết quả. Viết rạng sáng 24/12, rà soát lại sáng
+> cùng ngày, sau đó làm lại dáng đứng và đồng bộ menu theo góp ý mới.
+> Xem thử: `D:\django nang cao\KimLong_V9_BanThu`, chạy `node server.mjs` → http://localhost:8020/. Đây là bản thử riêng ngoài
+> repo: trang lấy nguyên từ web đang chạy ở cổng 8010, chỉ thay các file tĩnh.
+> Nhánh khi làm: `products-BL-7-kim-long-vong-9` tạo từ `feature/products`, PR về `feature/products`.
+
+### Tóm tắt để duyệt
+
+| Góp ý | Sẽ làm |
+|---|---|
+| Dáng đứng xấu, thân bị gập; muốn chữ S như hình vẽ. Bản thử đầu vẫn "chưa max ping" | Dựng lại cả thân lần hai: đầu ngẩng nâng ngọc, lưng cong lớn sang phải, vòng dưới phình trái, đuôi cuộn lên trong lòng chữ S. Vảy lưng luôn quay về người xem, không còn khúc gập |
+| Bảng xổ xuống trắng, không ăn với thanh menu đã thếp vàng | Bảng xổ, ngăn Menu và hai nút nổi (1900, Zalo) dùng chung chất liệu sơn mài thếp vàng với thanh menu |
+| Phun chưa có lực | Hàm há 40°, đầu phóng tới, sóng xung kích, thân giật lùi, màn hình rung một nhịp; luồng sáng vàng dày, uốn theo hướng miệng |
+| Tụ lực cần mạnh hơn, giống rồng thật | Banner tối thành trời đêm, mây và gió xoáy vào miệng; ba nhịp năng lượng chạy từ đuôi lên cổ; quả cầu lớn dần rồi nín một nhịp |
+| Menu trước và sau khi phun trông như nhau | Trước khi phun: menu ngà bình thường. Phun xong: nền sơn mài xanh đêm rắc bụi vàng, chữ vàng, viền vảy rồng vàng |
+| Lấp lánh đẹp hơn nữa | Sao và kim tuyến nháy trên đúng nét chữ của tiêu đề và menu, ở lại sau khi phun |
+| Khuôn miệng lúc phun cùn | Dựng khoang miệng riêng: môi viền vàng, vòm họng, lưỡi cong, họng sáng; 4 nanh và 2 răng nhỏ |
+| Gợi ý hiệu ứng sáng tạo | 7 ý ở cuối mục này, nên làm trước ý 1 và 2 |
+
+### Cần chốt khi duyệt
+> Lúc duyệt không có ý kiến khác nên đã làm theo cả hai đề nghị.
+
+1. **Quay lại trang chủ trong cùng phiên.** Bản thử đang làm: menu trở về thường rồi rồng diễn lại từ đầu, nên lần nào mở
+   trang chủ (kể cả F5 lúc trình bày) cũng thấy rõ trước và sau khi phun. Cách khác: giữ menu vàng, rồng chỉ bay về chỗ đậu.
+   Đề nghị: **giữ như bản thử**.
+2. **Các ý thêm.** Đề nghị: xong vòng 9 rồi mới làm ý 1 và 2 ở vòng sau, để vòng này dễ kiểm tra và dễ gộp.
+
+### Vì sao bản cũ dở (xem lại từng khung hình)
+- Gập thân: ở khúc phình phải, hướng lưng xoay gần 180° trong một đoạn ngắn → bụng lật ra ngoài, thân như bị bẻ.
+- Tụ lực yếu: quả cầu chỉ là một hình nhỏ; quầng sáng cộng lên khắp thân làm vàng bạc thành kem; thân rồng không "gồng".
+- Miệng cùn: hàm chỉ há ~19°, khe miệng ngắn như hộp, lòng miệng là một mảng tối phẳng, râu rủ ngay trước miệng.
+- Menu như nhau: mở lại trang trong cùng phiên thì menu đã vàng sẵn từ lúc tải; "sau khi phun" chỉ thêm viền vàng mảnh.
+- Phun yếu: ánh vàng cộng sáng lên nền ngà gần trắng thì không còn chỗ để sáng hơn → nhìn nhạt.
+
+### Thiết kế mới (đã dựng trong bản thử)
+**1. Dáng chữ S** (dựng lại lần hai, 24/12). Bản đầu trông gượng vì thân giữa thẳng như cột, bụng trắng chạy dọc và hai chân sau chìa
+ra ngoài. Bản mới:
+- 29 mốc từ đầu tới đuôi, mỗi mốc có vị trí và độ xoay lưng. Đầu ngẩng trên trái → lưng cong lớn sang phải → chéo xuống trái → vòng
+  dưới phình trái → đuôi cuộn lên trong lòng vòng dưới, chùm lông đuôi xoè như ngọn lửa.
+- Một chân trước nâng ngọc dưới cằm, chân kia vươn ra xoè vuốt, hai chân sau bám trong lòng vòng dưới.
+- Thân dài khoảng 1,8 lần mô hình gốc. Tỉ lệ rộng/cao 0,49 (hình vẽ khoảng 0,65): thon hơn để không lấn tiêu đề. Màn hẹp (điện thoại,
+  máy tính bảng dọc): chữ S thấp và rộng hơn (0,88), đậu phía trên tiêu đề.
+- Rồng đáp xuống bằng cách viết chữ S từ dưới lên, chót đuôi cuộn vào sau cùng.
+- Cỡ rồng tự đo theo **phần banner nhìn thấy**, không đè chữ, không đè nút gọi/Zalo. Trên laptop phổ thông (cửa sổ thấp hơn banner)
+  vẫn thấy trọn chữ S lúc vừa mở trang.
+
+**2. Đêm xuống, tụ lực (2,2 giây, thêm 0,2 giây nín thở).** Vàng chỉ rực khi có nền tối, nên khi rồng hít vào, banner tối
+thành trời đêm navy, mây xoáy quanh miệng rồng. Chữ trong banner đổi sang màu ngà để vẫn đọc rõ, nút navy đổi sang vàng.
+- Gió và vệt kim tuyến bị hút xoáy vào miệng.
+- Ba nhịp năng lượng chạy từ chót đuôi lên cổ như tim bơm. Khe vảy rực hổ phách, mặt vảy sẫm lại, nên ánh sáng như hắt từ
+  trong thân ra. Tới nơi thì cổ và ngực giữ nhiệt, phập phồng.
+- Kim tuyến xoắn quanh thân chảy lên miệng; mắt sáng; lồng ngực căng; cổ rụt về sau lấy đà; miệng hé lộ ánh sáng.
+- Quả cầu năng lượng lớn dần trước miệng. Nín một nhịp: quả cầu co lại, sáng gắt, hình rung nhẹ.
+
+**3. Bung miệng, "nhả ngọc phun châu".**
+- Đầu phóng tới, vòng sóng xung kích, thân giật sóng phản lực từ cổ về đuôi, bờm bạt về sau, màn hình rung một nhịp.
+- Luồng phun là **kim quang** (ánh sáng vàng), không phải lửa, vì lửa kỵ với công ty bảo hiểm: lõi sáng, các dải lụa vàng xoắn
+  quanh lõi, sương vàng, kim tuyến, lá vàng và những viên ngọc bắn ra.
+- Luồng tính như vòi nước thật: khối sáng rời miệng lúc nào thì bay theo hướng miệng lúc đó, nên rồng quay đầu thì luồng
+  uốn theo, có độ trễ.
+- Thứ tự: quét tiêu đề từ phía rồng → rồng ngẩng lên, quét thanh menu từ logo sang nút Menu → tắt → bình minh.
+- Màn hẹp: rồng đậu ngay trên tiêu đề nên luồng đi vòng bên trái thân xuống đầu trái tiêu đề, rồi vàng loang sang phải; lúc quét
+  menu rồng ngửa khoảng 45°, đầu luôn thấy trọn.
+- Vẽ trên một canvas WebGL thứ hai phủ màn hình, chỉ hiện ~4,6 giây rồi ẩn, không bắt chuột.
+
+**4. Miệng mới.**
+- Hàm há 40° quanh bản lề thật; môi viền vàng, vòm họng, lưỡi cong màu san hô, họng sâu phát sáng.
+- Ít răng, không dữ: 4 nanh chính + 2 răng nhỏ.
+- Râu và chòm râu cằm đi theo hàm nên không che miệng.
+- Ngậm miệng: mặt rồng gần như cũ. Mẩu vảy màu da lộ dưới râu ở khoé miệng đã tô lại thành vàng khi đưa vào dự án.
+
+**5. Bình minh.** Hết phun, nắng vàng lan ra từ miệng rồng (mép sáng mảnh); trời đêm tan tới đâu, chữ về màu ban ngày tới đó.
+
+**6. Tiêu đề dát vàng.**
+- Kim quang đi qua đâu, chữ hoá vàng nóng gần trắng, toả sáng, rồi nguội dần (2,2 giây) thành vàng ròng.
+- Ở lại, không mất: vàng kim loại, vệt sáng chéo, quầng ấm như vòng 8c.
+- Thêm **kim tuyến lấp lánh trên đúng nét chữ**: canvas 2D nhỏ lấy mẫu điểm ảnh của chính chữ; sao tia dài + hạt li ti, rộ
+  lên ở chỗ vệt sáng đang lướt; 30 khung/giây, chỉ chạy khi nhìn thấy.
+
+**7. Thanh menu: thường → "hoành phi sơn mài thếp vàng"** (như tấm biển gỗ sơn xanh đêm, chữ dát vàng).
+- Trước khi phun: menu ngà bình thường.
+- Kim quang quét tới đâu, tấm sơn mài lộ ra tới đó (mép nóng chảy); từng mục loé vàng nóng rồi nguội.
+- Sau khi phun:
+  - nền sơn mài xanh đêm rắc bụi vàng, vân mây chạm mờ hai đầu;
+  - **viền vảy rồng vàng** rủ xuống mép dưới;
+  - chữ menu vàng lá dập nổi, vệt sáng lướt 9 giây/lần, lan từ phía rồng;
+  - nút gọi vàng khối đánh bóng có vệt loé, nút Menu sơn mài viền vàng hai lớp, VI/EN vàng, logo vàng nổi trên nền navy;
+  - kim tuyến lấp lánh trên chữ và viền.
+- Giữ cả phiên khi sang trang khác ("lộc theo bạn").
+- **Bảng xổ xuống** cùng chất liệu, trượt ra từ dưới viền vảy như một bức trướng: nền sơn mài rắc bụi vàng, chữ vàng, vân mây, viền vảy ở
+  đáy. Trước khi phun, bảng vẫn trắng để hợp với menu ngà.
+- **Ngăn Menu** bên phải và **hai nút nổi** (1900 545517, Zalo) cũng sơn mài thếp vàng; hai nút hoá vàng đúng lúc bình minh lan tới.
+- Màu và chất liệu sơn mài khai báo một chỗ trong `tokens.css`, các phần trên dùng chung.
+- 4 hoạ tiết SVG mới, vẽ bằng code (~21 KB, nén ~6 KB): `static/img/kimlong/vien-vay.svg`, `bui-vang.svg`, `bui-vang-lon.svg`,
+  `van-may.svg`.
+
+**8. Khách cuộn trang lúc rồng đang diễn.**
+- Cuộn một đoạn ngắn: luồng phun bám theo tiêu đề.
+- Cuộn khỏi banner giữa lúc phun: lớp phun tan trong 0,25 giây, không che phần dưới; menu vẫn thếp vàng đúng nhịp.
+- Cuộn đi từ lúc rồng còn bay: tới nhịp phun, menu tự hoá vàng.
+- Cuộn xuống sâu thì menu ẩn như hiện nay, kéo theo cả viền vảy.
+
+**9. Trường hợp đặc biệt.**
+- Mạng chậm: menu giữ dạng thường tới khi rồng phun; quá 45 giây mà rồng vẫn chưa tải xong thì tự hoá vàng.
+- Mô hình rồng tải lỗi: tự hoá vàng ngay. Không tải được thư viện 3D từ CDN: tự hoá vàng sau 15 giây.
+- Giảm chuyển động: không diễn, tiêu đề vàng + menu sơn mài hiện ngay khi mở trang. Không có WebGL: cũng vậy.
+- Tương phản cao (forced-colors): bỏ sơn mài, dùng màu hệ thống.
+- Ẩn tab giữa lúc phun: rồng và lớp chữ/menu cùng dừng, hiện lại thì chạy tiếp.
+- Bấm vào rồng để diễn lại: trời tối, phun lại; chữ và menu đã vàng thì chỉ loé lại.
+- Máy yếu: dưới khoảng 36 khung/giây thì rồng giảm độ nét một nấc, dưới khoảng 26 thì thêm một nấc; lớp phun giảm số hạt và độ phân
+  giải. Lúc nghỉ rồng chỉ vẽ 15 tới 30 lần/giây, nhường máy cho phần còn lại của trang.
+- Đổi cỡ cửa sổ hay xoay màn hình giữa lúc diễn: rồng tự xếp lại vào phần nhìn thấy.
+
+### Thời lượng
+Mạng nhanh: mở trang 1–2 giây → bay vòng 7–9 giây → tụ lực ~2,5 giây → phun + bình minh ~3,3 giây, tổng 15–16 giây. Trang đọc
+và bấm được suốt lúc diễn. Mạng 4G thường (9 Mbps): khoảng giây thứ 6 rồng bay (đo 3 lần). Mạng chậm 1,6 Mbps: khoảng giây thứ 28, vì
+mô hình rồng nặng 3,8 MB (như bản đang chạy).
+
+### Lỗi tìm thấy khi rà soát và đã sửa trong bản thử
+
+| Lỗi | Khách sẽ thấy | Đã sửa |
+|---|---|---|
+| Lớp kim tuyến trên menu thò 18 px khỏi mép phải | Điện thoại: phun xong, nút gọi và Zalo bị đẩy lệch, Zalo bị cắt | Lớp kim tuyến nằm gọn trong menu, trang không còn dư bề ngang |
+| Lớp phun không dừng khi khách cuộn khỏi banner | Luồng phun đứng hình, đè lên phần sản phẩm khoảng 4 giây | Tan trong 0,25 giây; cuộn ngắn thì bám theo tiêu đề |
+| Viền vảy rủ thấp hơn menu 12 px | Cuộn xuống, menu ẩn nhưng còn một dải vàng dính ở mép trên | Kéo menu lên thêm 20 px khi ẩn |
+| Chốt dự phòng 15 giây chạy trước khi rồng tải xong | Mạng 1,6 Mbps: menu vàng ở giây 24, rồng tới giây 30 mới bay | Rồng báo "đang tải", menu chờ tối đa 45 giây |
+| Lớp phun có lúc không tự ẩn khi diễn xong (2 trong 3 lần chạy) | Mắt không thấy gì, nhưng máy giữ mãi một lớp phủ toàn trang, tốn bộ nhớ đồ hoạ | Hết màn là luôn ẩn, vài hạt cuối tan trong 0,4 giây |
+| Giảm chuyển động vẫn phải đợi tải mô hình | Tiêu đề và menu vàng hiện muộn | Hiện ngay khi mở trang |
+| Banner cao hơn cửa sổ trên laptop phổ thông (cửa sổ 1366×650, banner kéo tới 819 px) | Vừa mở trang, khúc đuôi chữ S và đoạn bay gần nhất nằm dưới mép màn hình | Rồng bay và đậu gọn trong phần nhìn thấy |
+| Màn hẹp: đích phun nằm ngay dưới cằm rồi ngay trên đỉnh đầu rồng | Quả cầu che mắt, luồng phun đè lên thân rồng, lúc quét menu đầu rồng khuất sau thanh menu | Mặt giữ nghiêng, luồng đi bên trái thân, góc ngửa vừa phải |
+| `rig.js`, `mouth.js`, `fx.js`, `breath.js`, `idle.js` không có số phiên bản | Trình duyệt có thể ghép file cũ với file mới, rồng hỏng hoặc không hiện | Khai báo `?v=` cho từng file trong importmap của `home.html` |
+
+Lỗi **có sẵn trên web đang chạy**, gặp khi đồng bộ menu, sửa kèm:
+
+| Lỗi có sẵn | Khách thấy | Sửa |
+|---|---|---|
+| Điện thoại: ô tìm trong ngăn Menu không co lại | Nút "Đóng" nằm ngoài mép phải: màn 390 px chỉ thấy 16 px, màn 360 px mất hẳn | Ô tìm co được, nút "Đóng" luôn nằm trong màn hình (đã thử tới 320 px) |
+| Bảng "Thêm" canh giữa theo mục menu | Màn khoảng 901–1250 px: mép trái bảng bị cắt | Canh giữa theo trang |
+| Trang sản phẩm: phong cách màu của trang nhuộm luôn ngăn Menu | Phong cách tối: ngăn Menu thành nền ngà, mục con gần như không đọc được | Phong cách của trang không đụng tới ngăn Menu và thanh menu sơn mài |
+| Trang sản phẩm: nút bánh răng nổi trên ngăn Menu | Đè lên một mục trong ngăn | Ẩn nút khi ngăn Menu đang mở |
+| Màn từ 720 px trở xuống: `kimlong.css` ẩn nút VI/EN, ngăn Menu cũng không có | Mở bằng điện thoại thì không đổi được sang tiếng Anh | Nút VI/EN hiện ngay trên thanh menu, cạnh nút Menu |
+
+### File
+- Rồng: `static/js/dragon/engine.js`, `look.js` (`LOOK_API 4`), `rig.js`; thêm `mouth.js` (cắt miệng + khoang miệng),
+  `fx.js` (trời đêm, gió, quả cầu), `breath.js` (luồng kim quang). Mô hình tính lại `models/dragon.glb` cùng script `scripts/dragon/legs.mjs`
+  (mới), `bake-dragon.mjs`.
+- Trang: `static/js/kimlong-bless.js` (viết lại: chỉ đổi chữ + menu theo mốc của rồng, thêm kim tuyến),
+  `static/css/tokens.css` (màu sơn mài dùng chung), `static/css/kimlong.css` (menu, bảng xổ, ngăn Menu, nút nổi),
+  `static/css/main/home-kimlong.css` (trời tối, chữ nóng), `static/css/main/products.css` (phong cách trang không nhuộm menu sơn mài),
+  `static/img/kimlong/*.svg` (mới), `static/js/kimlong.js` (nhịp chung của hoạt ảnh trang trí, menu tiếng Anh).
+- Template: `templates/main/home.html` (một dòng script đầu trang để trang chủ bắt đầu với menu thường; importmap; `?v=`),
+  `templates/main/base.html` và `templates/main/products/_head.html` (`?v=`), `templates/blocks/header.html`,
+  `footer.html`, `cta_block.html` (link giữ đúng ngôn ngữ, bỏ class `kl-glint` không còn dùng).
+- Tiếng Anh: `apps/products/locale/en/`, `apps/products/templatetags/localized_links.py`, `scripts/i18n/compile_po.py`, test trong
+  `apps/products/tests.py`.
+- Tài liệu: `static/js/dragon/README.md`, `lab.html`, `studio.html`, `docs/known-issues/products.md`, mục "Kết quả" của vòng này.
+- Sửa kèm (module products): `static/js/main/products.js` gọi GSAP cho `[data-pd-drift]` cả ở trang không có phần tử này
+  → cảnh báo console; thêm điều kiện.
+- Không đụng: model/migration, settings, `requirements.txt`, biến môi trường, `.github/workflows/`, app của module khác.
+- Tải thêm khoảng 50 KB nén (code, CSS, hoạ tiết: 75 → 125 KB). Không thêm thư viện.
+
+### Các bước thực hiện
+1. Tạo nhánh mới từ `feature/products`, gộp `develop` mới nhất vào. `develop` có thêm phần dữ liệu mẫu và CI/CD (BL-7, BL-10),
+   không đụng `static/` và `templates/`, nên không xung đột với giao diện.
+2. Chép file từ bản thử vào dự án, sửa template, đổi số phiên bản.
+3. Tô lại khoé miệng, bỏ kiểu `kl-glint`/`kl-twinkle` cũ, sửa `products.js`.
+4. Cập nhật README, `lab.html`, known-issues.
+5. Kiểm tra (danh sách dưới), ghi mục "Kết quả".
+6. Người phụ trách xem `git diff` và chạy tay. Commit, push, mở PR chỉ khi được yêu cầu.
+
+### Đã kiểm tra trên bản thử (sau khi sửa các lỗi trên)
+- Xem trọn màn diễn theo thời gian thật ở 1846×960, 1366×650, 768×1024, 390×844; xem dáng nghỉ ở hơn 20 cỡ cửa sổ, từ 320×568 tới 1920×1080, gồm
+  laptop cửa sổ thấp và điện thoại nằm ngang. Trang chủ không có lỗi hay cảnh báo console, không dư bề ngang, nút gọi/Zalo nằm trọn
+  trong màn hình.
+- Menu: rê chuột chậm và chéo từ mục xuống bảng (không mất bảng), bấm để ghim, dùng bàn phím, 4 phong cách màu của trang sản phẩm × 2 trạng
+  thái menu, ngăn Menu ở 390, 360 và 320 px, nút VI/EN trên điện thoại (bấm EN ra đúng bản tiếng Anh). Độ tương phản chữ thấp nhất 5,1 (chuẩn AA cần 4,5).
+- Đổi cỡ cửa sổ lúc đang bay, đang phun, đang nghỉ; xoay sang khổ dọc.
+- Cuộn ngắn, cuộn khỏi banner giữa lúc phun, cuộn đi lúc rồng còn bay, menu ẩn/hiện khi cuộn, mạng 9 và 1,6 Mbps, mô hình tải lỗi
+  hoặc treo, mất CDN, không có WebGL, giảm chuyển động, tương phản cao, ẩn tab giữa lúc phun, bấm rồng diễn lại, sang trang con
+  rồi quay lại: đúng như mục 8 và 9. Kịch bản lưu ở `KimLong_V9_BanThu/kiem-tra/` để chạy lại khi đưa vào dự án.
+- Tốc độ (Chrome không giao diện, GPU Intel UHD thật, cửa sổ 1846×960), khung/giây:
+
+  | Pha | Bản thử | Bản đang chạy |
+  |---|---|---|
+  | Bay | 62 | 67 |
+  | Tụ lực | 48 | 58 |
+  | Phun | 33 | 45 |
+  | Nghỉ | 50 | 47 |
+
+  Bản thử nặng hơn lúc tụ lực và phun vì có trời đêm, mây xoáy và luồng kim quang; hai khúc này chỉ dài khoảng 5 giây.
+- Trên bản thử chưa kiểm tra điện thoại thật, Safari/iPhone, Firefox: xem mục Kết quả.
+
+### Kiểm tra sẽ làm khi đưa vào dự án
+- `node --check` các file JS; `manage.py check`, `makemigrations --check --dry-run`, `test`.
+- Trình duyệt ở 1440 / 1024 / 768 / 390 px: xem trọn màn diễn, chạy lại các tình huống cuộn trang và mạng chậm ở trên.
+- Trang con (sản phẩm, tin tức, liên hệ) và bản tiếng Anh: menu sơn mài, bảng thả xuống, ngăn kéo Menu.
+- Mở thử trên điện thoại thật và Safari nếu có máy.
+
+### Kết quả (24/12/2026)
+Đã đưa vào dự án trên nhánh `products-BL-7-kim-long-vong-9`, mở PR vào `feature/products`.
+
+**Làm thêm so với bản đã duyệt**
+
+| Việc | Trước đó người xem thấy | Đã làm |
+|---|---|---|
+| Hai chân sau đơ lúc bay (góp ý 24/12) | Chân cứng như khúc gỗ suốt vòng bay | Bốn chân đạp mây theo nhịp, vuốt xoè rồi cụp. Chia lại da hai chân sau, thêm khớp từng ngón, tính lại mô hình |
+| Bản tiếng Anh (góp ý 24/12) | Bấm EN chỉ menu đổi, banner vẫn tiếng Việt | Dịch 144 câu của trang chủ, trang sản phẩm, đầu và chân trang. Bấm link nào cũng ở lại bản tiếng Anh |
+| Chữ banner lúc trời bắt đầu tối | Đoạn giới thiệu biến mất khoảng 0,4 giây | Đợi trời tối 60% mới đổi chữ sang màu ngà |
+| Máy vẽ chậm trên WebKit | Rồng mất hình giữa lúc bay | Hạ độ nét mà không đổi cỡ canvas |
+| Màn hình rung lúc phun | Mép banner hở một vệt nền ngà | Rung camera, canvas đứng yên |
+| Rồng đã đứng nghỉ | Trang ngốn 93% card Intel, còn 32 khung/giây, máy nóng | Hoạt ảnh trang trí và rồng chạy chung một nhịp chậm: card còn 46 tới 60%, trang đủ 165 khung/giây, hình không đổi |
+| Máy chủ font của Google không trả lời (có từ trước, mọi trang) | Cả trang trắng tới khi có font | Chờ tối đa 2 giây rồi hiện bằng font có sẵn trên máy. Riêng Firefox vẫn phải chờ |
+
+**Đã kiểm tra**
+- Django: `check` sạch, `makemigrations --check` không có thay đổi. 90 bài test, lượt cuối đạt cả 90. Có một bài lúc đạt lúc
+  không: `test_handled_at_auto_set_when_done_and_optimistic_lock` của BL-9 (`apps/contact`, nhánh này không đụng tới), vì trên Windows hai
+  lần lưu có thể rơi vào cùng một nhịp đồng hồ.
+- Chrome: trọn màn diễn ở 1846×960 và 390×844, không có WebGL, giảm chuyển động. Console sạch, không dư bề ngang.
+- Các tình huống ở mục 8 và 9: cuộn đi lúc đang bay và đang phun, ẩn tab, bấm rồng diễn lại, đổi cỡ cửa sổ, mạng 9 và 1,6 Mbps, mô hình tải
+  lỗi hoặc treo, mất thư viện 3D, tương phản cao, sang trang con rồi quay lại.
+- Trang con (sản phẩm, tin tức, liên hệ) ở 1440, 1024, 768, 390 px, tiếng Việt và tiếng Anh; menu bằng chuột và bàn phím.
+- Firefox 148: trọn màn diễn ở 1440×860 và 390×844, bấm rồng diễn lại, danh sách sản phẩm, ngăn Menu, trang chi tiết. Hình giống Chrome.
+- WebKit 26.4 (lõi của Safari, bản chạy trên Windows): như Firefox, sau khi sửa lỗi mất rồng. Bản này vẽ bằng CPU nên chậm.
+- Bản tiếng Anh: trang chủ, Menu, banner, sản phẩm rồi quay lại, ở 1440 và 390 px.
+- Tốc độ trên card Intel, 1846×960, khung/giây: bay 60, tụ lực 45, phun 33, nghỉ 165.
+
+**Rà lại toàn bộ thay đổi trước khi mở PR (tối 24/12)**
+- Một địa chỉ menu gõ hỏng trong Admin (vd. `//[abc`) làm mọi trang lỗi 500: đã sửa, có test.
+- Lần đầu mở trang (font chưa có trong bộ nhớ đệm), kim tuyến trên menu lệch khỏi chữ tới 23 px: đã sửa, đo lại lệch 0 px.
+- Bỏ biến màu và hàm thừa, sửa ghi chú lỗi thời.
+- Ghép thử lên `feature/products` mới nhất: không xung đột, 90/90 test. Chạy đúng các bước của CI (`check` và `collectstatic` với cấu hình
+  production, `migrate`, dữ liệu mẫu): đều đạt, không thiếu file tĩnh nào.
+
+**Chưa kiểm tra**
+- Điện thoại thật và Safari thật. WebKit trên Windows không phải Safari, nên cần mở thử bằng một chiếc iPhone trước khi trình bày.
+
+**Còn lại, không thuộc phần này**
+- Mô tả và nội dung từng sản phẩm chưa có tiếng Anh: nhập trong Admin, tab tiếng Anh của sản phẩm.
+- Chữ trên trang của các module khác chưa dịch.
+- Một số link trong menu dẫn tới trang 404, đến từ dữ liệu mẫu của `core` (`seed_core_data.py`): bốn mục con của Sản phẩm,
+  các mục con của Tin tức, `/nha-dau-tu`, `/tra-cuu`, `/chinh-sach`. Sửa trong Admin → Menu hoặc nhờ người phụ trách `core`.
+
+### Gợi ý thêm (chưa làm, chọn sau)
+1. **Rồng chào khách** lúc nghỉ: rê chuột vào thì chớp mắt, khẽ gật đầu (hiện rồng mới chỉ nhìn theo con trỏ). *(nên làm trước)*
+2. **Nhấn giữ để tụ lực, thả ra để phun**: giữ càng lâu trời càng tối, quả cầu càng lớn; khách tự tay "phun lộc". *(nên làm
+   trước)*
+3. **Sợi chỉ vàng trên viền menu làm thanh tiến độ cuộn**, viên ngọc nhỏ chạy theo.
+4. **Chế độ Tết** (tự bật quanh Tết Đinh Mùi, 6/2/2027): luồng phun có cánh mai vàng, ngọc thành đồng tiền vàng, một câu chúc
+   đầu năm dưới tiêu đề.
+5. **Kim tuyến xếp chữ "BÌNH AN"** trong nửa giây trước khi dát vàng tiêu đề.
+6. **Ấn triện "Bảo Long"** vàng đóng xuống góc tiêu đề sau khi dát vàng.
+7. **Âm thanh tuỳ chọn** (mặc định tắt): tiếng gió lúc tụ lực, tiếng "vút" khi phun.

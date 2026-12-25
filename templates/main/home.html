@@ -10,10 +10,13 @@
 {% block body_class %}kl-home{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/home-kimlong.css' %}?v=20261216h" />
+  <link rel="stylesheet" href="{% static 'css/main/home-kimlong.css' %}?v=20261224e" />
+  {# Rồng sắp diễn: menu bắt đầu ở dạng thường, rồng phun xong mới thếp vàng (kimlong-bless.js). Giảm chuyển động thì vàng sẵn. #}
+  <script>(function(r){if(!matchMedia('(prefers-reduced-motion: reduce)').matches){r.classList.remove('kl-blessed');r.classList.add('kl-show')}})(document.documentElement)</script>
 {% endblock %}
 
 {% block main %}
+{% url 'products:list' customer_path='ca-nhan' as personal_url %}{% url 'products:list' customer_path='doanh-nghiep' as business_url %}
 <main id="noi-dung" class="kl-home__main">
   <section class="kl-hero" data-dragon-hero data-kl-quick-clear>
     {# Sân khấu rồng: canvas WebGL chỉ phủ banner, nằm dưới chữ. Không có WebGL → ẩn, tiêu đề + navbar vẫn được mạ vàng. #}
@@ -26,17 +29,17 @@
       <h1 class="kl-hero__title" data-kl-split>{% trans "Giữ bình an, như rồng giữ ngọc." %}</h1>
       <p class="kl-hero__lead" data-kl-rise>{% blocktrans %}Bảo Long nghĩa là “rồng canh giữ”. Từ năm 1995, chúng tôi bảo hiểm sức khỏe, xe, nhà, chuyến đi và tài sản doanh nghiệp cho người Việt.{% endblocktrans %}</p>
       <div class="kl-hero__actions" data-kl-rise>
-        <a class="kl-btn kl-btn--navy kl-btn--lg" href="/san-pham/ca-nhan/">{% trans "Chọn bảo hiểm cho bạn" %}</a>
-        <a class="kl-link" href="/san-pham/doanh-nghiep/">{% trans "Dành cho doanh nghiệp" %}</a>
+        <a class="kl-btn kl-btn--navy kl-btn--lg" href="{{ personal_url }}">{% trans "Chọn bảo hiểm cho bạn" %}</a>
+        <a class="kl-link" href="{{ business_url }}">{% trans "Dành cho doanh nghiệp" %}</a>
       </div>
     </div>
     <nav class="kl-chooser" aria-label="{% trans 'Bạn muốn bảo vệ điều gì?' %}" data-kl-rise>
       <p class="kl-chooser__q">{% trans "Bạn muốn bảo vệ điều gì?" %}</p>
       <ul>
-        <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-suc-khoe">{% trans "Sức khỏe" %}</a></li>
-        <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-xe-co-gioi">{% trans "Chiếc xe" %}</a></li>
-        <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-du-lich">{% trans "Chuyến đi" %}</a></li>
-        <li><a href="/san-pham/doanh-nghiep/">{% trans "Tài sản doanh nghiệp" %}</a></li>
+        <li><a href="{{ personal_url }}?danh-muc=bao-hiem-suc-khoe">{% trans "Sức khỏe" %}</a></li>
+        <li><a href="{{ personal_url }}?danh-muc=bao-hiem-xe-co-gioi">{% trans "Chiếc xe" %}</a></li>
+        <li><a href="{{ personal_url }}?danh-muc=bao-hiem-du-lich">{% trans "Chuyến đi" %}</a></li>
+        <li><a href="{{ business_url }}">{% trans "Tài sản doanh nghiệp" %}</a></li>
       </ul>
     </nav>
   </section>
@@ -56,11 +59,11 @@
           <h3 class="kl-care__name">{% trans "Cá nhân & gia đình" %}</h3>
           <p class="kl-care__text">{% trans "Cho từng người trong nhà và những thứ đi cùng họ mỗi ngày." %}</p>
           <ul class="kl-care__list">
-            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-suc-khoe"><span>{% trans "Sức khỏe" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
-            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-xe-co-gioi"><span>{% trans "Xe cơ giới" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
-            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-du-lich"><span>{% trans "Du lịch" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="{{ personal_url }}?danh-muc=bao-hiem-suc-khoe"><span>{% trans "Sức khỏe" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="{{ personal_url }}?danh-muc=bao-hiem-xe-co-gioi"><span>{% trans "Xe cơ giới" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="{{ personal_url }}?danh-muc=bao-hiem-du-lich"><span>{% trans "Du lịch" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
           </ul>
-          <a class="kl-btn kl-btn--navy" href="/san-pham/ca-nhan/">{% trans "Xem sản phẩm cá nhân" %}</a>
+          <a class="kl-btn kl-btn--navy" href="{{ personal_url }}">{% trans "Xem sản phẩm cá nhân" %}</a>
         </div>
       </article>
       <article class="kl-care__panel kl-care__panel--navy kl-scales" data-kl-card data-kl-dark>
@@ -71,11 +74,11 @@
           <h3 class="kl-care__name">{% trans "Doanh nghiệp" %}</h3>
           <p class="kl-care__text">{% trans "Hợp đồng thiết kế theo đúng rủi ro của ngành bạn, từ nhà xưởng tới từng lô hàng." %}</p>
           <ul class="kl-care__list">
-            <li><a href="/san-pham/doanh-nghiep/?danh-muc=bao-hiem-tai-san"><span>{% trans "Tài sản" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
-            <li><a href="/san-pham/doanh-nghiep/?danh-muc=bao-hiem-hang-hoa"><span>{% trans "Hàng hóa" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
-            <li><a href="/san-pham/doanh-nghiep/?danh-muc=bao-hiem-ky-thuat"><span>{% trans "Kỹ thuật" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="{{ business_url }}?danh-muc=bao-hiem-tai-san"><span>{% trans "Tài sản" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="{{ business_url }}?danh-muc=bao-hiem-hang-hoa"><span>{% trans "Hàng hóa" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+            <li><a href="{{ business_url }}?danh-muc=bao-hiem-ky-thuat"><span>{% trans "Kỹ thuật" %}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
           </ul>
-          <a class="kl-btn kl-btn--gold" href="/san-pham/doanh-nghiep/">{% trans "Xem sản phẩm doanh nghiệp" %}</a>
+          <a class="kl-btn kl-btn--gold" href="{{ business_url }}">{% trans "Xem sản phẩm doanh nghiệp" %}</a>
         </div>
       </article>
     </div>
@@ -87,7 +90,7 @@
   <section class="kl-picks" aria-labelledby="kl-picks-title">
     <div class="kl-picks__head">
       <h2 id="kl-picks-title" class="kl-picks__title" data-kl-rise>{% trans "Sản phẩm nổi bật." %}</h2>
-      <a class="kl-link" href="/san-pham/ca-nhan/" data-kl-rise>{% trans "Xem tất cả sản phẩm" %}</a>
+      <a class="kl-link" href="{{ personal_url }}" data-kl-rise>{% trans "Xem tất cả sản phẩm" %}</a>
     </div>
     <div class="kl-prods" data-kl-prods data-kl-rise role="region" aria-roledescription="carousel" aria-label="{% trans 'Sản phẩm nổi bật' %}">
       <button type="button" class="kl-prods__nav kl-prods__nav--prev" data-kl-prods-prev aria-label="{% trans 'Sản phẩm trước' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -148,7 +151,7 @@
       <div class="kl-claim__call" data-kl-rise>
         <p class="kl-claim__label">{% trans "Đường dây nóng 24/7" %}</p>
         <a class="kl-claim__phone" href="tel:{{ site_settings.hotline|default:'1900545517'|cut:' ' }}">{{ site_settings.hotline|default:"1900 545517" }}</a>
-        <a class="kl-btn kl-btn--gold" href="/boi-thuong">{% trans "Xem quy trình bồi thường" %}</a>
+        <a class="kl-btn kl-btn--gold" href="{% url 'contact:claims_hub' %}">{% trans "Xem quy trình bồi thường" %}</a>
       </div>
     </div>
   </section>
@@ -172,7 +175,7 @@
       <div class="kl-number kl-number--map">
         <dt><span data-kl-count="34">34</span> <small>{% trans "tỉnh thành" %}</small></dt>
         <dd>{% trans "Chi nhánh, giám định viên và bệnh viện liên kết trải khắp cả nước, nên khi cần, người của Bảo Long ở ngay gần bạn." %}
-          <a class="kl-link" href="/mang-luoi">{% trans "Tìm chi nhánh gần bạn" %}</a></dd>
+          <a class="kl-link" href="{% url 'network:branch_list' %}">{% trans "Tìm chi nhánh gần bạn" %}</a></dd>
       </div>
     </dl>
   </section>
@@ -182,7 +185,7 @@
     <div class="kl-ribbon__copy">
       <h2 id="kl-ribbon-title" class="kl-ribbon__title" data-kl-rise>{% trans "Một hợp đồng, trọn vòng che chở." %}</h2>
       <p class="kl-ribbon__lead" data-kl-rise>{% trans "Từ sức khỏe của cả nhà đến chiếc xe, căn nhà và lô hàng: Bảo Long quấn quanh những gì bạn quý như rồng ôm ngọc." %}</p>
-      <a class="kl-btn kl-btn--navy" href="/san-pham/ca-nhan/" data-kl-rise>{% trans "Xem các nhóm bảo hiểm" %}</a>
+      <a class="kl-btn kl-btn--navy" href="{{ personal_url }}" data-kl-rise>{% trans "Xem các nhóm bảo hiểm" %}</a>
     </div>
     <div class="kl-ribbon__stage">
       {# ảnh thứ 3 trong nhóm nổi bật, thiếu thì lấy ảnh đầu; không có sản phẩm nổi bật thì bỏ ảnh (không lỗi) #}
@@ -245,12 +248,18 @@
 {% block extra_js %}
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/ScrollTrigger.min.js" defer></script>
+  {# Mỗi file của rồng có số phiên bản riêng: sửa file nào thì đổi ?v= của file đó, tránh trình duyệt ghép file cũ với file mới #}
   <script type="importmap">
     { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
                    "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/",
-                   "kimlong/dragon-look": "{% static 'js/dragon/look.js' %}?v=20261216d" } }
+                   "kimlong/dragon-look": "{% static 'js/dragon/look.js' %}?v=20261224e",
+                   "{% static 'js/dragon/rig.js' %}": "{% static 'js/dragon/rig.js' %}?v=20261224e",
+                   "{% static 'js/dragon/idle.js' %}": "{% static 'js/dragon/idle.js' %}?v=20261224c",
+                   "{% static 'js/dragon/mouth.js' %}": "{% static 'js/dragon/mouth.js' %}?v=20261224d",
+                   "{% static 'js/dragon/fx.js' %}": "{% static 'js/dragon/fx.js' %}?v=20261224c",
+                   "{% static 'js/dragon/breath.js' %}": "{% static 'js/dragon/breath.js' %}?v=20261224e" } }
   </script>
   <script src="{% static 'js/kimlong-home.js' %}?v=20261216f" defer></script>
   {# Rồng: engine.js (màn diễn ở banner) + look.js (ngoại hình – thay được, xem static/js/dragon/README.md) #}
-  <script type="module" src="{% static 'js/dragon/engine.js' %}?v=20261216h"></script>
+  <script type="module" src="{% static 'js/dragon/engine.js' %}?v=20261224f"></script>
 {% endblock %}

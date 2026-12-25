@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n localized_links %}
 {# Kim Long – chân trang "Long Môn": khối gọi ánh kim · lưới thương hiệu + 4 cột (theo trang chính chủ) · con dấu giấy phép · tên lớn #}
 {% with hotline=site_settings.hotline|default:"1900 545517" %}
 <footer class="kl-footer" data-dragon-anchor="end">
@@ -39,38 +39,38 @@
         <div>
           <h2 class="kl-footer__h">{% trans "Giới thiệu" %}</h2>
           <ul>
-            <li><a href="/gioi-thieu/">{% trans "Giới thiệu chung" %}</a></li>
-            <li><a href="/gioi-thieu/lich-su/">{% trans "Lịch sử hình thành" %}</a></li>
-            <li><a href="/gioi-thieu/ban-lanh-dao/">{% trans "Ban lãnh đạo" %}</a></li>
-            <li><a href="/gioi-thieu/giai-thuong/">{% trans "Giải thưởng" %}</a></li>
-            <li><a href="/tin-tuc/">{% trans "Tin tức – Sự kiện" %}</a></li>
+            <li><a href="{{ '/gioi-thieu/'|localize_url }}">{% trans "Giới thiệu chung" %}</a></li>
+            <li><a href="{{ '/gioi-thieu/lich-su/'|localize_url }}">{% trans "Lịch sử hình thành" %}</a></li>
+            <li><a href="{{ '/gioi-thieu/ban-lanh-dao/'|localize_url }}">{% trans "Ban lãnh đạo" %}</a></li>
+            <li><a href="{{ '/gioi-thieu/giai-thuong/'|localize_url }}">{% trans "Giải thưởng" %}</a></li>
+            <li><a href="{{ '/tin-tuc/'|localize_url }}">{% trans "Tin tức – Sự kiện" %}</a></li>
           </ul>
         </div>
         <div>
           <h2 class="kl-footer__h">{% trans "Sản phẩm" %}</h2>
           <ul>
-            <li><a href="/san-pham/ca-nhan/">{% trans "Sản phẩm cá nhân" %}</a></li>
-            <li><a href="/san-pham/doanh-nghiep/">{% trans "Sản phẩm doanh nghiệp" %}</a></li>
-            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-suc-khoe">{% trans "Bảo hiểm sức khỏe" %}</a></li>
-            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-xe-co-gioi">{% trans "Bảo hiểm xe cơ giới" %}</a></li>
-            <li><a href="/san-pham/ca-nhan/?danh-muc=bao-hiem-du-lich">{% trans "Bảo hiểm du lịch" %}</a></li>
+            <li><a href="{{ '/san-pham/ca-nhan/'|localize_url }}">{% trans "Sản phẩm cá nhân" %}</a></li>
+            <li><a href="{{ '/san-pham/doanh-nghiep/'|localize_url }}">{% trans "Sản phẩm doanh nghiệp" %}</a></li>
+            <li><a href="{{ '/san-pham/ca-nhan/?danh-muc=bao-hiem-suc-khoe'|localize_url }}">{% trans "Bảo hiểm sức khỏe" %}</a></li>
+            <li><a href="{{ '/san-pham/ca-nhan/?danh-muc=bao-hiem-xe-co-gioi'|localize_url }}">{% trans "Bảo hiểm xe cơ giới" %}</a></li>
+            <li><a href="{{ '/san-pham/ca-nhan/?danh-muc=bao-hiem-du-lich'|localize_url }}">{% trans "Bảo hiểm du lịch" %}</a></li>
           </ul>
         </div>
         <div>
           <h2 class="kl-footer__h">{% trans "Nhà đầu tư" %}</h2>
           <ul>
-            <li><a href="/quan-he-co-dong/">{% trans "Quan hệ cổ đông" %}</a></li>
+            <li><a href="{{ '/quan-he-co-dong/'|localize_url }}">{% trans "Quan hệ cổ đông" %}</a></li>
             <li><a href="{% if site_mode == 'bctn' %}/{% else %}{% url 'bctn_home_fallback' %}{% endif %}">{% trans "Báo cáo thường niên" %}</a></li>
-            {% for item in footer_col1_menus %}<li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>{% endfor %}
+            {% for item in footer_col1_menus %}<li><a href="{{ item.url|localize_url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>{% endfor %}
           </ul>
         </div>
         <div>
           <h2 class="kl-footer__h">{% trans "Bồi thường" %}</h2>
           <ul>
-            <li><a href="/boi-thuong">{% trans "Quy trình bồi thường" %}</a></li>
-            <li><a href="/mang-luoi">{% trans "Mạng lưới chi nhánh" %}</a></li>
+            <li><a href="{{ '/boi-thuong'|localize_url }}">{% trans "Quy trình bồi thường" %}</a></li>
+            <li><a href="{{ '/mang-luoi'|localize_url }}">{% trans "Mạng lưới chi nhánh" %}</a></li>
             <li><a href="tel:{{ hotline|cut:' ' }}">{% trans "Báo tổn thất 24/7" %}</a></li>
-            {% for item in footer_col2_menus %}<li><a href="{{ item.url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>{% endfor %}
+            {% for item in footer_col2_menus %}<li><a href="{{ item.url|localize_url }}" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a></li>{% endfor %}
           </ul>
         </div>
       </nav>

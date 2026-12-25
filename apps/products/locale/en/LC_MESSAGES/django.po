@@ -1,0 +1,593 @@
+# Bản dịch tiếng Anh cho trang chủ, thanh đầu trang, chân trang và các trang sản phẩm (BL-7).
+# Sửa file này xong phải biên dịch lại django.mo:
+#   python scripts/i18n/compile_po.py apps/products/locale/en/LC_MESSAGES/django.po
+# (máy có GNU gettext thì dùng "python manage.py compilemessages" cũng được)
+msgid ""
+msgstr ""
+"Project-Id-Version: Bao Long N5\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: templates/main/home.html
+msgid "Giữ bình an, như rồng giữ ngọc."
+msgstr "Kept safe, like a dragon’s pearl."
+
+#: templates/main/home.html
+msgid "Chọn bảo hiểm cho bạn"
+msgstr "Choose your insurance"
+
+#: templates/main/home.html
+msgid "Dành cho doanh nghiệp"
+msgstr "For businesses"
+
+#: templates/main/home.html templates/blocks/header.html templates/main/products/product_list.html
+msgid "Bạn muốn bảo vệ điều gì?"
+msgstr "What would you like to protect?"
+
+#: templates/main/home.html
+msgid "Sức khỏe"
+msgstr "Health"
+
+#: templates/main/home.html
+msgid "Chiếc xe"
+msgstr "Vehicle"
+
+#: templates/main/home.html
+msgid "Chuyến đi"
+msgstr "Trip"
+
+#: templates/main/home.html
+msgid "Tài sản doanh nghiệp"
+msgstr "Business property"
+
+#: templates/main/home.html
+msgid "Che chở điều bạn quý."
+msgstr "Shelter for what you treasure."
+
+#: templates/main/home.html
+msgid "Sức khỏe của cả nhà, chiếc xe đi làm mỗi ngày, những chuyến đi xa. Nhà xưởng, công trình và lô hàng của doanh nghiệp. Mỗi điều một hợp đồng rõ ràng, chung một số điện thoại để gọi."
+msgstr "Your family’s health, the vehicle that takes you to work, the trips that take you far from home. Your company’s factories, construction sites and shipments. One clear policy for each, and one phone number for them all."
+
+#: templates/main/home.html
+msgid "Cá nhân & gia đình"
+msgstr "Individuals & families"
+
+#: templates/main/home.html
+msgid "Cho từng người trong nhà và những thứ đi cùng họ mỗi ngày."
+msgstr "For everyone at home, and the things they rely on every day."
+
+#: templates/main/home.html
+msgid "Xe cơ giới"
+msgstr "Motor"
+
+#: templates/main/home.html
+msgid "Du lịch"
+msgstr "Travel"
+
+#: templates/main/home.html
+msgid "Xem sản phẩm cá nhân"
+msgstr "See personal products"
+
+#: templates/main/home.html templates/main/products/product_list.html
+msgid "Doanh nghiệp"
+msgstr "Businesses"
+
+#: templates/main/home.html
+msgid "Hợp đồng thiết kế theo đúng rủi ro của ngành bạn, từ nhà xưởng tới từng lô hàng."
+msgstr "Policies designed around the real risks of your industry, from the factory floor to every shipment."
+
+#: templates/main/home.html
+msgid "Tài sản"
+msgstr "Property"
+
+#: templates/main/home.html
+msgid "Hàng hóa"
+msgstr "Cargo"
+
+#: templates/main/home.html
+msgid "Kỹ thuật"
+msgstr "Engineering"
+
+#: templates/main/home.html
+msgid "Xem sản phẩm doanh nghiệp"
+msgstr "See corporate products"
+
+#: templates/main/home.html
+msgid "Sản phẩm nổi bật."
+msgstr "Featured products."
+
+#: templates/main/home.html templates/main/products/product_list.html
+msgid "Xem tất cả sản phẩm"
+msgstr "See all products"
+
+#: templates/main/home.html
+msgid "Sản phẩm nổi bật"
+msgstr "Featured products"
+
+#: templates/main/home.html
+msgid "Sản phẩm trước"
+msgstr "Previous product"
+
+#: templates/main/home.html
+msgid "Sản phẩm sau"
+msgstr "Next product"
+
+#: templates/main/home.html
+msgid "Bồi thường, không vòng vo."
+msgstr "Claims, made simple."
+
+#: templates/main/home.html
+msgid "Có sự cố, bạn chỉ cần gọi một cuộc. Phần còn lại, người của Bảo Long đi cùng bạn tới ngày nhận tiền."
+msgstr "If something happens, all you need to do is make one call. From there, our people stay with you until the day you are paid."
+
+#: templates/main/home.html
+msgid "Gọi báo tổn thất"
+msgstr "Report your loss"
+
+#: templates/main/home.html
+msgid "Gọi đường dây nóng bất kể ngày đêm để báo sự cố và được hướng dẫn giữ hiện trường, giấy tờ."
+msgstr "Call the hotline at any hour, day or night, to report what happened. We will tell you how to preserve the scene and which papers to keep."
+
+#: templates/main/home.html
+msgid "Giám định tận nơi"
+msgstr "On-site assessment"
+
+#: templates/main/home.html
+msgid "Giám định viên đến hiện trường, gara hoặc bệnh viện để cùng bạn xác định thiệt hại."
+msgstr "An adjuster comes to the scene, the garage or the hospital to assess the damage together with you."
+
+#: templates/main/home.html
+msgid "Theo dõi hồ sơ"
+msgstr "Track your claim"
+
+#: templates/main/home.html
+msgid "Bạn được báo hồ sơ đang ở bước nào và còn thiếu giấy tờ gì để bổ sung sớm."
+msgstr "We tell you which stage your claim has reached and which documents are missing, so you can send them early."
+
+#: templates/main/home.html
+msgid "Nhận tiền bồi thường"
+msgstr "Receive your payment"
+
+#: templates/main/home.html
+msgid "Hồ sơ đầy đủ, tiền bồi thường được chuyển cho bạn theo đúng điều khoản hợp đồng."
+msgstr "Once your file is complete, the payment is transferred to you in line with the terms of your policy."
+
+#: templates/main/home.html
+msgid "Đường dây nóng 24/7"
+msgstr "24/7 hotline"
+
+#: templates/main/home.html
+msgid "Xem quy trình bồi thường"
+msgstr "See how claims work"
+
+#: templates/main/home.html
+msgid "Bảo Long qua những con số."
+msgstr "Bao Long in numbers."
+
+#: templates/main/home.html
+msgid "năm"
+msgstr "years"
+
+#: templates/main/home.html
+msgid "đồng hành cùng thị trường bảo hiểm phi nhân thọ Việt Nam, từ năm 1995."
+msgstr "in Vietnam’s non-life insurance market, since 1995."
+
+#: templates/main/home.html
+msgid "sản phẩm"
+msgstr "products"
+
+#: templates/main/home.html
+msgid "bảo hiểm đang mở bán cho cá nhân và doanh nghiệp."
+msgstr "on sale today for individuals and businesses."
+
+#: templates/main/home.html
+msgid "đường dây nóng tiếp nhận tư vấn và báo tổn thất."
+msgstr "hotline for advice and loss reports."
+
+#: templates/main/home.html
+msgid "tỉnh thành"
+msgstr "provinces"
+
+#: templates/main/home.html
+msgid "Chi nhánh, giám định viên và bệnh viện liên kết trải khắp cả nước, nên khi cần, người của Bảo Long ở ngay gần bạn."
+msgstr "Our branches, adjusters and partner hospitals span the country, so when you need us, someone from Bao Long is close by."
+
+#: templates/main/home.html
+msgid "Tìm chi nhánh gần bạn"
+msgstr "Find a branch near you"
+
+#: templates/main/home.html
+msgid "Một hợp đồng, trọn vòng che chở."
+msgstr "One policy, complete protection."
+
+#: templates/main/home.html
+msgid "Từ sức khỏe của cả nhà đến chiếc xe, căn nhà và lô hàng: Bảo Long quấn quanh những gì bạn quý như rồng ôm ngọc."
+msgstr "From your family’s health to your vehicle, your home and your cargo: Bao Long wraps around what you treasure, the way a dragon coils around its pearl."
+
+#: templates/main/home.html
+msgid "Xem các nhóm bảo hiểm"
+msgstr "See all types of insurance"
+
+#: templates/main/home.html
+msgid "Nhà ở"
+msgstr "Home"
+
+#: templates/main/home.html
+msgid "Tin mới từ Bảo Long."
+msgstr "News from Bao Long."
+
+#: templates/main/home.html
+msgid "Xem tất cả tin"
+msgstr "See all news"
+
+#: templates/main/home.html
+msgid "Câu hỏi thường gặp."
+msgstr "Common questions."
+
+#: templates/main/home.html
+msgid "Bảo Long nghĩa là “rồng canh giữ”. Từ năm 1995, chúng tôi bảo hiểm sức khỏe, xe, nhà, chuyến đi và tài sản doanh nghiệp cho người Việt."
+msgstr "Bao Long means “the dragon that guards”. Since 1995 we have insured health, vehicles, homes, trips and business property for people in Vietnam."
+
+#: templates/main/base.html
+msgid "Bỏ qua, tới nội dung chính"
+msgstr "Skip to main content"
+
+#: templates/main/base.html
+msgid "Hỗ trợ nhanh"
+msgstr "Quick support"
+
+#: templates/blocks/header.html templates/main/products/product_detail.html
+msgid "Trang chủ"
+msgstr "Home"
+
+#: templates/blocks/header.html
+msgid "Menu chính"
+msgstr "Main menu"
+
+#: templates/blocks/header.html
+msgid "Thêm"
+msgstr "More"
+
+#: templates/blocks/header.html
+msgid "Menu"
+msgstr "Menu"
+
+#: templates/blocks/header.html
+msgid "Tìm sản phẩm"
+msgstr "Search products"
+
+#: templates/blocks/header.html
+msgid "Tìm"
+msgstr "Search"
+
+#: templates/blocks/header.html
+msgid "Đóng"
+msgstr "Close"
+
+#: templates/blocks/header.html
+msgid "Toàn bộ trang"
+msgstr "All pages"
+
+#: templates/blocks/header.html templates/blocks/footer.html
+msgid "Báo cáo thường niên"
+msgstr "Annual report"
+
+#: templates/blocks/header.html
+msgid "Quản trị"
+msgstr "Admin"
+
+#: templates/blocks/footer.html
+msgid "Có điều gì bạn muốn được bảo vệ?"
+msgstr "What can we protect for you?"
+
+#: templates/blocks/footer.html
+msgid "Gọi cho chúng tôi: một chuyên viên Bảo Long sẽ nghe máy, tư vấn gói phù hợp hoặc tiếp nhận báo tổn thất."
+msgstr "Call us: a Bao Long specialist will pick up, suggest the right plan or take your loss report."
+
+#: templates/blocks/footer.html
+msgid "Gọi đường dây nóng"
+msgstr "Call the hotline"
+
+#: templates/blocks/footer.html
+msgid "miễn cước tư vấn và báo tổn thất"
+msgstr "toll-free advice and loss reporting"
+
+#: templates/blocks/footer.html
+msgid "Rồng canh giữ bình an cho người Việt từ năm 1995."
+msgstr "The dragon guarding Vietnam’s peace of mind since 1995."
+
+#: templates/blocks/footer.html
+msgid "Điện thoại"
+msgstr "Phone"
+
+#: templates/blocks/footer.html
+msgid "Hotline"
+msgstr "Hotline"
+
+#: templates/blocks/footer.html
+msgid "Email"
+msgstr "Email"
+
+#: templates/blocks/footer.html
+msgid "Mạng xã hội"
+msgstr "Social media"
+
+#: templates/blocks/footer.html
+msgid "Liên kết chân trang"
+msgstr "Footer links"
+
+#: templates/blocks/footer.html
+msgid "Giới thiệu"
+msgstr "About us"
+
+#: templates/blocks/footer.html
+msgid "Giới thiệu chung"
+msgstr "Overview"
+
+#: templates/blocks/footer.html
+msgid "Lịch sử hình thành"
+msgstr "Our history"
+
+#: templates/blocks/footer.html
+msgid "Ban lãnh đạo"
+msgstr "Leadership"
+
+#: templates/blocks/footer.html
+msgid "Giải thưởng"
+msgstr "Awards"
+
+#: templates/blocks/footer.html
+msgid "Tin tức – Sự kiện"
+msgstr "News & events"
+
+#: templates/blocks/footer.html templates/main/products/product_detail.html
+msgid "Sản phẩm"
+msgstr "Products"
+
+#: templates/blocks/footer.html templates/main/products/product_list.html
+msgid "Sản phẩm cá nhân"
+msgstr "Personal products"
+
+#: templates/blocks/footer.html templates/main/products/product_list.html
+msgid "Sản phẩm doanh nghiệp"
+msgstr "Corporate products"
+
+#: templates/blocks/footer.html
+msgid "Bảo hiểm sức khỏe"
+msgstr "Health insurance"
+
+#: templates/blocks/footer.html
+msgid "Bảo hiểm xe cơ giới"
+msgstr "Motor insurance"
+
+#: templates/blocks/footer.html
+msgid "Bảo hiểm du lịch"
+msgstr "Travel insurance"
+
+#: templates/blocks/footer.html
+msgid "Nhà đầu tư"
+msgstr "Investors"
+
+#: templates/blocks/footer.html
+msgid "Quan hệ cổ đông"
+msgstr "Shareholder relations"
+
+#: templates/blocks/footer.html
+msgid "Bồi thường"
+msgstr "Claims"
+
+#: templates/blocks/footer.html
+msgid "Quy trình bồi thường"
+msgstr "How claims work"
+
+#: templates/blocks/footer.html
+msgid "Mạng lưới chi nhánh"
+msgstr "Branch network"
+
+#: templates/blocks/footer.html
+msgid "Báo tổn thất 24/7"
+msgstr "Report a loss 24/7"
+
+#: templates/blocks/footer.html
+msgid "Giấy phép thành lập và hoạt động số 71GP/KDBH"
+msgstr "Establishment and operation license no. 71GP/KDBH"
+
+#: templates/blocks/footer.html
+msgid "cấp ngày 15/04/2014 tại Hà Nội"
+msgstr "issued in Hanoi on April 15, 2014"
+
+#: templates/blocks/footer.html
+msgid "nơi cấp: Bộ Tài chính."
+msgstr "by the Ministry of Finance."
+
+#: templates/blocks/footer.html
+msgid "Lên đầu trang"
+msgstr "Back to top"
+
+#: templates/main/products/_stack_card.html
+msgid "Nổi bật"
+msgstr "Featured"
+
+#: templates/main/products/_stack_card.html templates/main/products/product_detail.html
+msgid "Tìm hiểu thêm"
+msgstr "Learn more"
+
+#: templates/main/products/_stack_card.html templates/main/products/product_detail.html
+msgid "Mua online"
+msgstr "Buy online"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Giao diện"
+msgstr "Display"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Đóng cài đặt giao diện"
+msgstr "Close display settings"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Chọn phong cách hiển thị"
+msgstr "Choose a display style"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Thuần khiết"
+msgstr "Pure"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Sáng, tối giản"
+msgstr "Light and minimal"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Đêm"
+msgstr "Night"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Nền tối, điểm nhấn vàng kim"
+msgstr "Dark, with gold accents"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Hoàng kim"
+msgstr "Golden"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Xanh đêm, chữ có chân sang trọng"
+msgstr "Midnight blue, elegant serif type"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Tương phản cao"
+msgstr "High contrast"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Chữ lớn, rõ nét, không chuyển động"
+msgstr "Large, crisp type and no motion"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Theo hệ thống"
+msgstr "Match system"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Sáng hoặc tối theo thiết bị"
+msgstr "Light or dark, following your device"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Giảm chuyển động"
+msgstr "Reduce motion"
+
+#: templates/main/products/_theme_switcher.html
+msgid "Cài đặt giao diện"
+msgstr "Display settings"
+
+#: templates/main/products/product_detail.html
+msgid "Quyền lợi"
+msgstr "Benefits"
+
+#: templates/main/products/product_detail.html
+msgid "Tài liệu"
+msgstr "Documents"
+
+#: templates/main/products/product_detail.html
+msgid "Đăng ký tư vấn"
+msgstr "Get advice"
+
+#: templates/main/products/product_detail.html
+msgid "Đường dẫn"
+msgstr "Breadcrumb"
+
+#: templates/main/products/product_detail.html
+msgid "Thông tin sản phẩm"
+msgstr "Product information"
+
+#: templates/main/products/product_detail.html
+msgid "Tài liệu tải về"
+msgstr "Downloads"
+
+#: templates/main/products/product_detail.html
+msgid "Quy tắc, biểu mẫu và tờ giới thiệu chính thức của sản phẩm."
+msgstr "The product’s official policy wording, forms and brochure."
+
+#: templates/main/products/product_detail.html
+msgid "Tải về"
+msgstr "Download"
+
+#: templates/main/products/product_detail.html
+msgid "Để lại số điện thoại, chuyên viên Bảo Long sẽ gọi lại và giải thích quyền lợi, phí và hồ sơ cần chuẩn bị."
+msgstr "Leave your phone number and a Bao Long specialist will call you back to explain the benefits, the premium and the documents you need."
+
+#: templates/main/products/product_detail.html
+msgid "Sản phẩm cùng danh mục"
+msgstr "More in this category"
+
+#: templates/main/products/product_detail.html
+#, python-format
+msgid "Cần tư vấn về %(name)s?"
+msgstr "Need advice on %(name)s?"
+
+#: templates/main/products/product_list.html
+msgid "Doanh nghiệp vững vàng."
+msgstr "Business on solid ground."
+
+#: templates/main/products/product_list.html
+msgid "Bảo vệ điều bạn quý nhất."
+msgstr "Protect what you treasure most."
+
+#: templates/main/products/product_list.html
+msgid "Giải pháp bảo hiểm cho tài sản, hàng hóa và hoạt động của doanh nghiệp, tư vấn theo nhu cầu từng đơn vị."
+msgstr "Insurance for your company’s property, cargo and operations, with advice tailored to each business."
+
+#: templates/main/products/product_list.html
+msgid "Chọn điều bạn muốn bảo vệ, xem quyền lợi và tài liệu, rồi mua online hoặc để chuyên viên Bảo Long tư vấn."
+msgstr "Choose what you want to protect, check the benefits and documents, then buy online or ask a Bao Long specialist for advice."
+
+#: templates/main/products/product_list.html
+msgid "Xem các gói bảo hiểm"
+msgstr "See insurance plans"
+
+#: templates/main/products/product_list.html
+msgid "Nhóm khách hàng"
+msgstr "Customer group"
+
+#: templates/main/products/product_list.html
+msgid "Cá nhân"
+msgstr "Individuals"
+
+#: templates/main/products/product_list.html
+msgid "Tất cả"
+msgstr "All"
+
+#: templates/main/products/product_list.html
+msgid "Chưa có sản phẩm trong danh mục này."
+msgstr "There are no products in this category yet."
+
+#: templates/main/products/product_list.html
+msgid "Phân trang"
+msgstr "Pagination"
+
+#: templates/main/products/product_list.html
+msgid "Trang trước"
+msgstr "Previous page"
+
+#: templates/main/products/product_list.html
+msgid "Trang sau"
+msgstr "Next page"
+
+#: templates/main/products/product_list.html
+msgid "Chưa chắc nên chọn gói nào?"
+msgstr "Not sure which plan fits you?"
+
+#: templates/main/products/product_list.html
+msgid "Gọi đường dây nóng, chuyên viên Bảo Long sẽ hỏi vài câu và gợi ý đúng gói cho bạn."
+msgstr "Call the hotline. A Bao Long specialist will ask a few questions and suggest the right plan for you."
+
+#: templates/main/products/product_list.html
+#, python-format
+msgid "%(n)s sản phẩm"
+msgid_plural "%(n)s sản phẩm"
+msgstr[0] "%(n)s product"
+msgstr[1] "%(n)s products"
+
+#: templates/main/products/product_list.html
+#, python-format
+msgid "Trang %(current)s / %(total)s"
+msgstr "Page %(current)s / %(total)s"

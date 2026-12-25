@@ -28,12 +28,13 @@
     var moreCount = nav.querySelector('[data-kl-nav-count]');
     var moreBtn = more && more.querySelector('button');
     // đánh dấu mục hiện tại theo tiền tố đường dẫn (vd /san-pham/ca-nhan/ → "Sản phẩm")
-    var path = location.pathname.replace(/^\/en(?=\/)/, '');
+    var bare = function (u) { return u.replace(/^\/en(?=\/)/, '').replace(/\/$/, ''); };      // bỏ tiền tố ngôn ngữ và "/" cuối
+    var path = bare(location.pathname);
     var best = null, bestLen = 0;
     navItems.forEach(function (li) {
       var a = li.querySelector('.kl-nav__link'), h = a && a.getAttribute('href');
-      if (!h || h === '/' || h.charAt(0) !== '/') return;
-      var base = h.replace(/\/$/, '');
+      var base = h && h.charAt(0) === '/' ? bare(h) : '';
+      if (!base) return;                                     // trang chủ, link ngoài
       if ((path === base || path.indexOf(base + '/') === 0 || path.indexOf(base + '-') === 0) && base.length > bestLen) { best = a; bestLen = base.length; }
     });
     if (best && !nav.querySelector('[aria-current="page"]')) best.setAttribute('aria-current', 'page');
@@ -256,5 +257,61 @@
     [].forEach.call(clearZones, function (z) { z.addEventListener('transitionend', queueQuick); });   // khối vừa hiện xong
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueQuick);
     queueQuick();
+  }
+
+  /* ---------- Nhịp chung của chuyển động trang trí ----------
+     Hoạt ảnh CSS chạy theo tần số màn hình: màn 165 Hz vẽ lại viên ngọc, bụi vàng, vệt sáng 165 lần mỗi giây dù chúng đi rất chậm. Trang
+     đứng yên mà tốn hơn một nhân CPU và gần hết card đồ hoạ tích hợp. Ở đây dừng đồng hồ riêng của các hoạt ảnh lặp mãi (tên kl-…) rồi
+     tự đẩy thời gian: chuyển động chậm 30 lần/giây, vệt sáng đang lướt khoảng 60 lần/giây, khuất khỏi khung nhìn thì đứng lại.
+     Hình dáng, đường cong, chu kỳ vẫn khai báo trong CSS. Trình duyệt cũ không có getAnimations: hoạt ảnh chạy như thường. */
+  // true ở khung hình thuộc nhịp 30 lần/giây (now: mốc giờ của requestAnimationFrame). Rồng (engine.js) và kim tuyến (kimlong-bless.js)
+  // lúc nghỉ cũng hỏi hàm này, để mọi thứ cùng đổi trong một khung hình thay vì mỗi thứ bắt vẽ một khung riêng.
+  var beatAt = 0, beatNow = -1, beatHit = false;
+  window.kimLongBeat = function (now) {
+    if (now !== beatNow) { beatNow = now; beatHit = now - beatAt >= 29; if (beatHit) beatAt = now; }
+    return beatHit;
+  };
+  if (!reduce && document.getAnimations && 'IntersectionObserver' in window) {
+    // phần đầu mỗi chu kỳ có vệt sáng lướt qua (khớp @keyframes trong CSS); phần còn lại đứng yên nên khỏi vẽ
+    var SWEEP = { 'kl-title-sheen': 0.24, 'kl-lacquer-sheen': 0.26, 'kl-leaf-sheen': 0.09, 'kl-flare': 0.13, 'kl-logo-flare': 0.1 };
+    var paced = [], paceRaf = 0, paceAt = 0, sweepAt = 0, tidyAt = 0;
+    var startPace = function () { if (!paceRaf && paced.length) { paceAt = performance.now(); paceRaf = requestAnimationFrame(pace); } };
+    var zone = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { e.target._klAway = !e.isIntersecting; });
+      startPace();
+    }, { rootMargin: '-1px' });                              // −1px: thanh menu đã trượt lên khuất hẳn cũng tính là khuất
+    var timing = function (p) { var tm = p.a.effect.getTiming(); p.delay = tm.delay; p.dur = tm.duration; };
+    var adopt = function (a) {
+      var el = a.effect && a.effect.target, t = a.currentTime;
+      if (!el || t === null || !/^kl-/.test(a.animationName || '') || a.effect.getTiming().iterations !== Infinity) return;
+      if (paced.some(function (p) { return p.a === a; })) return;
+      var p = { a: a, el: el, t: t, sweep: SWEEP[a.animationName] || 0, moving: true };
+      timing(p); a.pause(); a.currentTime = t;
+      paced.push(p); zone.observe(el); startPace();
+    };
+    var pace = function (now) {
+      paceRaf = 0;
+      var dt = Math.max(0, Math.min(100, now - paceAt)), slow = window.kimLongBeat(now), quick = now - sweepAt >= 12, any = false;
+      paceAt = now; if (quick) sweepAt = now;
+      if (now - tidyAt > 1000) {                             // CSS đã gỡ hoạt ảnh nào thì bỏ khỏi danh sách; đổi độ trễ thì đọc lại
+        tidyAt = now;
+        paced = paced.filter(function (p) { return p.a.playState !== 'idle'; });
+        paced.forEach(timing);
+      }
+      paced.forEach(function (p) {
+        if (p.el._klAway) return;
+        any = true; p.t += dt;
+        if (!p.sweep) { if (slow) p.a.currentTime = p.t; return; }
+        if (!quick) return;
+        var u = p.t - p.delay, moving = u < 0 || u % p.dur < p.sweep * p.dur;
+        if (moving || p.moving) p.a.currentTime = p.t;       // vừa lướt xong: thêm một lần để vệt sáng về hẳn cuối đường
+        p.moving = moving;
+      });
+      if (any) paceRaf = requestAnimationFrame(pace);
+    };
+    document.addEventListener('animationstart', function (e) {
+      if (/^kl-/.test(e.animationName) && e.target.getAnimations) e.target.getAnimations({ subtree: true }).forEach(adopt);
+    });
+    document.getAnimations().forEach(adopt);
   }
 })();

@@ -1,0 +1,252 @@
+{% load static i18n localized_links %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'vi' }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#07162b" />
+  <title>{% trans "Hồ sơ năng lực" %} – {{ site_settings.short_name|default:"Bảo Long" }}</title>
+  {% if site_settings.favicon %}
+    <link rel="icon" href="{{ site_settings.favicon.url }}" />
+  {% else %}
+    <link rel="icon" href="{% static 'img/favicon.ico' %}" />
+  {% endif %}
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Noto+Serif+Display:ital,wght@0,600;0,700;1,500&display=swap" />
+  <link rel="stylesheet" href="{% static 'css/pages/brochure.css' %}?v=20261225b" />
+</head>
+<body class="bl-brochure-body">
+  <header class="bl-brochure-top">
+    <div class="bl-brochure-brand">
+      <span class="bl-brochure-brand__eyebrow">{{ site_settings.short_name|default:"Bảo Long Insurance" }} · 1995–2026</span>
+      <h1 class="bl-brochure-brand__title">{% trans "Hồ sơ năng lực" %}</h1>
+    </div>
+
+    <div class="bl-brochure-top__actions">
+      <form action="{% url 'set_language' %}" method="post" class="bl-brochure-lang">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{% if request.path|slice:':4' == '/en/' %}{{ request.get_full_path|slice:'3:'|default:'/' }}{% else %}{{ request.get_full_path }}{% endif %}" />
+        <button type="submit" name="language" value="vi" {% if LANGUAGE_CODE == 'vi' %}aria-pressed="true"{% endif %}>VI</button>
+        <button type="submit" name="language" value="en" {% if LANGUAGE_CODE == 'en' %}aria-pressed="true"{% endif %}>EN</button>
+      </form>
+      <a href="{{ '/'|localize_url }}" class="bl-brochure-back">{% trans "Trang chủ" %}</a>
+    </div>
+  </header>
+
+  <main class="bl-book-viewport" aria-label="{% trans 'Các trang Brochure. Bấm vào trang để lật.' %}">
+    <div
+      class="bl-book"
+      id="bl-book"
+      data-state="cover"
+      data-label-cover="{% trans 'Bìa' %}"
+      data-label-s1="{% trans 'Trang 2 – 3' %}"
+      data-label-s2="{% trans 'Trang 4 – 5' %}"
+      data-label-s3="{% trans 'Trang 6 – 7' %}"
+      data-label-end="{% trans 'Bìa sau' %}"
+    >
+      {# Leaf 1: Page 1 (Front Cover) & Page 2 (Back: Vision & Core Values) #}
+      <div class="bl-leaf">
+        <article class="bl-face bl-face--front bl-face--cover">
+          <span class="bl-cover-badge">{% trans "Hồ sơ năng lực · 2026" %}</span>
+          <div class="bl-cover-hero">
+            <h2>{{ site_settings.company_name|default:"Tổng Công ty Cổ phần Bảo hiểm Bảo Long" }}</h2>
+            <p>{% trans "Giữ bình an, như rồng giữ ngọc. Gần ba thập kỷ bảo vệ sức khỏe, tài sản, phương tiện và hành trình doanh nghiệp Việt Nam." %}</p>
+          </div>
+          <div class="bl-cover-meta">
+            <span>{% trans "Thành lập: 1995" %}</span>
+            <span>{% trans "Bấm vào trang để mở →" %}</span>
+          </div>
+        </article>
+
+        <article class="bl-face bl-face--back">
+          <div>
+            <div class="bl-page-head">
+              <span class="bl-page-kicker">{% trans "Giới thiệu & Giá trị" %}</span>
+              <span class="bl-page-num">02</span>
+            </div>
+            <h2 class="bl-page-title">{% if about_page %}{{ about_page.title }}{% else %}{% trans "Sứ mệnh & Giá trị cốt lõi" %}{% endif %}</h2>
+            <p class="bl-page-lead">
+              {% if about_page %}{{ about_page.summary|truncatechars:190 }}{% else %}{% trans "Bảo Long cam kết cung cấp giải pháp bảo hiểm phi nhân thọ minh bạch, nhanh chóng và đồng hành bền vững cùng khách hàng." %}{% endif %}
+            </p>
+            <div class="bl-mini-grid">
+              {% for val in core_values %}
+              <div class="bl-mini-card">
+                <strong>{{ val.icon }} {{ val.title }}</strong>
+                <span>{{ val.description|truncatechars:85 }}</span>
+              </div>
+              {% empty %}
+              <div class="bl-mini-card"><strong>🛡️ {% trans "Tận tâm" %}</strong><span>{% trans "Đặt quyền lợi khách hàng lên hàng đầu." %}</span></div>
+              <div class="bl-mini-card"><strong>⚖️ {% trans "Minh bạch" %}</strong><span>{% trans "Quy trình bồi thường rõ ràng, chuẩn xác." %}</span></div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="bl-page-foot"><span>{{ site_settings.short_name|default:"Bảo Long" }}</span><span>{% trans "Tầm nhìn 2026" %}</span></div>
+        </article>
+      </div>
+
+      {# Leaf 2: Page 3 (Front: Milestones & Numbers) & Page 4 (Back: Business Products) #}
+      <div class="bl-leaf">
+        <article class="bl-face bl-face--front">
+          <div>
+            <div class="bl-page-head">
+              <span class="bl-page-kicker">{% trans "Hành trình phát triển" %}</span>
+              <span class="bl-page-num">03</span>
+            </div>
+            <h2 class="bl-page-title">{% trans "Các cột mốc & Dấu ấn" %}</h2>
+            <ul class="bl-list-clean">
+              {% for m in milestones %}
+              <li><strong>{{ m.year }}</strong> — {{ m.title }}</li>
+              {% empty %}
+              <li><strong>1995</strong> — {% trans "Thành lập Bảo hiểm Bảo Long" %}</li>
+              <li><strong>2025</strong> — {% trans "Chuyển đổi số toàn diện nền tảng Kim Long" %}</li>
+              {% endfor %}
+            </ul>
+            <div class="bl-stat-row">
+              <div class="bl-stat-box"><b>{{ product_count|default:12 }}+</b><small>{% trans "Gói sản phẩm" %}</small></div>
+              <div class="bl-stat-box"><b>{{ province_count|default:63 }}</b><small>{% trans "Tỉnh / Thành" %}</small></div>
+              <div class="bl-stat-box"><b>24/7</b><small>{% trans "Hỗ trợ" %}</small></div>
+            </div>
+          </div>
+          <div class="bl-page-foot"><span>{% trans "Lịch sử 1995–2026" %}</span><span>{% trans "Chứng nhận & Giải thưởng" %}</span></div>
+        </article>
+
+        <article class="bl-face bl-face--back">
+          <div>
+            <div class="bl-page-head">
+              <span class="bl-page-kicker">{% trans "Giải pháp Doanh nghiệp" %}</span>
+              <span class="bl-page-num">04</span>
+            </div>
+            <h2 class="bl-page-title">{% trans "Bảo hiểm Doanh nghiệp" %}</h2>
+            <p class="bl-page-lead">{% trans "Bảo vệ tài sản, chuỗi cung ứng, công trình kỹ thuật và trách nhiệm pháp lý cho tổ chức." %}</p>
+            <div class="bl-mini-grid">
+              {% for cat in business_cats %}
+              <div class="bl-mini-card">
+                <strong>{{ cat.name }}</strong>
+                <span>{{ cat.description|default:"Giải pháp bảo vệ toàn diện cho doanh nghiệp."|truncatechars:75 }}</span>
+              </div>
+              {% empty %}
+              <div class="bl-mini-card"><strong>{% trans "Bảo hiểm Tài sản & Kỹ thuật" %}</strong><span>{% trans "Cháy nổ bắt buộc, mọi rủi ro công nghiệp." %}</span></div>
+              <div class="bl-mini-card"><strong>{% trans "Hàng hóa & Hàng hải" %}</strong><span>{% trans "Xuất nhập khẩu, vận chuyển nội địa." %}</span></div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="bl-page-foot"><span>{% trans "Khối Doanh nghiệp" %}</span><span>/san-pham/doanh-nghiep/</span></div>
+        </article>
+      </div>
+
+      {# Leaf 3: Page 5 (Front: Personal Products) & Page 6 (Back: Leadership & Awards) #}
+      <div class="bl-leaf">
+        <article class="bl-face bl-face--front">
+          <div>
+            <div class="bl-page-head">
+              <span class="bl-page-kicker">{% trans "Giải pháp Cá nhân" %}</span>
+              <span class="bl-page-num">05</span>
+            </div>
+            <h2 class="bl-page-title">{% trans "Bảo hiểm Cá nhân & Gia đình" %}</h2>
+            <p class="bl-page-lead">{% trans "Thiết kế linh hoạt cho sức khỏe, xe cơ giới, nhà ở và những chuyến đi an toàn." %}</p>
+            <div class="bl-mini-grid">
+              {% for cat in personal_cats %}
+              <div class="bl-mini-card">
+                <strong>{{ cat.name }}</strong>
+                <span>{{ cat.description|default:"Thủ tục nhanh gọn, quyền lợi rõ ràng."|truncatechars:75 }}</span>
+              </div>
+              {% empty %}
+              <div class="bl-mini-card"><strong>{% trans "Bảo hiểm Xe cơ giới" %}</strong><span>{% trans "TNDS bắt buộc & Vật chất xe." %}</span></div>
+              <div class="bl-mini-card"><strong>{% trans "Sức khỏe & Du lịch" %}</strong><span>{% trans "Chăm sóc y tế và bảo vệ hành trình." %}</span></div>
+              {% endfor %}
+            </div>
+          </div>
+          <div class="bl-page-foot"><span>{% trans "Khối Cá nhân" %}</span><span>/san-pham/ca-nhan/</span></div>
+        </article>
+
+        <article class="bl-face bl-face--back">
+          <div>
+            <div class="bl-page-head">
+              <span class="bl-page-kicker">{% trans "Quản trị & Uy tín" %}</span>
+              <span class="bl-page-num">06</span>
+            </div>
+            <h2 class="bl-page-title">{% trans "Ban Lãnh đạo & Danh hiệu" %}</h2>
+            <ul class="bl-list-clean">
+              {% for l in leaders|slice:":3" %}
+              <li><strong>{{ l.full_name }}</strong> — {{ l.position }}</li>
+              {% empty %}
+              <li><strong>{% trans "Hội đồng Quản trị & Ban Điều hành" %}</strong> — {% trans "Giàu kinh nghiệm tài chính - bảo hiểm" %}</li>
+              {% endfor %}
+              {% for aw in awards|slice:":2" %}
+              <li><strong>🏆 {{ aw.year }}</strong> — {{ aw.title }}</li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="bl-page-foot"><span>{% trans "Quản trị doanh nghiệp" %}</span><span>/gioi-thieu/ban-lanh-dao/</span></div>
+        </article>
+      </div>
+
+      {# Leaf 4: Page 7 (Front: Network & IR) & Page 8 (Back Cover) #}
+      <div class="bl-leaf">
+        <article class="bl-face bl-face--front">
+          <div>
+            <div class="bl-page-head">
+              <span class="bl-page-kicker">{% trans "Mạng lưới & Cổ đông" %}</span>
+              <span class="bl-page-num">07</span>
+            </div>
+            <h2 class="bl-page-title">{% trans "Mạng lưới Toàn quốc & Minh bạch" %}</h2>
+            <p class="bl-page-lead">{% trans "Phục vụ nhanh chóng qua hệ thống chi nhánh, công ty thành viên và cổng Báo cáo thường niên trực tuyến." %}</p>
+            <div class="bl-mini-grid">
+              <div class="bl-mini-card">
+                <strong>{{ branch_count|default:25 }}+ {% trans "Đơn vị mạng lưới" %}</strong>
+                <span>{% trans "Trải rộng trên khắp các tỉnh, thành phố trọng điểm." %}</span>
+              </div>
+              <div class="bl-mini-card">
+                <strong>{% trans "Quan hệ cổ đông" %}</strong>
+                <span>{% trans "Công bố BCTC, ĐHĐCĐ và BCTN 2017–2025 đầy đủ." %}</span>
+              </div>
+              <div class="bl-mini-card">
+                <strong>{% trans "Bồi thường 24/7" %}</strong>
+                <span>{% trans "Tiếp nhận thông báo tổn thất trực tuyến nhanh chóng." %}</span>
+              </div>
+              <div class="bl-mini-card">
+                <strong>{% trans "Hỗ trợ song ngữ" %}</strong>
+                <span>{% trans "Phục vụ khách hàng trong nước và đối tác quốc tế." %}</span>
+              </div>
+            </div>
+          </div>
+          <div class="bl-page-foot"><span>/mang-luoi/</span><span>/quan-he-co-dong/</span></div>
+        </article>
+
+        <article class="bl-face bl-face--back bl-face--cover">
+          <span class="bl-cover-badge">{% trans "Đồng hành cùng bạn" %}</span>
+          <div class="bl-cover-hero">
+            <h2>{% trans "Liên hệ" %}<br>{{ site_settings.short_name|default:"Bảo hiểm Bảo Long" }}</h2>
+            <p>{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</p>
+            <p>Hotline 24/7: <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong> · {{ site_settings.email|default:"info@baohiembaolong.vn" }}</p>
+            <div class="bl-cover-cta">
+              <a href="{{ '/san-pham/ca-nhan/'|localize_url }}" class="bl-cover-btn bl-cover-btn--gold">{% trans "Khám phá sản phẩm" %}</a>
+              <a href="{{ '/lien-he/'|localize_url }}" class="bl-cover-btn bl-cover-btn--outline">{% trans "Gửi yêu cầu tư vấn" %}</a>
+            </div>
+          </div>
+          <div class="bl-cover-meta">
+            <span>© 1995–2026 Bảo Long Insurance</span>
+            <span>baolonginsurance.com.vn</span>
+          </div>
+        </article>
+      </div>
+    </div>
+  </main>
+
+  <footer class="bl-brochure-controls">
+    <button type="button" class="bl-nav-btn" id="bl-brochure-prev" aria-label="{% trans 'Trang trước' %}">
+      <svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" /></svg>
+    </button>
+    <div class="bl-status">
+      <span class="bl-status__label" id="bl-brochure-label" aria-live="polite">{% trans "Bìa" %}</span>
+      <div class="bl-dots" id="bl-brochure-dots"></div>
+    </div>
+    <button type="button" class="bl-nav-btn" id="bl-brochure-next" aria-label="{% trans 'Trang sau' %}">
+      <svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" /></svg>
+    </button>
+  </footer>
+
+  <script src="{% static 'js/pages/brochure.js' %}?v=20261225b" defer></script>
+</body>
+</html>

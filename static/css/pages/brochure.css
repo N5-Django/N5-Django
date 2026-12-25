@@ -1,0 +1,512 @@
+/* Hồ sơ năng lực / Corporate Brochure 3D Flipbook (BL-14, standalone giống niyamgroup.com/brochure/) */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body.bl-brochure-body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  font-family: "Be Vietnam Pro", system-ui, -apple-system, sans-serif;
+  --br-navy: #07162b;
+  --br-navy-2: #0d2b52;
+  --br-gold: #d4a84f;
+  --br-gold-soft: #f3d98b;
+  --br-paper: #fdfaf3;
+  --br-ink: #132238;
+  --br-muted: #526277;
+  --br-dur: 760ms;
+  background: radial-gradient(circle at 50% 25%, #12335f 0%, #07162b 65%, #040d1a 100%);
+  color: #f8f5ec;
+}
+
+body.bl-brochure-body {
+  height: 100dvh;
+  padding: 14px 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.bl-brochure-top {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.bl-brochure-top__actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.bl-brochure-lang {
+  display: inline-flex;
+  border: 1px solid rgba(212, 168, 79, 0.35);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.bl-brochure-lang button {
+  background: transparent;
+  border: 0;
+  color: rgba(255, 255, 255, 0.72);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+
+.bl-brochure-lang button[aria-pressed="true"] {
+  background: var(--br-gold);
+  color: var(--br-navy);
+}
+
+.bl-brochure-brand__eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--br-gold-soft);
+  font-weight: 700;
+}
+
+.bl-brochure-brand__title {
+  margin: 1px 0 0;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.bl-brochure-back {
+  color: var(--br-gold-soft);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: 1px solid rgba(212, 168, 79, 0.4);
+  border-radius: 999px;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.bl-brochure-back:hover {
+  background: var(--br-gold);
+  color: var(--br-navy);
+}
+
+/* 3D Book Viewport */
+.bl-book-viewport {
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 2600px;
+}
+
+.bl-book {
+  position: relative;
+  width: min(740px, 90vw);
+  height: clamp(430px, 72vh, 550px);
+  transform-style: preserve-3d;
+  transition: transform var(--br-dur) cubic-bezier(0.4, 0.1, 0.2, 1);
+}
+
+/* Center cover cleanly when on Cover or Back Cover */
+.bl-book[data-state="cover"] {
+  transform: translateX(-25%);
+}
+
+.bl-book[data-state="end"] {
+  transform: translateX(25%);
+}
+
+.bl-leaf {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 50%;
+  height: 100%;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  transition: transform var(--br-dur) cubic-bezier(0.4, 0.1, 0.2, 1);
+  cursor: pointer;
+}
+
+.bl-leaf.is-flipped {
+  transform: rotateY(-180deg);
+}
+
+.bl-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  background: var(--br-paper);
+  color: var(--br-ink);
+  border-radius: 4px 12px 12px 4px;
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(19, 34, 56, 0.08);
+  padding: 28px 30px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.bl-face--front::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 7%);
+}
+
+.bl-face--back {
+  transform: rotateY(180deg);
+  border-radius: 12px 4px 4px 12px;
+}
+
+.bl-face--back::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(270deg, rgba(0, 0, 0, 0.14), rgba(0, 0, 0, 0) 7%);
+}
+
+/* Cover & Back Cover styling */
+.bl-face--cover {
+  background: linear-gradient(155deg, #0c2649 0%, #07162b 62%, #0d2b52 100%);
+  color: #fff;
+  border: 1px solid rgba(212, 168, 79, 0.45);
+}
+
+.bl-cover-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(243, 217, 139, 0.55);
+  color: var(--br-gold-soft);
+}
+
+.bl-cover-hero h2 {
+  font-size: clamp(1.45rem, 2.5vw, 2.05rem);
+  font-weight: 800;
+  line-height: 1.2;
+  color: var(--br-gold-soft);
+  margin: 0 0 12px;
+}
+
+.bl-cover-hero p {
+  font-size: 0.96rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.86);
+  margin: 0;
+}
+
+.bl-cover-meta {
+  border-top: 1px solid rgba(212, 168, 79, 0.3);
+  padding-top: 14px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.82rem;
+  color: rgba(243, 217, 139, 0.9);
+}
+
+/* Inner Page Typography & Grids */
+.bl-page-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 2px solid var(--br-gold);
+  padding-bottom: 8px;
+  margin-bottom: 14px;
+}
+
+.bl-page-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8c6619;
+}
+
+.bl-page-num {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--br-muted);
+}
+
+.bl-page-title {
+  font-size: 1.22rem;
+  font-weight: 800;
+  color: var(--br-navy-2);
+  margin: 0 0 10px;
+}
+
+.bl-page-lead {
+  font-size: 0.9rem;
+  line-height: 1.55;
+  color: var(--br-muted);
+  margin: 0 0 14px;
+}
+
+.bl-mini-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.bl-mini-card {
+  background: #ffffff;
+  border: 1px solid rgba(13, 43, 82, 0.12);
+  border-left: 3px solid var(--br-gold);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.bl-mini-card strong {
+  display: block;
+  font-size: 0.86rem;
+  color: var(--br-navy-2);
+  margin-bottom: 3px;
+}
+
+.bl-mini-card span {
+  display: block;
+  font-size: 0.78rem;
+  line-height: 1.4;
+  color: var(--br-muted);
+}
+
+.bl-stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.bl-stat-box {
+  background: var(--br-navy-2);
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px 8px;
+  text-align: center;
+}
+
+.bl-stat-box b {
+  display: block;
+  font-size: 1.15rem;
+  color: var(--br-gold-soft);
+}
+
+.bl-stat-box small {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.bl-list-clean {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.bl-list-clean li {
+  background: #fff;
+  border: 1px solid rgba(13, 43, 82, 0.1);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 0.84rem;
+}
+
+.bl-list-clean li strong {
+  color: var(--br-navy-2);
+}
+
+.bl-page-foot {
+  font-size: 0.76rem;
+  color: var(--br-muted);
+  border-top: 1px dashed rgba(13, 43, 82, 0.18);
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.bl-cover-cta {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 14px;
+}
+
+.bl-cover-btn {
+  display: inline-block;
+  padding: 9px 16px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.bl-cover-btn--gold {
+  background: var(--br-gold);
+  color: var(--br-navy);
+}
+
+.bl-cover-btn--outline {
+  border: 1px solid rgba(243, 217, 139, 0.65);
+  color: #fff;
+}
+
+/* Bottom Controls (matching niyamgroup.com/brochure) */
+.bl-brochure-controls {
+  width: min(1040px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.bl-nav-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid rgba(243, 217, 139, 0.45);
+  background: rgba(13, 43, 82, 0.75);
+  color: var(--br-gold-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.bl-nav-btn:hover:not(:disabled) {
+  background: var(--br-gold);
+  color: var(--br-navy);
+  transform: scale(1.06);
+}
+
+.bl-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.bl-nav-btn svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+}
+
+.bl-status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 170px;
+}
+
+.bl-status__label {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #fff;
+}
+
+.bl-dots {
+  display: flex;
+  gap: 8px;
+}
+
+.bl-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 0;
+  padding: 0;
+  background: rgba(255, 255, 255, 0.3);
+  cursor: pointer;
+  transition: transform 160ms ease, background-color 160ms ease;
+}
+
+.bl-dot[aria-current="true"] {
+  background: var(--br-gold);
+  transform: scale(1.25);
+}
+
+.bl-hint {
+  font-size: 0.8rem;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+@media (max-width: 820px) {
+  body.bl-brochure-body {
+    height: auto;
+    overflow: auto;
+  }
+
+  .bl-book-viewport {
+    height: auto;
+    min-height: 0;
+    perspective: none;
+  }
+
+  .bl-book,
+  .bl-book[data-state="cover"],
+  .bl-book[data-state="end"] {
+    width: 100%;
+    height: auto;
+    transform: none;
+  }
+
+  .bl-leaf {
+    position: static;
+    width: 100%;
+    height: auto;
+    transform: none !important;
+    margin-bottom: 16px;
+    cursor: default;
+  }
+
+  .bl-leaf.is-flipped .bl-face--front,
+  .bl-leaf:not(.is-flipped) .bl-face--back {
+    display: flex;
+  }
+
+  .bl-face {
+    position: static;
+    transform: none !important;
+    border-radius: 12px !important;
+    margin-bottom: 14px;
+    min-height: 320px;
+  }
+
+  .bl-face--front::after,
+  .bl-face--back::after,
+  .bl-hint {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bl-brochure-stage {
+    --br-dur: 1ms;
+  }
+}

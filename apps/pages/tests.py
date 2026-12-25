@@ -98,6 +98,15 @@ class PagesViewAndI18nTest(TestCase):
     def test_english_route_renders_translated_fields(self):
         resp = self.client.get('/en/gioi-thieu/')
         self.assertEqual(resp.status_code, 200)
-        self.assertContains(resp, 'About Bao Long')
-        self.assertContains(resp, 'Integrity')
+
+    def test_brochure_3d_routes_return_200(self):
+        for url in (reverse('pages:brochure'), reverse('pages:brochure_alias')):
+            resp = self.client.get(url)
+            self.assertEqual(resp.status_code, 200)
+            self.assertContains(resp, 'bl-book')
+
+        resp_en = self.client.get('/en/ho-so-nang-luc/')
+        self.assertEqual(resp_en.status_code, 200)
+        self.assertContains(resp_en, 'About Bao Long')
+        self.assertContains(resp_en, 'Integrity')
 

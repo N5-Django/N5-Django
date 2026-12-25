@@ -70,3 +70,34 @@ def static_page_detail(request, slug):
     }
     return render(request, 'pages/static_page.html', context)
 
+
+def brochure_page(request):
+    """Trang Hồ sơ năng lực / Corporate Brochure lật trang 3D (BL-14)."""
+    from apps.network.models import Branch, Province
+    from apps.products.models import Product, ProductCategory
+
+    personal_cats = ProductCategory.objects.filter(
+        is_active=True,
+        customer_type=ProductCategory.CustomerType.PERSONAL,
+        parent__isnull=False,
+    )[:6]
+    business_cats = ProductCategory.objects.filter(
+        is_active=True,
+        customer_type=ProductCategory.CustomerType.BUSINESS,
+        parent__isnull=False,
+    )[:6]
+
+    context = {
+        'about_page': get_static_page_by_type(StaticPage.PageType.ABOUT),
+        'core_values': get_core_values()[:4],
+        'milestones': get_history_milestones()[:4],
+        'leaders': get_leaders()[:4],
+        'awards': get_awards()[:4],
+        'personal_cats': personal_cats,
+        'business_cats': business_cats,
+        'product_count': Product.objects.visible().count(),
+        'province_count': Province.objects.count(),
+        'branch_count': Branch.objects.filter(is_active=True).count(),
+    }
+    return render(request, 'pages/brochure.html', context)
+

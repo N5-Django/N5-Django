@@ -1,5 +1,5 @@
 {% extends "main/base.html" %}
-{% load i18n static %}
+{% load i18n static localized_links %}
 {% comment %}Kim Long – Trang chủ. "Bảo Long" = giữ + rồng. Mở trang, rồng vàng 3D ở banner tự diễn một lần: bay một vòng
    quanh banner → đáp về dáng "Long thăng" → tụ khí → "nhả ngọc phun châu": mạ vàng navbar, dát vàng tiêu đề (mép sáng quét
    từ phía rồng, chữ navy hoá vàng ròng và giữ nguyên) – static/js/dragon/, static/js/kimlong-bless.js. Nút gọi/Zalo nổi tự
@@ -33,8 +33,8 @@
         <a class="kl-link" href="{{ business_url }}">{% trans "Dành cho doanh nghiệp" %}</a>
       </div>
     </div>
-    <nav class="kl-chooser" aria-label="{% trans 'Bạn muốn bảo vệ điều gì?' %}" data-kl-rise>
-      <p class="kl-chooser__q">{% trans "Bạn muốn bảo vệ điều gì?" %}</p>
+    <nav class="kl-chooser" aria-label="{% trans 'Hồ sơ năng lực' %}" data-kl-rise>
+      <p class="kl-chooser__q"><a href="{{ '/ho-so-nang-luc/'|localize_url }}" style="color:inherit;text-decoration:none;border-bottom:1.5px solid rgba(212,168,79,.7);padding-bottom:2px;">{% trans "Hồ sơ năng lực" %} →</a></p>
       <ul>
         <li><a href="{{ personal_url }}?danh-muc=bao-hiem-suc-khoe">{% trans "Sức khỏe" %}</a></li>
         <li><a href="{{ personal_url }}?danh-muc=bao-hiem-xe-co-gioi">{% trans "Chiếc xe" %}</a></li>

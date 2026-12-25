@@ -6,6 +6,7 @@
     <a href="{% url 'pages:history' %}" class="kl-subnav__link"{% if n == 'history' %} aria-current="page"{% endif %}>{% trans "Lịch sử hình thành" %}</a>
     <a href="{% url 'pages:leadership' %}" class="kl-subnav__link"{% if n == 'leadership' %} aria-current="page"{% endif %}>{% trans "Ban lãnh đạo" %}</a>
     <a href="{% url 'pages:awards' %}" class="kl-subnav__link"{% if n == 'awards' %} aria-current="page"{% endif %}>{% trans "Giải thưởng" %}</a>
+    <a href="{% url 'pages:brochure' %}" class="kl-subnav__link"{% if n == 'brochure' or n == 'brochure_alias' %} aria-current="page"{% endif %}>{% trans "Hồ sơ năng lực" %}</a>
   </div>
 </nav>
 {% endwith %}

@@ -591,3 +591,40 @@ msgstr[1] "%(n)s products"
 #, python-format
 msgid "Trang %(current)s / %(total)s"
 msgstr "Page %(current)s / %(total)s"
+
+
+#: templates/main/home.html templates/pages/brochure.html
+msgid "Hồ sơ năng lực"
+msgstr "Corporate Brochure"
+
+#: templates/pages/brochure.html
+msgid "Bìa"
+msgstr "Cover"
+
+#: templates/pages/brochure.html
+msgid "Trang 2 – 3"
+msgstr "Pages 2 – 3"
+
+#: templates/pages/brochure.html
+msgid "Trang 4 – 5"
+msgstr "Pages 4 – 5"
+
+#: templates/pages/brochure.html
+msgid "Trang 6 – 7"
+msgstr "Pages 6 – 7"
+
+#: templates/pages/brochure.html
+msgid "Bìa sau"
+msgstr "Back Cover"
+
+#: templates/pages/brochure.html
+msgid "Hồ sơ năng lực · 2026"
+msgstr "Corporate Brochure · 2026"
+
+#: templates/pages/brochure.html
+msgid "Thành lập: 1995"
+msgstr "Established: 1995"
+
+#: templates/pages/brochure.html
+msgid "Bấm vào trang để mở →"
+msgstr "Click page to open →"

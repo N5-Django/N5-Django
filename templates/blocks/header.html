@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load i18n static localized_links %}
 {# Kim Long – thanh đầu trang: logo · menu chính (lấy từ CMS) · ngôn ngữ · hotline · nút Menu mở bảng đầy đủ #}
 <header class="kl-header" data-kl-header>
   <div class="kl-header__bar">
@@ -15,12 +15,12 @@
       <ul class="kl-nav" data-kl-nav-list>
         {% for item in header_menus %}
           <li class="kl-nav__item{% if item.children.all %} has-sub{% endif %}" data-kl-nav-item>
-            <a href="{{ item.url }}" class="kl-nav__link" {% if item.url == request.path %}aria-current="page"{% endif %} {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}><span class="kl-nav__text kl-glint" data-kl-text="{{ item.title }}">{{ item.title }}</span>{% if item.children.all %}<svg class="kl-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>{% endif %}</a>
+            <a href="{{ item.url|localize_url }}" class="kl-nav__link" {% if item.url|localize_url == request.path %}aria-current="page"{% endif %} {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}><span class="kl-nav__text">{{ item.title }}</span>{% if item.children.all %}<svg class="kl-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg>{% endif %}</a>
             {% if item.children.all %}
               <div class="kl-nav__panel">
                 <ul>
                   {% for child in item.children.all %}
-                    <li><a href="{{ child.url }}" {% if child.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a></li>
+                    <li><a href="{{ child.url|localize_url }}" {% if child.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a></li>
                   {% endfor %}
                 </ul>
               </div>
@@ -28,7 +28,7 @@
           </li>
         {% endfor %}
         <li class="kl-nav__item kl-nav__more has-sub" data-kl-nav-more hidden>
-          <button type="button" class="kl-nav__link" aria-expanded="false" aria-controls="kl-nav-more"><span class="kl-nav__text kl-glint" data-kl-text="{% trans 'Thêm' %}">{% trans "Thêm" %}</span><span class="kl-nav__count" data-kl-nav-count></span><svg class="kl-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
+          <button type="button" class="kl-nav__link" aria-expanded="false" aria-controls="kl-nav-more"><span class="kl-nav__text">{% trans "Thêm" %}</span><span class="kl-nav__count" data-kl-nav-count></span><svg class="kl-nav__caret" viewBox="0 0 10 6" aria-hidden="true"><path d="M1 1l4 4 4-4"/></svg></button>
           <div class="kl-nav__panel kl-nav__panel--more" id="kl-nav-more">
             <ul data-kl-nav-more-list></ul>
           </div>
@@ -54,7 +54,7 @@
   <div class="kl-menu" id="kl-menu" hidden data-kl-menu>
     <div class="kl-menu__inner">
       <div class="kl-menu__top">
-        <form action="/san-pham/ca-nhan/" method="get" class="kl-search" role="search">
+        <form action="{{ '/san-pham/ca-nhan/'|localize_url }}" method="get" class="kl-search" role="search">
           <label class="kl-visually-hidden" for="kl-search-q">{% trans "Tìm sản phẩm" %}</label>
           <input id="kl-search-q" type="search" name="q" placeholder="{% trans 'Bạn muốn bảo vệ điều gì?' %}" />
           <button type="submit" class="kl-btn kl-btn--navy">{% trans "Tìm" %}</button>
@@ -64,16 +64,16 @@
       <nav class="kl-menu__grid" aria-label="{% trans 'Toàn bộ trang' %}">
         {% for item in header_menus %}
           <div class="kl-menu__group">
-            <a href="{{ item.url }}" class="kl-menu__title" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a>
+            <a href="{{ item.url|localize_url }}" class="kl-menu__title" {% if item.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ item.title }}</a>
             {% if item.children.all %}
               <ul>
                 {% for child in item.children.all %}
                   <li>
-                    <a href="{{ child.url }}" {% if child.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a>
+                    <a href="{{ child.url|localize_url }}" {% if child.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ child.title }}</a>
                     {% if child.children.all %}
                       <ul class="kl-menu__sub">
                         {% for grand in child.children.all %}
-                          <li><a href="{{ grand.url }}" {% if grand.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ grand.title }}</a></li>
+                          <li><a href="{{ grand.url|localize_url }}" {% if grand.open_in_new_tab %}target="_blank" rel="noopener"{% endif %}>{{ grand.title }}</a></li>
                         {% endfor %}
                       </ul>
                     {% endif %}

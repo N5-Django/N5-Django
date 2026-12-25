@@ -1,29 +1,30 @@
 import { sampleIdle } from './idle.js';
 import { bindDragon } from './rig.js';
+import { carveMouth, buildInterior } from './mouth.js';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 /*
- * Kim Long – NGOẠI HÌNH rồng vàng (module "look", hợp đồng LOOK_API 3).
+ * Kim Long – NGOẠI HÌNH rồng vàng (module "look", hợp đồng LOOK_API 4).
  * ─────────────────────────────────────────────────────────────────────────────
  * Dựa trên look.js trong module rồng của giảng viên (kimlong-dragon, 13/12/2026): giữ nguyên mô hình, màu vàng – kem,
  * shader vảy/mắt/râu, hai kiểu dáng (bay tự do + đậu) và nhịp thở. Thay đổi trong bản này:
  *   1. Không tính trục thân, vùng màu, trọng số da… lúc mở trang nữa: tất cả đã nằm sẵn trong models/dragon.glb
  *      (scripts/dragon/bake-dragon.mjs). Hết cảnh trang đứng hình ~0,4 s (máy yếu 1,5–2 s) khi nạp rồng.
- *   2. Hàm dưới cử động (xương Jaw): frame.mouth = { open 0…1, glow 0…1, orb 0…1 }. Dải da giữa hai môi tối lại
- *      thành khoang miệng, ánh lửa vàng khi tụ năng lượng.
- *   3. Tụ năng lượng: frame.charge = { level 0…1, pos 0…1 (đuôi → đầu), aura 0…1, stream 0…1, ball 0…1 } – sóng sáng
- *      chạy dọc thân, quả cầu năng lượng lăn theo đỉnh sóng lên miệng, hạt vàng xoắn theo thân; frame.mouth.orb = cầu ở miệng.
+ *   2. Miệng thật (vòng 9, mouth.js): lưới được cắt theo nét môi, há 40°, có vòm họng, lưỡi, nanh, viền môi vàng; lúc há thì
+ *      mõm hếch, môi nhếch, râu mép hất lên. frame.mouth = { open 0…1, glow 0…1 (ánh lửa trong họng) }.
+ *   3. Tụ lực (vòng 9): frame.charge = { level 0…1, pos 0…1 (đuôi → đầu), drain, aura, stream } – sức nóng chạy trong khe vảy
+ *      từ đuôi lên họng rồi rút hết ra miệng; frame.fx = { night, eyes, inhale, wind }: trời tối, mắt sáng, căng lồng ngực, bạt bờm.
  *   4. frame.scale (px / đơn vị mô hình) đặt thẳng cỡ rồng; frame.perch.raise > 0 ngẩng đầu (không bao giờ cúi);
  *      frame.perch.z / pathZ / zTurn: bay vào – ra chiều sâu. bounds(): hộp bao của dáng hiện tại để engine căn khung.
- *   5. Kim tuyến + quả cầu hoà trộn thường (không cộng sáng) để nổi trên nền ngà của trang.
+ *   5. Kim tuyến hoà trộn thường (không cộng sáng) để nổi trên nền ngà của trang. Trời đêm, gió hút, quả cầu năng lượng: fx.js.
  * Model: "Chinese Dragon" – grab3d.com, CC0 1.0.
  */
-export const LOOK_API = 3;
+export const LOOK_API = 4;
 
-const MODEL_VERSION = '20261216b';
+const MODEL_VERSION = '20261224a';
 const MODEL_URL = new URL('./models/dragon.glb?v=' + MODEL_VERSION, import.meta.url);
 
 // ------------------------------------------------------------------ tỉ lệ dáng rồng (chỉnh ở đây)
@@ -44,6 +45,16 @@ const MOTION = {
   tail: 0.75,    // độ vẫy của một phần ba cuối thân
   lift: 0.7,    // biên độ thở
   depth: 0.65,   // độ lượn về phía camera
+};
+// Vóc rồng (vòng 9): độ nở của thân so với mô hình gốc tại từng chỗ dọc thân (u: 0 chóp đuôi … 1 đầu) – ngực nở, eo thon, hông chắc,
+// đuôi vuốt nhọn; legs = độ to của [chân trước chống, chân cầm ngọc, chân sau, chân sau]. Đầu (u > 0,95) giữ nguyên.
+export const BULK = {
+  u: [0, 0.10, 0.20, 0.30, 0.38, 0.46, 0.54, 0.62, 0.70, 0.77, 0.84, 0.90, 0.95, 1],
+  g: [1.6, 1.42, 1.38, 1.36, 1.34, 1.34, 1.38, 1.42, 1.32, 1.22, 1.15, 1.08, 1, 1],
+  legs: [1.38, 1.25, 1.5, 1.5],
+  // chiều cao vây lưng: hai chỗ gập của mô hình gốc (gốc cổ, hông) khi duỗi ra bị kéo thành mảng phẳng như cánh buồm → hạ thấp
+  finU: [0, 0.22, 0.25, 0.33, 0.36, 0.67, 0.71, 0.80, 0.83, 1],
+  fin: [1, 1, 0.4, 0.4, 1, 1, 0.4, 0.4, 1, 1],
 };
 const BEND_MIN_R = 1.6;  // bán kính cong nhỏ nhất, tính theo bán kính thân
 const SWAY = 1;           // biên độ râu, tóc lượn (0 = đứng yên)
@@ -249,7 +260,7 @@ function createSpine(n) {
   const HEAD_DIP = 0.14;   // sin góc chúc tối đa của đầu (~8° dưới phương ngang): rồng vàng không bao giờ chúi đầu
   const NECK = 0.17;       // phần thân (tính từ đầu) uốn dần theo hướng nhìn
   const raw = vectors(), dor = vectors();
-  const g3 = new THREE.Vector3(), a3 = new THREE.Vector3(), b3 = new THREE.Vector3(), lastGaze = new THREE.Vector3(-1, 0, 0);
+  const g3 = new THREE.Vector3(), a3 = new THREE.Vector3(), b3 = new THREE.Vector3(), c3 = new THREE.Vector3(), lastGaze = new THREE.Vector3(-1, 0, 0);
   function tangentsOf(points) {
     for (let i = 0; i <= n; i++) {
       sT[i].subVectors(points[Math.min(n, i + 1)], points[Math.max(0, i - 1)]);
@@ -268,13 +279,16 @@ function createSpine(n) {
     tangentsOf(raw);
     // Sóng thân chạy từ cổ về đuôi: lưng–bụng (chính) + hai sườn (phụ, tần số một nửa – hai sóng của rắn bay).
     // Cổ và đầu đứng yên (envelope = 0) để đầu đi đúng đường bay.
+    // kick / kickAt: sóng giật (phản lực lúc phun) chạy từ vai về đuôi – biên độ (× bán kính thân) và vị trí đỉnh (0 đầu … 1 đuôi)
+    const kick = (tr.kick || 0) * radius, kAt = tr.kickAt || 0;
     const A = Math.max(0, tr.wave || 0) * radius, lam = Math.max(0.05, tr.lambda || 0.6), ph0 = tr.phase || 0;
     for (let i = 0; i <= n; i++) {
       const d = (n - i) / n;                                   // 0 = đầu, 1 = chóp đuôi
       const env = smoothstep(d, 0.1, 0.42) * (0.7 + 0.6 * d);
       const ph = ph0 - 2 * Math.PI * d / lam;
       b3.crossVectors(sT[i], dor[i]);
-      sP[i].copy(raw[i]).addScaledVector(dor[i], A * env * Math.sin(ph)).addScaledVector(b3, 0.45 * A * env * Math.sin(0.5 * ph + 0.8));
+      const kd = (d - kAt) / 0.085, kw = kick ? kick * Math.exp(-kd * kd) * smoothstep(d, 0.08, 0.3) : 0;
+      sP[i].copy(raw[i]).addScaledVector(dor[i], A * env * Math.sin(ph) + kw).addScaledVector(b3, 0.45 * A * env * Math.sin(0.5 * ph + 0.8));
     }
     tangentsOf(sP);
     // Hướng đầu: theo đường bay, trộn với hướng muốn nhìn, rồi chặn không chúc quá HEAD_DIP, ngẩng thêm lift.
@@ -288,9 +302,16 @@ function createSpine(n) {
     g3.set(hx * Math.cos(elev), Math.sin(elev), hz * Math.cos(elev));
     lastGaze.set(hx, 0, hz);
     // Cổ uốn dần về hướng đầu; dựng lại vị trí các đốt cổ, giữ đúng chiều dài đốt.
-    const i0 = Math.round(n * (1 - NECK));
+    // coil > 0: cổ rụt lại thành khúc cong chữ S như rắn sắp mổ (lấy đà); coil < 0: cổ duỗi theo đường thẳng vai → đầu, đầu phóng tới mà
+    // không tụt thấp xuống, vai và hai tay đứng yên (chỉ duỗi đoạn cổ trước vai).
+    // neck: phần cổ được bẻ theo hướng nhìn – dáng nghỉ dùng số nhỏ để giữ đúng nét cổ đã vẽ, lúc bay và lúc ngắm tiêu đề thì cả cổ quay theo.
+    const coil = clamp(tr.coil || 0, -1, 1.3), lunge = Math.max(0, -coil), nk = (tr.neck || NECK) + 0.13 * clamp(coil, 0, 1) + 0.035 * lunge;
+    const i0 = Math.round(n * (1 - nk)), cp = 1 + 0.5 * Math.max(0, coil);
+    if (lunge) c3.subVectors(sP[n], sP[i0]).normalize();
     for (let i = i0 + 1; i <= n; i++) {
-      const w = smoothstep((i - i0) / (n - i0), 0, 1);
+      const q = (i - i0) / (n - i0), w = smoothstep(Math.pow(q, cp), 0, 1);
+      if (lunge) sT[i].lerp(c3, 0.9 * lunge * smoothstep(q, 0, 0.3)).normalize();
+      if (coil > 0) { sT[i].y += 1.05 * coil * Math.sin(2 * Math.PI * Math.min(1, q * 1.05)); sT[i].normalize(); }
       sT[i].lerp(g3, w).normalize();
       a3.addVectors(sT[i - 1], sT[i]).normalize();
       sP[i].copy(sP[i - 1]).addScaledVector(a3, step);
@@ -307,7 +328,7 @@ function createSpine(n) {
   return { sP, sT, sN, update, onCard, onTrail };
 }
 
-export function createDragonLook({ scene, renderer, isSmall = () => window.innerWidth < 768, onReady, onError }) {
+export function createDragonLook({ scene, renderer, isSmall = () => window.innerWidth < 768, bulk = BULK, onReady, onError }) {
   const motion = { ...MOTION };
   let R = 40, L = 1400, SEG = 0, small = false, cardLength = 0;
 
@@ -317,10 +338,19 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   pmrem.dispose();
-  scene.add(new THREE.AmbientLight(0xfff4e0, 0.25));
+  const amb = new THREE.AmbientLight(0xfff4e0, 0.25); scene.add(amb);
   const key = new THREE.DirectionalLight(0xfff0d6, 1.8); key.position.set(-0.6, 0.9, 1); scene.add(key);
   const rim = new THREE.DirectionalLight(0xffedcd, 1.0); rim.position.set(1, -0.3, -0.6); scene.add(rim);
   const fill = new THREE.DirectionalLight(0xffffff, 0.5); fill.position.set(0.3, -1, 0.8); scene.add(fill);
+
+  // Trời tối dần (0 ngày … 1 đêm) khi tụ lực: bớt ánh sáng chung, viền xanh ánh trăng – sức nóng và lửa trong người rồng mới nổi lên
+  const DAY = new THREE.Color(0xffedcd), MOON = new THREE.Color(0x9dbdff); let nightNow = -1;
+  function setNight(x) {
+    if (Math.abs(x - nightNow) < 1e-3) return;
+    nightNow = x;
+    scene.environmentIntensity = 1 - 0.52 * x; amb.intensity = 0.25 - 0.14 * x; key.intensity = 1.8 - 0.75 * x; fill.intensity = 0.5 - 0.3 * x;
+    rim.intensity = 1 + 1.5 * x; rim.color.lerpColors(DAY, MOON, x);
+  }
 
   // ------------------------------------------------------------------ dữ liệu cho shader
   const uniforms = {
@@ -331,7 +361,7 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     uScaleHi: { value: new THREE.Color('#f0c867') }, uTrim: { value: new THREE.Color('#e9b54a') },
     uBelly: { value: new THREE.Color('#eedcb2') },
     // Kim Long: miệng + năng lượng
-    uJaw: { value: 0 }, uMouthGlow: { value: 0 }, uCharge: { value: 0 }, uChargePos: { value: 0 }, uAura: { value: 0 },
+    uJaw: { value: 0 }, uMouthGlow: { value: 0 }, uCharge: { value: 0 }, uChargePos: { value: 0 }, uDrain: { value: -1 }, uAura: { value: 0 }, uEyes: { value: 0 }, uFlick: { value: 0 },
   };
 
   const VERT_HEAD = /* glsl */`
@@ -363,7 +393,14 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
   `;
   const FRAG_HEAD = /* glsl */`
     uniform vec3 uScaleDeep, uScaleRich, uScaleHi, uTrim, uBelly;
-    uniform float uJaw, uMouthGlow, uCharge, uChargePos, uAura;
+    uniform float uJaw, uMouthGlow, uCharge, uChargePos, uDrain, uAura, uEyes, uFlick;
+    vec3 kEye = vec3(0.0); float kSeam = 0.0, kPlate = 0.0;
+    // vảy nhỏ xếp so le (mang hàm): x = độ sáng theo mặt vảy, 0 ở khe
+    float tinyScale(vec2 p) {
+      p.y *= 1.35; float row = floor(p.y); p.x += 0.5 * mod(row, 2.0);
+      vec2 q = vec2(fract(p.x) - 0.5, fract(p.y));
+      return 1.0 - smoothstep(0.34, 0.62, length(vec2(q.x, (q.y - 0.35) * 0.8)));
+    }
     varying float vBelly;
     varying vec4 vZone;
     varying vec3 vRest;
@@ -373,7 +410,7 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
   // Texture gốc: vảy xanh lục, viền/bờm/khoanh bụng vàng. Đổi vảy sang vàng cổ (giữ độ sáng tối của từng vảy),
   // viền giữ vàng sáng, khoanh bụng sang kem. Kim loại + độ nhám khác nhau theo vùng để không bóng đều như nhựa.
   const FRAG_COLOR = /* glsl */`
-    float kGreen, kBelly, enamel;
+    float kGreen, kBelly, kGill, enamel;
     {
       vec3 c = diffuseColor.rgb;
       float lum = dot(c, vec3(0.2126, 0.7152, 0.0722));
@@ -413,11 +450,22 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
       vec3 gold = mix(vec3(.048,.016,.003),vec3(.64,.275,.028),smoothstep(.008,.16,lum));
       gold = mix(gold,vec3(.96,.59,.12),smoothstep(.16,.42,lum));
       vec3 pigment = mix(amber,gold,smoothstep(.86,1.15,socket));
+      // mang hàm (vùng da trơn dưới viền môi): phủ vảy vàng nhỏ, bóng kim loại như má (FRAG_MR), cho liền với cổ
+      float gill = clamp(vMouth.x * 1.6, 0.0, 1.0) * smoothstep(-0.42, -0.3, dot(d.xz, vec2(.486,.874)));
+      float cell = tinyScale(vec2(dot(d.xz, vec2(.486,.874)), d.y) * 11.0);
+      pigment = mix(pigment, mix(vec3(.30,.135,.010), vec3(.80,.50,.058), cell), gill);
+      kGill = gill * jade * face;
+
       // Neutralise residual green at filtered edges without flattening the pupil.
       vec3 painted = mix(c,pigment,jade);
       painted.r = max(painted.r,painted.g);
       painted.b = min(painted.b,painted.g);
+      // mắt sáng: nhân với màu vẽ của mắt nên con ngươi vẫn tối, tròng mắt rực lên
+      kEye = (1.0 - smoothstep(.62, 1.02, socket)) * (painted * vec3(2.6, 1.7, .7) + vec3(.1, .026, .0));
       diffuseColor.rgb = mix(base,painted,face);
+      // khe giữa các vảy / khoanh bụng (chỗ tối của texture): sức nóng trong người rồng lộ ra ở đây
+      kSeam = mix(mix(1.0 - smoothstep(.30, .62, tl), 1.0 - smoothstep(.10, .55, l), kGreen), .5 * (1.0 - smoothstep(.02, .14, lum)), face) * (1.0 - ivory);
+      kPlate = kBelly * (1.0 - face);
       enamel = ivory;
     }
   `;
@@ -429,31 +477,32 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     roughnessFactor = mix(roughnessFactor,.34,enamel);
     metalnessFactor = mix(metalnessFactor,sourceMetal,vZone.x);
     roughnessFactor = mix(roughnessFactor,sourceRough,vZone.x);
+    metalnessFactor = mix(metalnessFactor,.62,kGill);
+    roughnessFactor = mix(roughnessFactor,.62,kGill);
   `;
   // Kim Long: dải da căng giữa hai môi khi há (đỉnh trên khe nằm ở hàm trên, đỉnh dưới ở hàm dưới) → khoang miệng tối,
   // ánh lửa vàng khi tụ năng lượng. Sóng sáng chạy dọc thân (vU: 0 = chóp đuôi, 1 = gáy/đầu).
   const FRAG_ENERGY = /* glsl */`
     {
-      // vMouth.x: trọng số hàm nội suy trên tam giác (0 = môi trên, 1 = môi dưới) – giữa khoảng là da bị kéo căng
-      float inside = smoothstep(0.0, 0.07, vMouth.x) * (1.0 - smoothstep(0.93, 1.0, vMouth.x));
-      float gape = smoothstep(0.0, 0.22, uJaw) * vMouth.y * inside;
-      float mid = 1.0 - abs(vMouth.x * 2.0 - 1.0);
-      vec3 mouthCol = mix(vec3(0.34, 0.07, 0.035), vec3(0.075, 0.012, 0.006), smoothstep(0.08, 0.55, mid));
-      diffuseColor.rgb = mix(diffuseColor.rgb, mouthCol, gape);
-      metalnessFactor = mix(metalnessFactor, 0.0, gape);
-      roughnessFactor = mix(roughnessFactor, 0.78, gape);
-      // ánh năng lượng từ sâu trong miệng: cam ấm ở mép, vàng sáng ở giữa – không đẩy lên trắng
-      totalEmissiveRadiance += gape * uMouthGlow * mix(vec3(0.62, 0.20, 0.04), vec3(1.0, 0.62, 0.18), mid * mid) * (0.15 + 0.6 * mid);
-      // Sóng sáng + hào quang chủ yếu ở VIỀN (fresnel): phát sáng đều cả bề mặt làm vàng kim bạc thành trắng kem khi qua
-      // tone mapping (đã thử, xem known-issues). Mặt chính diện chỉ sáng nhẹ nên vẫn đọc được vảy vàng.
+      // ánh lửa trong miệng hắt lên mép môi; mắt sáng khi tụ khí
+      totalEmissiveRadiance += vMouth.y * uMouthGlow * smoothstep(0.05, 0.5, uJaw) * vec3(0.5, 0.17, 0.02);
+      totalEmissiveRadiance += kEye * uEyes;
+      // Sức nóng chạy từ đuôi lên họng: khe vảy ánh hổ phách, đỉnh sóng vàng gắt, phía sau còn âm ỉ (uDrain: rút hết lên miệng
+      // lúc phun). Mặt vảy chỉ ửng nhẹ – phát sáng đều cả bề mặt thì vàng kim bạc thành trắng kem (đã thử, xem known-issues).
       float fres = 1.0 - clamp(dot(normal, normalize(vViewPosition)), 0.0, 1.0);
       float rim = fres * fres * fres;
-      float dw = (vU - uChargePos) / 0.055;
-      float crest = exp(-dw * dw);
-      float wake = smoothstep(uChargePos - 0.42, uChargePos, vU) * (1.0 - step(uChargePos, vU));
-      float band = uCharge * (crest * (0.3 + 0.7 * rim) + 0.1 * wake * (0.4 + 0.6 * rim));
-      float halo = uAura * rim * (0.6 + 0.4 * vZone.w);
-      totalEmissiveRadiance += band * vec3(1.0, 0.62, 0.2) * 0.95 + halo * vec3(1.0, 0.68, 0.26) * 0.85;
+      // ba nhịp sóng nối đuôi nhau như tim bơm năng lượng lên; sóng tới đâu, cổ + ngực (lò lửa) giữ nhiệt tới đó, phập phồng
+      float d1 = (vU - uChargePos) / 0.05, d2 = (vU - uChargePos + 0.22) / 0.045, d3 = (vU - uChargePos + 0.44) / 0.04;
+      float crest = exp(-d1 * d1), pulses = crest + 0.55 * exp(-d2 * d2) + 0.3 * exp(-d3 * d3);
+      float kept = smoothstep(uDrain - 0.10, uDrain + 0.06, vU);
+      float behind = smoothstep(uChargePos + 0.02, uChargePos - 0.06, vU) * kept;
+      float furnace = smoothstep(0.58, 0.76, vU) * (1.0 - smoothstep(0.87, 0.93, vU)) * smoothstep(0.5, 0.92, uChargePos) * kept * (0.72 + 0.28 * sin(uFlick * 9.0 - vU * 20.0));
+      float heat = uCharge * (pulses * 1.45 + behind * (0.15 + 0.05 * sin(uFlick * 5.0 - vU * 34.0)) + furnace * 1.25);
+      // mặt vảy sẫm lại chỗ đang nóng (cả ánh phản chiếu của kim loại) → ánh lửa như hắt từ trong thân ra, không bạc thành trắng
+      diffuseColor.rgb *= 1.0 - 0.42 * clamp(heat, 0.0, 1.0) * (1.0 - 0.55 * kSeam);
+      vec3 fire = mix(vec3(1.0, 0.22, 0.012), vec3(1.0, 0.60, 0.15), clamp(heat * 0.5, 0.0, 1.0));
+      totalEmissiveRadiance += fire * heat * (kSeam * 1.7 + kPlate * (0.05 + 0.38 * crest) + 0.03 * pulses + 0.3 * rim * pulses);
+      totalEmissiveRadiance += uAura * rim * (0.6 + 0.4 * vZone.w) * vec3(1.0, 0.55, 0.14) * 0.42;
     }
   `;
 
@@ -467,13 +516,13 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
         .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + FRAG_MR)
         .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FRAG_ENERGY);
     };
-    mat.customProgramCacheKey = () => 'kimlong-dragon-3';
+    mat.customProgramCacheKey = () => 'kimlong-dragon-8';
   }
 
   // ------------------------------------------------------------------ mô hình (đã tính sẵn)
   let ready = false, mesh = null, profR = null, S_RUN = 1, R_REF = 0.5, M = 256, meta = null;
-  let rig = null, toRun = (u) => u;
-  const mouthHead = new THREE.Vector3(), mouthJaw = new THREE.Vector3();
+  let rig = null, inner = null, toRun = (u) => u;
+  const mouthHead = new THREE.Vector3(), mouthJaw = new THREE.Vector3(), throatHead = new THREE.Vector3();
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(MODEL_URL.href, (gltf) => {
     let src = null;
     gltf.scene.traverse((o) => { if (o.isMesh && !src) src = o; });
@@ -482,9 +531,46 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     onReady?.();
   }, undefined, (err) => { console.error('[kimlong] không nạp được mô hình rồng', err); onError?.(err); });
 
+  // Nắn vóc rồng một lần lúc nạp: đẩy từng đỉnh ra xa / lại gần trục thân theo bảng BULK; chân dời theo mặt thân rồi phóng quanh khớp hông.
+  // Trả về toạ độ khớp chân mới cho bộ xương (at: đổi một điểm bất kỳ của chân sang vị trí mới – khớp ngón tay chống).
+  function shapeBody(cut, md, { u: U, g: G, legs: LG, finU, fin }) {
+    const table = (X, Y) => (x) => { let i = 0; while (i < X.length - 2 && x > X[i + 1]) i++; const t = smoothstep(x, X[i], X[i + 1]); return Y[i] + (Y[i + 1] - Y[i]) * t; };
+    const amount = table(U, G), finAt = table(finU, fin), BASE = 0.3;
+    const CPm = md.CP, last = CPm.length / 3 - 1;
+    const along = (A) => (x, out) => { const f = clamp(x, 0, 1) * last, i = Math.min(last - 1, Math.floor(f)), t = f - i; for (let c = 0; c < 3; c++) out[c] = A[3 * i + c] + (A[3 * i + 3 + c] - A[3 * i + c]) * t; return out; };
+    const axisAt = along(CPm), backAt = along(md.bN), C = [0, 0, 0], N = [0, 0, 0];
+    const legs = md.legs.map((l, j) => {
+      let best = 0, bd = Infinity;
+      for (let i = 0; i <= last; i++) { const d = (CPm[3 * i] - l.hip[0]) ** 2 + (CPm[3 * i + 1] - l.hip[1]) ** 2 + (CPm[3 * i + 2] - l.hip[2]) ** 2; if (d < bd) { bd = d; best = i; } }
+      const g = amount(best / last), s = LG[j], from = l.hip; axisAt(best / last, C);
+      const to = from.map((v, c) => C[c] + g * (v - C[c])), at = (p) => p.map((v, c) => to[c] + s * (v - from[c]));
+      return { hip: to, knee: at(l.knee), foot: at(l.foot), toes: (l.toes || []).map((t) => ({ root: at(t.root), axis: t.axis })), at, from, to, s };
+    });
+    const { pos: P, attrs: { skinIndex: si, skinWeight: sw, u: au, w: aw, zone: az } } = cut, w = [0, 0, 0, 0];
+    for (let i = 0; i < au.count; i++) {
+      const x = au.getX(i), g = amount(x); let body = 1; w.fill(0);
+      for (let c = 0; c < 4; c++) { const b = si.getComponent(i, c), v = sw.getComponent(i, c); if (v && b >= 52 && b !== 70) { const j = b > 70 ? (b < 76 ? 2 : 3) : b >= 64 ? 0 : Math.floor((b - 52) / 3); w[j] += v; body -= v; } }
+      if (body < 0.98) aw.setW(i, aw.getW(i) * Math.max(0, body));             // mặt trong cánh tay vốn áp vào ngực: không tô màu khoanh bụng
+      if (P[3 * i] < -0.2 && P[3 * i + 1] > 1.2 && P[3 * i + 1] < 2.15 && P[3 * i + 2] > 2.5 && w[1] < 0.96 && (w[1] > 0.004 || P[3 * i] < -0.24)) {
+        aw.setW(i, 0); az.setY(i, 1);                                          // mảng da nối ngực với tay cầm ngọc: cùng màu cánh tay
+      }
+      const h = finAt(x);
+      if (body > 0.999 && Math.abs(g - 1) < 1e-4 && h === 1) continue;
+      axisAt(x, C);
+      let cut = 0;
+      if (h !== 1 && body > 0.5) { backAt(x, N); const d = (P[3 * i] - C[0]) * N[0] + (P[3 * i + 1] - C[1]) * N[1] + (P[3 * i + 2] - C[2]) * N[2]; if (d > BASE) cut = (d - BASE) * (1 - h); }
+      for (let c = 0; c < 3; c++) {
+        const p = P[3 * i + c] - cut * N[c]; let q = Math.max(0, body) * (C[c] + g * (p - C[c]));
+        for (let j = 0; j < 4; j++) if (w[j]) q += w[j] * (legs[j].to[c] + legs[j].s * (p - legs[j].from[c]));
+        P[3 * i + c] = q;
+      }
+    }
+    return legs;
+  }
+
   function setup(src) {
     meta = src && src.userData && src.userData.kimlong;
-    if (!meta || meta.version !== 3) throw new Error('models/dragon.glb chưa được tính sẵn (chạy scripts/dragon/bake-dragon.mjs)');
+    if (!meta || meta.version !== 4) throw new Error('models/dragon.glb chưa được tính sẵn (chạy scripts/dragon/bake-dragon.mjs)');
     const sg = src.geometry, NV = sg.attributes.position.count;
     // File nén lượng tử hoá: toạ độ thật = ma trận node × toạ độ nén. Đưa về toạ độ mô hình dạng float (vài ms).
     const world = src.matrixWorld, linear = new THREE.Matrix3().setFromMatrix4(world);
@@ -497,20 +583,26 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
       v.fromBufferAttribute(na, i).applyMatrix3(normalM).normalize().toArray(nrm, i * 3);
       if (ma) v.fromBufferAttribute(ma, i).applyMatrix3(linear).toArray(ribs, i * 3);
     }
+    // Vòng 9: cắt khe miệng thật theo nét môi, trọng số hàm mới, dáng gầm (mouth.js)
+    const a = sg.attributes;
+    const cut = carveMouth({ pos, nrm, ribs, index: sg.index.array, head: meta.jaw.head,
+      attrs: { uv: a.uv, skinIndex: a.skinIndex, skinWeight: a.skinWeight, zone: a._zone, w: a._w, u: a._u } });
+    const legs = shapeBody(cut, meta, bulk);
     const g3 = new THREE.BufferGeometry();
-    g3.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    g3.setAttribute('normal', new THREE.BufferAttribute(nrm, 3));
-    g3.setAttribute('uv', sg.attributes.uv);
-    g3.setAttribute('skinIndex', sg.attributes.skinIndex);
-    g3.setAttribute('skinWeight', sg.attributes.skinWeight);
-    g3.setAttribute('aZone', sg.attributes._zone);
-    g3.setAttribute('aW', sg.attributes._w);
-    g3.setAttribute('aU', sg.attributes._u);
-    const breath = new THREE.BufferAttribute(ribs, 3);
-    breath.name = 'Breath';
+    g3.setAttribute('position', new THREE.BufferAttribute(cut.pos, 3));
+    g3.setAttribute('normal', new THREE.BufferAttribute(cut.nrm, 3));
+    g3.setAttribute('uv', cut.attrs.uv);
+    g3.setAttribute('skinIndex', cut.attrs.skinIndex);
+    g3.setAttribute('skinWeight', cut.attrs.skinWeight);
+    g3.setAttribute('aZone', cut.attrs.zone);
+    g3.setAttribute('aW', cut.attrs.w);
+    g3.setAttribute('aU', cut.attrs.u);
+    const breath = new THREE.BufferAttribute(cut.ribs, 3), roar = new THREE.BufferAttribute(cut.roar, 3);
+    breath.name = 'Breath'; roar.name = 'Roar';
     g3.morphTargetsRelative = true;
-    g3.morphAttributes.position = [breath];
-    g3.setIndex(sg.index);
+    g3.morphAttributes.position = [breath, roar];
+    g3.morphAttributes.normal = [new THREE.BufferAttribute(new Float32Array(cut.pos.length), 3), new THREE.BufferAttribute(cut.roarN, 3)];
+    g3.setIndex(new THREE.BufferAttribute(cut.index, 1));
     for (const name of ['skinIndex', 'skinWeight', 'aZone', 'aW', 'aU']) {
       if (!g3.getAttribute(name)) throw new Error('thiếu thuộc tính ' + name);
     }
@@ -523,12 +615,16 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     const mat = src.material;
     patchMaterial(mat);
     mesh = new THREE.SkinnedMesh(g3, mat);
-    rig = bindDragon(mesh, { CP, bT, bN, toRun, legs: meta.legs, jaw: meta.jaw });
+    rig = bindDragon(mesh, { CP, bT, bN, toRun, legs, jaw: { ...meta.jaw, hinge: cut.hinge } });
+    inner = buildInterior({ carved: cut, head: meta.jaw.head, mesh, uniforms });
     // điểm giữa hai môi, gắn theo xương đầu (môi trên) và xương hàm (môi dưới)
     if (meta.jaw && rig.jaw) {
       v.fromArray(meta.jaw.mouth);
       mouthHead.copy(v); rig.head.worldToLocal(mouthHead);
       mouthJaw.copy(v); rig.jaw.worldToLocal(mouthJaw);
+      const H = meta.jaw.head;                                  // giữa khoang miệng, ngay sau hàng nanh
+      throatHead.fromArray(cut.hinge).addScaledVector(v.fromArray(H.F), 0.2).addScaledVector(v.fromArray(H.U), -0.07);
+      rig.head.worldToLocal(throatHead);
     }
     mesh.frustumCulled = false;
     mesh.visible = false;
@@ -548,7 +644,7 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
   }
 
   // ------------------------------------------------------------------ kim tuyến lấp lánh + hạt năng lượng
-  const SPARK_N = isSmall() ? 60 : 120;
+  const SPARK_N = isSmall() ? 90 : 190;
   const spark = {
     pos: new Float32Array(SPARK_N * 3), size: new Float32Array(SPARK_N), alpha: new Float32Array(SPARK_N),
     life: new Float32Array(SPARK_N), vel: new Float32Array(SPARK_N * 3),
@@ -577,41 +673,24 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
       g.closePath(); g.fill();
     }
   });
-  const orbTex = canvasTex(128, (g, s) => {        // quả cầu năng lượng: lõi trắng ngà, vỏ vàng, quầng hổ phách
-    const h = s / 2, grd = g.createRadialGradient(h, h, 0, h, h, h);
-    grd.addColorStop(0, 'rgba(255,253,246,1)'); grd.addColorStop(0.16, 'rgba(255,243,206,1)');
-    grd.addColorStop(0.34, 'rgba(255,212,116,0.93)'); grd.addColorStop(0.52, 'rgba(232,170,58,0.52)');
-    grd.addColorStop(0.74, 'rgba(204,142,40,0.17)'); grd.addColorStop(1, 'rgba(204,142,40,0)');
-    g.fillStyle = grd; g.fillRect(0, 0, s, s);
-  });
-  orbTex.colorSpace = THREE.SRGBColorSpace;
   const sparkGeo = new THREE.BufferGeometry();
   sparkGeo.setAttribute('position', new THREE.BufferAttribute(spark.pos, 3).setUsage(THREE.DynamicDrawUsage));
   sparkGeo.setAttribute('aSize', new THREE.BufferAttribute(spark.size, 1).setUsage(THREE.DynamicDrawUsage));
   sparkGeo.setAttribute('aAlpha', new THREE.BufferAttribute(spark.alpha, 1).setUsage(THREE.DynamicDrawUsage));
   const sparkMat = new THREE.ShaderMaterial({
-    uniforms: { uTex: { value: starTex }, uPR: { value: 1 } },
+    uniforms: { uTex: { value: starTex }, uPR: { value: 1 }, uAdd: { value: 0 } },
     vertexShader: `uniform float uPR; attribute float aSize; attribute float aAlpha; varying float vA;
       void main(){ vA = aAlpha; vec4 mv = modelViewMatrix * vec4(position, 1.0);
       gl_PointSize = aSize * uPR; gl_Position = projectionMatrix * mv; }`,
-    fragmentShader: `uniform sampler2D uTex; varying float vA;
-      void main(){ vec4 t = texture2D(uTex, gl_PointCoord); float a = t.a * vA; if (a < 0.01) discard; gl_FragColor = vec4(t.rgb, a); }`,
-    transparent: true, depthWrite: false, blending: THREE.NormalBlending,
+    fragmentShader: `uniform sampler2D uTex; uniform float uAdd; varying float vA;
+      void main(){ vec4 t = texture2D(uTex, gl_PointCoord); float a = t.a * vA; if (a < 0.01) discard; gl_FragColor = vec4(t.rgb * a, a * mix(1.0, 0.3, uAdd)); }`,
+    transparent: true, depthWrite: false,   // nhân sẵn alpha: trên nền ngà phủ như sơn, trời tối thì cộng sáng
+    blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
   });
   const sparks = new THREE.Points(sparkGeo, sparkMat);
   sparks.frustumCulled = false;
   sparks.renderOrder = 2;
   scene.add(sparks);
-
-  // quả cầu năng lượng: một quả lăn dọc sống lưng (ball), một quả ở miệng (orb). Vẽ đè, không bị môi/thân che.
-  const glowSprite = () => {
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: orbTex, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, opacity: 0,
-    }));
-    sp.renderOrder = 3; sp.visible = false; scene.add(sp);
-    return sp;
-  };
-  const orb = glowSprite(), ball = glowSprite();
 
   // ------------------------------------------------------------------ đổi kích thước màn hình
   function build(opts) {
@@ -632,6 +711,11 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     return out.lerpVectors(mouthW, mouthJ, 0.5);
   }
 
+  function throat(out = new THREE.Vector3()) {
+    if (!ready || !rig.jaw) return null;
+    return rig.head.localToWorld(out.copy(throatHead));
+  }
+
   /*
    * pose(f) – gọi mỗi khung hình. f (tham số frame) gồm (toạ độ thế giới, 1 đơn vị = 1 px CSS):
    *   f.P[0..n], f.head.fwd   đường bay tự do (chế độ bay theo vệt – xem look.js gốc của thầy)
@@ -640,7 +724,8 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
    *   f.trail                 (vòng 8c) thân bám vệt bay 3D: P, D đã lấy mẫu sẵn + sóng thân, hướng nhìn – xem onTrail()
    *   f.n, f.R, f.L, f.time, f.dt, f.speed, f.reduceMotion, f.seek
    *   f.scale                 (tuỳ chọn) px trên một đơn vị mô hình
-   *   f.mouth { open, glow, orb }   f.charge { level, pos, aura, stream, ball }
+   *   f.trail.coil / kick / kickAt   cổ rụt – phóng, sóng giật dọc thân (xem onTrail)
+   *   f.mouth { open, glow }   f.charge { level, pos, drain, aura, stream }   f.fx { night, eyes, inhale, wind }
    * Trả về true khi đã vẽ được rồng.
    */
   function pose(frame) {
@@ -649,6 +734,7 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     const { sP, sT, sN } = spine;
     // Giới hạn kích thước theo cả chiều cao và chiều rộng màn hình.
     const k = frame.scale || Math.min((frame.perch ? cardLength : MAX_SPAN * L) / S_RUN, (R * R_FACTOR) / R_REF);
+    sparkMat.uniforms.uPR.value = frame.dots || renderer.getPixelRatio();      // điểm ảnh thật trên 1 px (engine.js giảm khi máy vẽ chậm)
     uniforms.uK.value = k;
     // Đậu / bay ngắn: thân dùng trọn n đoạn. Bay tự do: thân chỉ chiếm đoạn S_RUN × k của đường bay (tính từ đầu).
     let span;
@@ -657,7 +743,9 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     else span = Math.min(1, (S_RUN * k) / L);
 
     frame.idle = sampleIdle(idle, frame, motion);
-    mesh.morphTargetInfluences[0] = idle.chest;
+    const fx = frame.fx || {};
+    setNight(clamp(fx.night || 0, 0, 1));
+    mesh.morphTargetInfluences[0] = idle.chest + (fx.inhale || 0);          // hít căng lồng ngực rồi tống ra
     const flight = frame.trail ? spine.onTrail(frame, R_REF * k)
       : frame.perch ? spine.onCard(frame, span, motion) : spine.update(frame, span, R_REF * k, motion, small);
     const live = reduceMotion ? 0 : 1;
@@ -666,8 +754,9 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     const T = sT[n], N = sN[n], B = tmpA.crossVectors(T,N);
     uniforms.uHead.value.set(T.x,N.x,B.x,T.y,N.y,B.y,T.z,N.z,B.z);
     uniforms.uTime.value = frame.perch ? idle.phase * 2 + time * 0.35 * live : time;
-    uniforms.uSway.value = live * SWAY * (0.23 + 0.77 * flight);
-    uniforms.uDrag.value = 0.35 * flight;
+    const wind = fx.wind || 0;                                              // gió phản lực thổi bạt bờm, râu về sau
+    uniforms.uSway.value = live * SWAY * (0.23 + 0.77 * Math.max(flight, 0.8 * wind));
+    uniforms.uDrag.value = 0.35 * flight + 0.42 * wind;
     // râu trễ theo hướng ngược với chiều quay của đầu (toạ độ khung đầu: T, lưng, sườn)
     if (reduceMotion || frame.seek) uniforms.uLag.value.setScalar(0);
     else if (headT.lengthSq() > 0 && dt > 0) {
@@ -681,31 +770,17 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
 
     // miệng + năng lượng
     const m = frame.mouth || {}, ch = frame.charge || {};
-    uniforms.uJaw.value = clamp(m.open || 0, 0, 1);
-    uniforms.uMouthGlow.value = clamp(m.glow || 0, 0, 1.5);
+    const gape = clamp(m.open || 0, 0, 1);
+    uniforms.uJaw.value = gape;
+    mesh.morphTargetInfluences[1] = gape;            // dáng gầm: mõm hếch, môi nhếch, râu hất
+    if (inner) { inner.morphTargetInfluences[0] = gape; inner.visible = gape > 0.004; }
+    uniforms.uMouthGlow.value = clamp(m.glow || 0, 0, 1.6);
     uniforms.uCharge.value = clamp(ch.level || 0, 0, 1.5);
     uniforms.uChargePos.value = ch.pos ?? 0;
+    uniforms.uDrain.value = ch.drain ?? -1;
+    uniforms.uFlick.value = time * live;
     uniforms.uAura.value = clamp(ch.aura || 0, 0, 1);
-    const orbAmt = clamp(m.orb || 0, 0, 1.5);
-    orb.visible = orbAmt > 0.002;
-    if (orb.visible) {
-      mouth(orb.position);
-      orb.position.z += k * 0.25;
-      const pulse = 1 + 0.08 * Math.sin(time * 9) * live;
-      orb.scale.setScalar(k * (0.16 + 0.5 * orbAmt) * pulse);
-      orb.material.opacity = Math.min(1, orbAmt * 1.4);
-    }
-    // quả cầu lăn dọc thân, đi cùng đỉnh sóng sáng (ch.pos: 0 = chót đuôi → 1 = gáy)
-    const ballAmt = clamp(ch.ball || 0, 0, 1.5);
-    ball.visible = ballAmt > 0.002;
-    if (ball.visible) {
-      const u = clamp(ch.pos ?? 0, 0, 1);
-      const f = Math.min(n - 1e-6, n * (1 - span * (1 - toRun(u)))), i = Math.floor(f);
-      ball.position.lerpVectors(sP[i], sP[i + 1], f - i);
-      ball.position.z += radiusAt(u) * 1.1 + k * 0.06;          // nổi trên mặt thân phía người xem
-      ball.scale.setScalar(k * (0.2 + 0.5 * ballAmt) * (1 + 0.07 * Math.sin(time * 12) * live));
-      ball.material.opacity = Math.min(1, ballAmt * 1.6);
-    }
+    uniforms.uEyes.value = clamp(fx.eyes || 0, 0, 1.5);
 
     updateSparks(frame, span, k, ch);
     return true;
@@ -721,11 +796,12 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
     sparks.visible = !reduceMotion && (charging || trail > 0.01);
     if (!sparks.visible) { spark.life.fill(0); return; }
     if (charging) mouth(mouthW);
+    sparkMat.uniforms.uAdd.value = clamp(frame.fx ? frame.fx.night || 0 : 0, 0, 1);
     for (let s = 0; s < SPARK_N; s++) {
       spark.life[s] -= dt * (spark.mode[s] ? 0.45 : 0.5 + Math.random() * 0.4);
       if (spark.life[s] <= 0) {
         // khi tụ năng lượng, phần lớn số hạt chảy dọc thân lên miệng; còn lại rắc quanh thân như kim tuyến
-        spark.mode[s] = charging && Math.random() < 0.8 * stream ? 1 : 0;
+        spark.mode[s] = charging && Math.random() < 0.9 * stream ? 1 : 0;
         if (!spark.mode[s] && trail <= 0.01) { spark.alpha[s] = 0; continue; }
         if (spark.mode[s]) {
           spark.a[s] = Math.random() * 0.55;
@@ -733,7 +809,7 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
           spark.th[s] = Math.random() * Math.PI * 2;
           spark.rr[s] = 1.05 + Math.random() * 0.5;
           spark.life[s] = 2.4;
-          spark.size[s] = 4 + Math.random() * 7;
+          spark.size[s] = (7 + Math.random() * 11) * (Math.random() < 0.12 ? 1.8 : 1);
         } else {
           const f = Math.random();
           const i = Math.min(n, Math.floor(n * (1 - f * span))), r = radiusAt(1 - f) * (0.95 + Math.random() * 0.35);
@@ -805,9 +881,11 @@ export function createDragonLook({ scene, renderer, isSmall = () => window.inner
   }
 
   return {
-    build, pose, motion, mouth, warm, bounds,
-    get mesh() { return mesh; }, get ready() { return ready; },
+    build, pose, motion, mouth, throat, warm, bounds,
+    get mesh() { return mesh; }, get inner() { return inner; }, get ready() { return ready; },
+    get rig() { return rig; },
     get spine() { return spine; },                  // { sP, sT, sN } – toạ độ thế giới của lần pose gần nhất
     get info() { return { S_RUN, R_REF, meta }; },
+    get fx() { return uniforms; },
   };
 }

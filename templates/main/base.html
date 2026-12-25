@@ -1,4 +1,4 @@
-{% load static i18n %}
+{% load static i18n localized_links %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}">
 <head>
@@ -14,10 +14,12 @@
   {# Kim Long: Noto Serif Display (tiêu đề – serif tương phản cao, nét thanh bắt ánh vàng, có nghiêng thật) + Be Vietnam Pro (chữ thường) – cả hai đủ dấu tiếng Việt #}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400..700;1,400..700&display=swap" />
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261216f" />
+  {# Google Fonts không trả lời thì trình duyệt để trang trắng tới khi có. Chờ tối đa 2 giây rồi hiện trang bằng font dự phòng; font tới sau thì tự thay vào #}
+  <script>setTimeout(function(){var l=document.getElementById('kl-fonts');if(l&&!l.sheet){l.onload=function(){l.media='all'};l.media='print'}},2000)</script>
+  <link id="kl-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400..700;1,400..700&display=swap" />
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261224g" />
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20261211h" />
-  <link rel="stylesheet" href="{% static 'css/kimlong.css' %}?v=20261217a" />
+  <link rel="stylesheet" href="{% static 'css/kimlong.css' %}?v=20261224c" />
   {# "Lộc theo bạn": navbar đã được rồng mạ vàng trong phiên này thì giữ ánh vàng ngay từ lúc vẽ trang (kimlong-bless.js) #}
   <script>try{if(sessionStorage.getItem('kl-blessed')==='1')document.documentElement.classList.add('kl-blessed')}catch(e){}</script>
   {% block extra_css %}{% endblock %}
@@ -40,13 +42,13 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
       <span>{{ site_settings.hotline|default:"1900 545517" }}</span>
     </a>
-    <a href="{{ site_settings.zalo_url|default:'/lien-he/' }}" class="kl-quick__btn" {% if site_settings.zalo_url %}target="_blank" rel="noopener"{% endif %}>Zalo</a>
+    <a href="{{ site_settings.zalo_url|default:'/lien-he/'|localize_url }}" class="kl-quick__btn" {% if site_settings.zalo_url %}target="_blank" rel="noopener"{% endif %}>Zalo</a>
   </nav>
 
   {% include "blocks/footer.html" %}
   <script src="{% static 'js/ui3d.js' %}?v=20261217"></script>
-  <script src="{% static 'js/kimlong.js' %}?v=20261216d" defer></script>
-  <script src="{% static 'js/kimlong-bless.js' %}?v=20261216f" defer></script>
+  <script src="{% static 'js/kimlong.js' %}?v=20261224g" defer></script>
+  <script src="{% static 'js/kimlong-bless.js' %}?v=20261224g" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

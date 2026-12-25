@@ -16,7 +16,6 @@
   --kl-gold-deep: #b8862c;    /* vàng đồng – viền ánh vàng, hạt kim tuyến nổi trên nền ngà */
   --kl-gold-cream: #fff6dc;   /* lõi ánh vàng trên chữ đã vàng sẵn (chữ dát vàng, ngọc) */
   --kl-gold-lit: #d9a944;     /* vàng rực nhất vẫn đọc được trên nền ngà – lõi vệt sáng quét qua chữ navy */
-  --kl-gilt-leaf: linear-gradient(100deg, #6f5214 0%, #a47b2a 24%, #d9a944 42%, #e8bd57 50%, #d9a944 58%, #a47b2a 78%, #b8862c 100%); /* lá vàng khi chữ được phun tới (không có tông kem: chữ không bị "mất" trên nền ngà) */
   /* vàng ròng cho chữ hiển thị cỡ lớn trên nền ngà (tiêu đề sau khi rồng phun): dải sáng hẹp ở giữa thân chữ, phần lớn là
      vàng đậm nên vẫn ≥ 3:1 với nền (chữ lớn); bản "lit" sáng hơn cho hai chữ dát vàng sẵn */
   --kl-gold-metal: linear-gradient(180deg, #6f5214 0%, #8a6420 16%, #b8862c 30%, #dcb055 40%, #efcf82 45%, #c99a3e 53%, #8a6420 67%, #6f5214 82%, #8f6a22 93%, #a47b2a 100%);
@@ -24,9 +23,17 @@
   --kl-platinum: #e6e4df;     /* bạch kim */
   --kl-platinum-2: #c3c6cc;
   --kl-metal: linear-gradient(100deg, #8a6a24 0%, #f3dc9a 22%, #c9a04a 40%, #fff6dc 52%, #b8913e 66%, #e9e6e0 84%, #9a7a33 100%);
+  /* Sơn mài thếp vàng – chất liệu chung của thanh menu, bảng xổ xuống, ngăn Menu và hai nút nổi sau khi rồng phun */
+  --kl-lacquer: linear-gradient(180deg, #17346a 0%, #0f2550 22%, #0a1a38 62%, #081530 100%);
+  --kl-leaf-text: linear-gradient(180deg, #fffaf0 6%, #fbe7b0 30%, #f1cf7a 48%, #d9a944 64%, #f3d68c 88%);   /* chữ vàng lá dập nổi trên nền sơn mài */
+  --kl-leaf-cream: #efe4c8;   /* chữ phụ trên nền sơn mài */
+  --kl-leaf-pill: rgba(150, 106, 28, .55);   /* nền đồng của mục đang rê chuột / trang hiện tại (vàng pha loãng trên navy ngả xám, nên dùng tông đồng) */
+  --kl-gold-bar: linear-gradient(180deg, #fff0c4 0%, #f3d68c 26%, #d9a944 54%, #c08a2c 76%, #e2b551 100%);    /* nút vàng khối đánh bóng */
+  --kl-gold-bar-edge: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -2px 3px rgba(111, 82, 20, .45);
+  --kl-gold-ring: inset 0 0 0 1.5px #d9a944, inset 0 0 0 3px rgba(8, 21, 48, .6), inset 0 0 0 3.8px rgba(241, 213, 143, .4);   /* viền vàng đôi của nút sơn mài */
 
   /* --- Chữ --- */
-  --kl-font-display: "Noto Serif Display", "Noto Serif", Georgia, serif;
+  --kl-font-display: "Noto Serif Display", "Noto Serif", "Palatino Linotype", "Times New Roman", serif;   /* dự phòng: font máy có đủ dấu tiếng Việt (Georgia thì thiếu) */
   --kl-font-text: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
   --kl-step-hero: clamp(3rem, 8.4vw, 8.75rem);
   --kl-step-1: clamp(2.5rem, 5vw, 5rem);

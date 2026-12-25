@@ -1,19 +1,20 @@
 /**
- * Kim Long – "Nhả ngọc phun châu": ánh vàng từ miệng rồng phủ lên thanh điều hướng + tiêu đề hero, và ở lại.
+ * Kim Long – "Nhả ngọc phun châu": lửa vàng của rồng phủ lên tiêu đề hero + thanh menu, và ở lại.
  *
- * Nghe sự kiện 'kl:dragon' của static/js/dragon/engine.js (chỉ có ở trang chủ):
- *   breath                  → luồng sương vàng + kim tuyến bay theo đường cong từ miệng rồng (kimLongDragon.mouth()).
- *                             Navbar: từng mục lần lượt từ phải sang trái, hạt chạm tới đâu mạ vàng tới đó.
- *                             Tiêu đề (vòng 8c – "dát vàng"): hạt dồn về một MÉP SÁNG quét qua tiêu đề từ phía rồng
- *                             (phải → trái); mép sáng đi qua đâu, chữ navy hoá vàng ròng tới đó, lá vàng bong ra lả tả;
- *                             quét xong thì cả tiêu đề bừng sáng một nhịp.
- *   waiting / static / off  → không có màn phun (mở trang khi hero đã khuất, giảm chuyển động, không có WebGL):
- *                             mạ vàng ngay.
+ * Vòng 9. Lửa, tia, lá vàng do static/js/dragon/breath.js vẽ (WebGL); file này chỉ đổi CHỮ và MENU đúng chỗ lửa đang quét,
+ * theo mốc đọc từ kimLongDragon.wave() mỗi khung hình. Nghe sự kiện 'kl:dragon' của static/js/dragon/engine.js:
+ *   charge                  → trời tối dần; tối quá nửa thì chữ trong banner đổi sang ngà (.kl-hero.is-night) để lúc nào cũng đọc rõ.
+ *   breath                  → tiêu đề: lửa đi qua đâu, chữ hoá vàng nóng rồi nguội dần thành vàng ròng tới đó;
+ *                             menu: từ thanh ngà thường → hoành phi sơn mài thếp vàng, lan theo mép lửa từ logo sang nút Menu;
+ *                             bình minh lan tới chữ nào, chữ đó trở lại màu ban ngày; lan tới hai nút nổi (1900, Zalo) thì nút hoá vàng.
+ *   (tab bị ẩn giữa lúc phun: cả rồng lẫn lớp này cùng dừng, hiện lại thì chạy tiếp)
+ *   waiting / static / off  → không có màn phun (mở trang khi hero đã khuất, giảm chuyển động, không có WebGL): phủ vàng ngay.
  * Trạng thái giữ lại (kiểu dáng ở kimlong.css + home-kimlong.css):
- *   html.kl-blessed          navbar – cả phiên, mọi trang ("lộc theo bạn"); base.html đặt sớm từ sessionStorage.
- *   .kl-hero__title.is-blessed  tiêu đề vàng ròng – mỗi lần mở trang chủ, sau khi rồng phun.
- * Chữ tiêu đề tô bằng background-clip: text trên chính chữ nên dấu tiếng Việt luôn đủ; navbar giữ chữ navy + lớp phủ
- * .kl-glint. Lớp hạt là một canvas 2D cố định phủ màn hình, chỉ tồn tại trong ~3 giây phun rồi bị gỡ.
+ *   html.kl-blessed             menu – cả phiên, mọi trang ("lộc theo bạn"); base.html đặt sớm từ sessionStorage. Riêng trang chủ
+ *                               khi rồng sắp diễn thì menu bắt đầu ở dạng thường (html.kl-show), phun xong mới hoá vàng.
+ *   .kl-hero__title.is-blessed  tiêu đề vàng ròng.
+ * Sau khi phun: glitter() rắc kim tuyến lấp lánh lên đúng nét chữ và viền vàng (canvas 2D nhỏ, 30 khung/giây, chỉ chạy khi nhìn
+ * thấy), sáng rộ lên ở chỗ vệt sáng đang lướt qua.
  */
 (function () {
   'use strict';
@@ -21,11 +22,12 @@
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var header = document.querySelector('[data-kl-header]');
   var title = document.querySelector('.kl-hero__title');
+  var hero = document.querySelector('[data-dragon-hero]');
   var KEY = 'kl-blessed';
-  var slow = 1;                                       // gỡ lỗi (?kl-debug): __klBless.slow = 0.1 để xem chậm màn phun
 
   function remember() { try { window.sessionStorage.setItem(KEY, '1'); } catch (e) { /* chế độ riêng tư: bỏ qua */ } }
   function rand(a, b) { return a + Math.random() * (b - a); }
+  function clamp01(x) { return x < 0 ? 0 : x > 1 ? 1 : x; }
 
   /* ---------------------------------------------------------------- mục tiêu */
   // Tiêu đề: kimlong.js đã tách từng chữ (.kl-split-word > span) và dát vàng 2 chữ cuối (em.kl-gilt). Mỗi chữ có một
@@ -40,41 +42,30 @@
     });
     if (!words.length) { title._klPaint = title; title.classList.add('kl-paint'); words.push(title); }   // không tách chữ (giảm chuyển động)
   }
-  function isWord(el) { return words.indexOf(el) >= 0; }
-  // chữ đã dát xong: vàng ròng, giữ nguyên
-  function goldWord(w) {
+  function goldWord(w, hot) {                       // chữ đã dát xong: vàng ròng, giữ nguyên (hot: còn nóng, nguội dần)
     var p = w._klPaint || w;
     p.classList.remove('is-wiping');
     p.style.removeProperty('--kl-gild');
+    if (hot && !p.classList.contains('is-gold')) { p.classList.add('is-hot'); setTimeout(function () { p.classList.remove('is-hot'); }, 2300); }
     p.classList.add('is-gold');
   }
   function navTargets() {
     if (!header) return [];
-    var list = [];
-    var add = function (el) { if (el) list.push(el); };
+    var list = [], add = function (el) { if (el) list.push(el); };
     add(header.querySelector('.kl-header__brand'));
-    [].forEach.call(header.querySelectorAll('.kl-nav__item:not(.is-overflow):not([hidden]) .kl-nav__link > .kl-nav__text'), add);
+    [].forEach.call(header.querySelectorAll('.kl-nav__item:not(.is-overflow):not([hidden]) .kl-nav__link'), add);
+    add(header.querySelector('.kl-lang'));
     add(header.querySelector('.kl-header__hotline'));
     add(header.querySelector('.kl-header__menu-btn'));
     return list;
   }
-  function visible(r) { return r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < window.innerHeight; }
-  // vị trí ngang (0 trái → 1 phải) cho nhịp vệt sáng định kỳ: sáng từ phía rồng (phải) lan sang trái
+  // vị trí ngang (0 trái → 1 phải) cho nhịp vệt sáng định kỳ: lan từ phía rồng (phải) sang trái
   function setWX(el, r) {
     r = r || el.getBoundingClientRect();
-    el.style.setProperty('--kl-wx', Math.max(0, Math.min(1, (r.left + r.width / 2) / Math.max(1, window.innerWidth))).toFixed(3));
-  }
-
-  /* ---------------------------------------------------------------- mạ vàng */
-  function flash(el) {
-    el.classList.remove('is-arriving');
-    void el.offsetWidth;                                   // khởi động lại hoạt ảnh lóe sáng
-    el.classList.add('is-arriving');
-    clearTimeout(el._klArrive);
-    el._klArrive = setTimeout(function () { el.classList.remove('is-arriving'); }, 1900);
+    el.style.setProperty('--kl-wx', clamp01((r.left + r.width / 2) / Math.max(1, window.innerWidth)).toFixed(3));
   }
   function openWord(el) {
-    // khung che của hiệu ứng chữ trồi lên (overflow: hidden) cắt mất quầng sáng + sao lấp lánh → chỉ mở khi chữ đã trồi xong
+    // khung che của hiệu ứng chữ trồi lên (overflow: hidden) cắt mất quầng sáng → chỉ mở khi chữ đã trồi xong
     // (trang tải xong và GSAP không còn tween nào đang chờ / đang chạy trên chữ này)
     var box = el.parentElement;
     if (!box || !box.classList.contains('kl-split-word') || box.classList.contains('is-open')) return;
@@ -85,57 +76,42 @@
       if (!busy || ++tries > 60) box.classList.add('is-open'); else setTimeout(check, 200);
     })();
   }
-  function gild(el, withFlash) {
-    if (!el) return;
-    setWX(el);
-    el.classList.add('is-gilded');
-    if (isWord(el)) { openWord(el); goldWord(el); return; }
-    if (withFlash && !reduce) flash(el);
+
+  /* ---------------------------------------------------------------- trời tối / trời sáng (màu chữ trong banner) */
+  var nightEls = hero ? [].slice.call(hero.querySelectorAll('.kl-hero__title, .kl-hero__lead, .kl-hero__actions .kl-link, .kl-chooser__q, .kl-hero__cue')) : [];
+  function night(on) {
+    if (!hero) return;
+    cancelAnimationFrame(dusk);
+    hero.classList.toggle('is-night', !!on);
+    nightEls.forEach(function (el) { el.classList.remove('is-day'); });
   }
+  // Chữ navy và chữ ngà rõ ngang nhau khi trời tối cỡ 0,6. Đổi màu đúng lúc đó; đổi sớm hơn thì chữ ngà chìm vào nền ngà.
+  var dusk = 0;
+  function nightfall() {
+    var d = window.kimLongDragon;
+    cancelAnimationFrame(dusk);
+    if (!d || !d.night || d.night() >= 0.6) night(true);
+    else if (d.phase === 'charge') dusk = requestAnimationFrame(nightfall);
+  }
+
+  /* ---------------------------------------------------------------- phủ vàng xong */
   var blessed = false;
-  function blessAll(withFlash) {
-    words.forEach(function (w) { gild(w, withFlash); });
-    navTargets().forEach(function (el) { gild(el, withFlash); });
+  function blessAll(hot) {
+    words.forEach(function (w) { setWX(w._klPaint || w); w.classList.add('is-gilded'); openWord(w); goldWord(w, hot); });
+    navTargets().forEach(function (el) { setWX(el); el.classList.add('is-gilded'); });
+    if (header) { header.classList.remove('is-lacquering'); header.style.removeProperty('--kl-lac'); }
     root.classList.add('kl-blessed');
+    root.classList.remove('kl-show');
     if (title) { title.classList.remove('is-gilding'); title.classList.add('is-blessed'); }
     remember();
-    if (!blessed) { blessed = true; twinkles(); motes(); }
+    if (!blessed) { blessed = true; motes(); glitters(); }
     document.dispatchEvent(new CustomEvent('kl:blessed'));
   }
 
-  /* ---------------------------------------------------------------- sao lấp lánh ở lại (thưa, chậm) */
-  var twinkleEls = [];
-  function twinkles() {
-    if (reduce) return;
-    twinkleEls.forEach(function (t) { t.remove(); });
-    twinkleEls = [];
-    var hosts = [];
-    if (title && title.classList.contains('is-blessed')) hosts = hosts.concat(pick(words.filter(function (w) { return w.classList.contains('kl-bless-word'); }), 6));
-    if (root.classList.contains('kl-blessed') && header) {
-      hosts = hosts.concat(pick([].slice.call(header.querySelectorAll('.kl-nav__item:not(.is-overflow) .kl-nav__text')), 4));
-    }
-    hosts.forEach(function (host, i) {
-      var t = document.createElement('i');
-      t.className = 'kl-twinkle';
-      t.setAttribute('aria-hidden', 'true');
-      t.style.left = rand(12, 88).toFixed(1) + '%';
-      t.style.top = rand(-8, 34).toFixed(1) + '%';
-      t.style.setProperty('--kl-tw-s', rand(0.65, 1.25).toFixed(2));
-      t.style.setProperty('--kl-tw-t', rand(4.2, 7.4).toFixed(2) + 's');
-      t.style.setProperty('--kl-tw-d', (i * 0.83 + rand(0, 1.2)).toFixed(2) + 's');
-      host.appendChild(t);
-      twinkleEls.push(t);
-    });
-  }
-  function pick(arr, n) {
-    var a = arr.slice(), out = [];
-    while (a.length && out.length < n) out.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]);
-    return out;
-  }
   // bụi vàng bay lên chậm từ tiêu đề đã dát (CSS lặp vô hạn, không tốn JS)
   function motes() {
     if (reduce || !title || title.querySelector('.kl-mote')) return;
-    var n = window.innerWidth < 720 ? 6 : 11;
+    var n = window.innerWidth < 720 ? 6 : 12;
     for (var i = 0; i < n; i++) {
       var m = document.createElement('i');
       m.className = 'kl-mote';
@@ -151,399 +127,236 @@
     }
   }
 
-  // Trang khác trong cùng phiên: navbar đã mạ vàng từ <head> → thêm nhịp vệt sáng theo vị trí + sao lấp lánh
+  // Trang khác trong cùng phiên: menu đã thếp vàng từ <head> → thêm nhịp vệt sáng theo vị trí + kim tuyến
   function primeHeader() {
     if (!header || !root.classList.contains('kl-blessed')) return;
     navTargets().forEach(function (el) { setWX(el); el.classList.add('is-gilded'); });
-    if (!title) twinkles();
+    if (!title) glitters();
   }
-  primeHeader();
   var rz = 0;
   window.addEventListener('resize', function () {
     clearTimeout(rz);
     rz = setTimeout(function () {
-      navTargets().forEach(function (el) { if (el.classList.contains('is-gilded')) setWX(el); });
-      words.forEach(function (el) { if (el.classList.contains('is-gilded')) setWX(el); });
+      navTargets().forEach(function (el) { if (root.classList.contains('kl-blessed')) { el.classList.add('is-gilded'); setWX(el); } });
+      words.forEach(function (el) { if (el.classList.contains('is-gilded')) setWX(el._klPaint || el); });
     }, 160);
   });
 
-  /* ---------------------------------------------------------------- luồng kim tuyến (canvas 2D tạm thời) */
+  /* ---------------------------------------------------------------- kim tuyến lấp lánh trên nét chữ và viền vàng
+     Mỗi vùng (tiêu đề, menu) một canvas nhỏ. Hạt li ti nhấp nháy + vài ngôi sao tia dài; điểm sáng chọn ngay trên nét chữ
+     (tô lại chữ vào canvas ẩn rồi lấy mẫu điểm ảnh), nên trông như chính mặt vàng đang bắt sáng. */
   function sprite(size, draw) {
-    var c = document.createElement('canvas');
-    c.width = c.height = size;
-    draw(c.getContext('2d'), size / 2);
-    return c;
+    var c = document.createElement('canvas'); c.width = c.height = size;
+    draw(c.getContext('2d'), size / 2); return c;
   }
-  var DOT, STAR, MIST;
-  function sprites() {
-    if (DOT) return;
-    // Nền trang là ngà sáng: dùng vàng đậm ở rìa + lõi kem (hoà trộn thường) thì hạt mới nổi, không chìm như ánh sáng cộng.
-    DOT = sprite(64, function (g, h) {
-      var r = g.createRadialGradient(h, h, 0, h, h, h);
-      r.addColorStop(0, 'rgba(255,251,238,1)'); r.addColorStop(0.22, 'rgba(250,228,160,1)');
-      r.addColorStop(0.45, 'rgba(216,168,72,0.75)'); r.addColorStop(0.7, 'rgba(184,134,44,0.22)'); r.addColorStop(1, 'rgba(184,134,44,0)');
+  // sao tia mảnh: tia dài thon + tia chéo ngắn + lõi trắng + quầng. ray: màu tia (nền ngà cần vàng đậm mới thấy, nền sơn mài thì kem)
+  function starSprite(ray, halo) {
+    return sprite(192, function (g, h) {
+      var r = g.createRadialGradient(h, h, 0, h, h, h * 0.42);
+      r.addColorStop(0, halo[0]); r.addColorStop(0.35, halo[1]); r.addColorStop(1, halo[2]);
       g.fillStyle = r; g.fillRect(0, 0, h * 2, h * 2);
-    });
-    STAR = sprite(64, function (g, h) {
-      var r = g.createRadialGradient(h, h, 0, h, h, h * 0.5);
-      r.addColorStop(0, 'rgba(255,251,238,1)'); r.addColorStop(0.4, 'rgba(240,206,120,0.9)'); r.addColorStop(1, 'rgba(201,150,52,0)');
-      g.fillStyle = r; g.fillRect(0, 0, h * 2, h * 2);
-      g.fillStyle = 'rgba(214,162,62,0.95)';
-      [[1, 0], [0, 1]].forEach(function (d) {
-        g.beginPath();
-        g.moveTo(h - d[0] * h, h - d[1] * h); g.lineTo(h + d[1] * 2.4, h + d[0] * 2.4);
-        g.lineTo(h + d[0] * h, h + d[1] * h); g.lineTo(h - d[1] * 2.4, h - d[0] * 2.4);
-        g.closePath(); g.fill();
-      });
-      g.fillStyle = 'rgba(255,248,228,1)';
-      g.beginPath(); g.arc(h, h, 2.6, 0, Math.PI * 2); g.fill();
-    });
-    MIST = sprite(128, function (g, h) {
-      var r = g.createRadialGradient(h, h, 0, h, h, h);
-      r.addColorStop(0, 'rgba(236,196,104,0.55)'); r.addColorStop(0.45, 'rgba(226,182,86,0.24)'); r.addColorStop(1, 'rgba(214,168,72,0)');
-      g.fillStyle = r; g.fillRect(0, 0, h * 2, h * 2);
-    });
-  }
-
-  var running = null;
-  function stream(durationMs) {
-    var dragon = window.kimLongDragon;
-    var m0 = dragon && dragon.mouth && dragon.mouth();
-    if (reduce || !m0 || !m0.visible) { blessAll(true); return; }
-    if (running) running.finish();
-    sprites();
-
-    var small = window.innerWidth < 720;
-    var dur = Math.max(0.9, Math.min(2.2, (durationMs || 1400) / 1000));
-    var spread = dur * 0.68;                          // navbar: khoảng thời gian các mục lần lượt bắt đầu nhận hạt
-    var parts = [], sparks = [], plume = [], flakes = [], targets = [];
-    var mouth = { x: m0.x, y: m0.y, dx: m0.dirX || -1, dy: m0.dirY || 0 };
-    function jit() { return [rand(-1, 1), rand(-1, 1), rand(-1, 1), rand(-1, 1)]; }
-
-    // navbar: lần lượt từ phải sang trái (phần đang khuất: mạ vàng luôn, không phun tới)
-    var navEls = navTargets();
-    var navList = navEls.map(function (el) { return { el: el, kind: 'nav', r: el.getBoundingClientRect(), hit: false }; })
-      .filter(function (t) { return visible(t.r); })
-      .sort(function (a, b) { return (b.r.left + b.r.width / 2) - (a.r.left + a.r.width / 2); });
-    navEls.forEach(function (el) { if (!navList.some(function (t) { return t.el === el; })) gild(el, false); });
-    navList.forEach(function (t, i) {
-      targets.push(t);
-      var start = 0.12 + (navList.length > 1 ? i / (navList.length - 1) : 0) * spread;
-      var n = Math.round(15 * (small ? 0.6 : 1));
-      for (var k = 0; k < n; k++) {
-        parts.push({ t: t, delay: start + rand(0, 0.42), age: -1, T: rand(0.82, 1.18), type: Math.random() < 0.24 ? 2 : 1,
-          size: rand(1.6, 3.6), spin: rand(-6, 6), tw: rand(0, 6.28), fx: rand(0.06, 0.94), fy: rand(0.2, 0.84), jit: jit() });
-      }
-      for (var q = 0; q < 3; q++) {
-        parts.push({ t: t, delay: start + rand(-0.05, 0.36), age: -1, T: rand(1.0, 1.4), type: 0, size: rand(26, 58) * (small ? 0.7 : 1),
-          fx: rand(0.2, 0.8), fy: rand(0.3, 0.7), jit: jit() });
-      }
-    });
-
-    // tiêu đề: mép sáng quét từ phía rồng (phải → trái); hạt kim tuyến chạm đúng mép sáng lúc nó đi qua
-    var wipe = null;
-    if (title && words.length && title.getBoundingClientRect().height > 0 && visible(title.getBoundingClientRect())) {
-      var wt = words.map(function (w) { return { el: w, kind: 'title', r: (w._klPaint || w).getBoundingClientRect(), hit: false, f: 0 }; });
-      wt.forEach(function (t) { targets.push(t); openWord(t.el); setWX(t.el, t.r); });
-      var span0 = Math.max.apply(null, wt.map(function (t) { return t.r.right; })) - Math.min.apply(null, wt.map(function (t) { return t.r.left; }));
-      wipe = { t0: 0.8, D: Math.max(1.05, Math.min(1.9, span0 / 620)), words: wt, xL: 0, xR: 0, lines: [], done: false, flakeAcc: 0 };
-      title.classList.add('is-gilding');
-      title.classList.toggle('is-regild', blessed);    // diễn lại (bấm vào rồng): chữ đã vàng, mép sáng chỉ lướt qua
-      var N = small ? 64 : 130;
-      for (var i = 0; i < N; i++) {
-        var ta = wipe.t0 + (i + Math.random()) / N * wipe.D, T = Math.min(ta, rand(0.62, 0.9));
-        parts.push({ wipe: true, ta: ta, delay: ta - T, T: T, age: -1, type: Math.random() < 0.28 ? 2 : 1, size: rand(1.8, 4),
-          spin: rand(-6, 6), tw: rand(0, 6.28), fx: 0.5, fy: rand(0.1, 0.9), jit: jit() });
-      }
-      var Mn = small ? 8 : 16;
-      for (var j = 0; j < Mn; j++) {
-        var tb = wipe.t0 + (j + Math.random()) / Mn * wipe.D, Tm = Math.min(tb, rand(0.8, 1.1));
-        parts.push({ wipe: true, ta: tb, delay: tb - Tm, T: Tm, age: -1, type: 0, size: rand(30, 64) * (small ? 0.7 : 1),
-          fx: 0.5, fy: rand(0.3, 0.7), jit: jit() });
-      }
-    } else if (title) words.forEach(function (w) { gild(w, false); });
-    if (!targets.length) { blessAll(true); return; }
-
-    // làn hơi vàng phả ra từ miệng rồng: những cụm sương nở to dần, trôi về phía chữ rồi tan
-    var P = small ? 10 : 16;
-    for (var q2 = 0; q2 < P; q2++) {
-      plume.push({ delay: (q2 / P) * dur * 0.62 + rand(0, 0.08), T: rand(0.95, 1.45), age: -1,
-        s0: rand(12, 22) * (small ? 0.7 : 1), s1: rand(80, 140) * (small ? 0.6 : 1), reach: rand(0.2, 0.4), side: rand(-1, 1) });
-    }
-
-    var cv = document.createElement('canvas');
-    cv.className = 'kl-bless-layer';
-    cv.setAttribute('aria-hidden', 'true');
-    document.body.appendChild(cv);
-    var g = cv.getContext('2d');
-    var dpr = 1, W = 0, H = 0;
-    function size() {
-      dpr = Math.min(2, window.devicePixelRatio || 1);
-      W = window.innerWidth; H = window.innerHeight;
-      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    }
-    size();
-    window.addEventListener('resize', size);
-
-    var clock = 0, last = performance.now(), done = false, raf = 0, bloomAt = -1;
-    var P0 = { x: 0, y: 0 }, P1 = { x: 0, y: 0 }, P2 = { x: 0, y: 0 };
-    function ease(x) { return 1 - Math.pow(1 - x, 3); }   // phun mạnh ở miệng, chậm dần khi đáp xuống chữ
-    function readMouth() {
-      var d = window.kimLongDragon, m = d && d.mouth && d.mouth();
-      if (m && m.visible) { mouth.x = m.x; mouth.y = m.y; mouth.dx = m.dirX; mouth.dy = m.dirY; }
-    }
-    // vị trí mép sáng (toạ độ màn hình) ở thời điểm t: chậm – nhanh – chậm, từ mép phải chữ sang mép trái
-    function frontX(t) {
-      var u = Math.max(0, Math.min(1, (t - wipe.t0) / wipe.D)), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(2 - 2 * u, 2) / 2;
-      return wipe.xR + (wipe.xL - wipe.xR) * e;
-    }
-    function aim(p) {   // hạt của tiêu đề: đích là chỗ mép sáng sẽ đi qua đúng lúc hạt chạm tới
-      var X = frontX(p.ta), c = [];
-      wipe.words.forEach(function (t) { if (X >= t.r.left - 8 && X <= t.r.right + 8) c.push(t); });
-      if (!c.length) {
-        var best = wipe.words[0], bd = Infinity;
-        wipe.words.forEach(function (t) { var d = Math.min(Math.abs(X - t.r.left), Math.abs(X - t.r.right)); if (d < bd) { bd = d; best = t; } });
-        c.push(best);
-      }
-      p.t = c[Math.floor(Math.random() * c.length)];
-      p.fx = (X - p.t.r.left) / Math.max(1, p.t.r.width);
-    }
-    function emit(p) {
-      readMouth();
-      if (p.wipe) aim(p);
-      var r = p.t.r, x3 = r.left + r.width * p.fx, y3 = r.top + r.height * p.fy;
-      var dx = x3 - mouth.x, dy = y3 - mouth.y, L = Math.max(60, Math.hypot(dx, dy));
-      // hướng phun: theo mõm rồng (chiếu lên màn hình); mõm quay thẳng về người xem thì hướng về đích
-      var jx = mouth.dx, jy = mouth.dy, jl = Math.hypot(jx, jy);
-      if (jl < 0.25) { jx = dx / L; jy = dy / L; } else { jx /= jl; jy /= jl; }
-      jx = jx * 0.7 + (dx / L) * 0.3; jy = jy * 0.7 + (dy / L) * 0.3;
-      p.x0 = mouth.x; p.y0 = mouth.y;
-      p.x1 = mouth.x + jx * L * 0.34 + p.jit[0] * L * 0.07;
-      p.y1 = mouth.y + jy * L * 0.34 - L * 0.1 + p.jit[1] * L * 0.07;
-      // chữ tiêu đề: hạt rắc xuống từ phía trên; navbar: hạt bay vút lên từ phía dưới
-      p.ox2 = L * (p.t.kind === 'title' ? 0.1 : 0.16) + p.jit[2] * L * 0.05;
-      p.oy2 = (p.t.kind === 'title' ? -0.24 : 0.17) * L + p.jit[3] * L * 0.05;
-      p.age = 0;
-    }
-    // điểm trên đường cong Bézier bậc 3 ứng với tham số đã làm mượt e; đích đọc lại mỗi khung (cuộn trang vẫn trúng chữ)
-    function bez(p, e, out) {
-      var r = p.t.r, x3 = r.left + r.width * p.fx, y3 = r.top + r.height * p.fy, x2 = x3 + p.ox2, y2 = y3 + p.oy2, v = 1 - e;
-      out.x = v * v * v * p.x0 + 3 * v * v * e * p.x1 + 3 * v * e * e * x2 + e * e * e * x3;
-      out.y = v * v * v * p.y0 + 3 * v * v * e * p.y1 + 3 * v * e * e * y2 + e * e * e * y3;
-      return out;
-    }
-    function burst(x, y, n, big) {
-      for (var i = 0; i < n; i++) {
-        var a = rand(0, Math.PI * 2), s = rand(30, big ? 160 : 80);
-        sparks.push({ x: x, y: y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 20, life: rand(0.35, 0.75), age: 0, size: rand(0.9, 2.2) });
-      }
-    }
-    // lá vàng bong ra ở mép sáng: lật, xoay, chao rồi rơi chậm
-    var LEAF = ['#8a6420', '#a47b2a', '#c99a3e', '#dcb055', '#efcf82', '#fbe7b0'];
-    function flake(x, y) {
-      flakes.push({ x: x, y: y, vx: rand(20, 150), vy: rand(-170, -30), a: rand(0, 6.28), va: rand(-6, 6), fl: rand(0, 6.28), vf: rand(5, 13),
-        s: rand(3.2, 7.5) * (small ? 0.8 : 1), life: rand(1.1, 2.1), age: 0, sway: rand(14, 34) });
-    }
-    function measure() {
-      targets.forEach(function (t) { t.r = (t.kind === 'title' && t.el._klPaint ? t.el._klPaint : t.el).getBoundingClientRect(); });
-      if (!wipe) return;
-      var l = Infinity, r = -Infinity, rows = [];
-      wipe.words.forEach(function (t) {
-        l = Math.min(l, t.r.left); r = Math.max(r, t.r.right);
-        var row = null;
-        for (var i = 0; i < rows.length; i++) if (Math.abs(rows[i].c - (t.r.top + t.r.height / 2)) < t.r.height * 0.4) { row = rows[i]; break; }
-        if (!row) rows.push(row = { c: t.r.top + t.r.height / 2, t: t.r.top, b: t.r.bottom, l: t.r.left, r: t.r.right });
-        row.t = Math.min(row.t, t.r.top); row.b = Math.max(row.b, t.r.bottom); row.l = Math.min(row.l, t.r.left); row.r = Math.max(row.r, t.r.right);
-      });
-      wipe.xL = l - 12; wipe.xR = r + 12; wipe.lines = rows;
-    }
-    function finishWipe() {
-      if (!wipe || wipe.done) return;
-      wipe.done = true;
-      words.forEach(function (w) { w.classList.add('is-gilded'); goldWord(w); });
-      title.classList.remove('is-gilding', 'is-regild');
-      title.classList.add('is-blessed', 'is-bloom');
-      setTimeout(function () { title.classList.remove('is-bloom'); }, 2100);
-      bloomAt = clock;
-      var pearl = title.querySelector('.kl-pearl');
-      if (pearl) { var pr = pearl.getBoundingClientRect(); burst(pr.left + pr.width / 2, pr.top + pr.height / 2, small ? 10 : 18, true); }
-    }
-    function drawWipe(dt) {
-      if (!wipe) return 0;
-      var X = frontX(clock), live = 0;
-      if (!wipe.done) {
-        live = 1;
-        wipe.words.forEach(function (t) {
-          // --kl-gild 0 → 1 đưa mép CSS từ 115% về −15% bề rộng chữ: đổi ngược để mép CSS trùng đúng vị trí mép sáng X
-          var w = Math.max(1, t.r.width), f = Math.max(0, Math.min(1, (t.r.right + 0.15 * w - X) / (1.3 * w)));
-          if (clock < wipe.t0) f = 0;
-          if (f > 0 && !t.hit) {
-            t.hit = true;
-            t.el.classList.add('is-gilded');
-            (t.el._klPaint || t.el).classList.add('is-wiping');
-            burst(t.r.right, t.r.top + t.r.height / 2, small ? 6 : 10, true);
-          }
-          if (t.hit && f !== t.f) {
-            t.f = f;
-            if (f >= 1) goldWord(t.el); else (t.el._klPaint || t.el).style.setProperty('--kl-gild', f.toFixed(3));
-          }
+      var blade = function (len, w, col) {
+        [0, 1, 2, 3].forEach(function (q) {
+          g.save(); g.translate(h, h); g.rotate(q * Math.PI / 2);
+          var l = g.createLinearGradient(0, 0, len, 0); l.addColorStop(0, col[0]); l.addColorStop(0.4, col[1]); l.addColorStop(1, col[2]);
+          g.fillStyle = l; g.beginPath(); g.moveTo(-w, 0); g.quadraticCurveTo(len * 0.12, -w, len, 0); g.quadraticCurveTo(len * 0.12, w, -w, 0); g.fill(); g.restore();
         });
-        if (clock >= wipe.t0) {
-          // quầng sáng theo mép đang dát + lá vàng bong ra
-          wipe.lines.forEach(function (ln) {
-            if (X < ln.l - 30 || X > ln.r + 30) return;
-            var h = (ln.b - ln.t) * 1.5, w = Math.max(60, h * 0.5);
-            g.globalAlpha = 0.42;
-            g.drawImage(MIST, X - w / 2, ln.t - (h - (ln.b - ln.t)) / 2, w, h);
-            g.globalAlpha = 0.9;
-            g.drawImage(DOT, X - 9, ln.t + rand(0.15, 0.85) * (ln.b - ln.t) - 9, 18, 18);
-          });
-          wipe.flakeAcc += dt * (small ? 55 : 110);
-          while (wipe.flakeAcc >= 1) {
-            wipe.flakeAcc -= 1;
-            var lns = wipe.lines.filter(function (ln) { return X >= ln.l - 10 && X <= ln.r + 10; });
-            if (!lns.length) continue;
-            var ln2 = lns[Math.floor(Math.random() * lns.length)];
-            flake(X + rand(-6, 10), ln2.t + rand(0.1, 0.9) * (ln2.b - ln2.t));
-          }
-        }
-        if (clock >= wipe.t0 + wipe.D) finishWipe();
-      }
-      // bừng sáng một nhịp khi dát xong
-      if (bloomAt >= 0) {
-        var u = (clock - bloomAt) / 0.9;
-        if (u < 1) {
-          live = 1;
-          var tr = title.getBoundingClientRect(), cx = (wipe.xL + wipe.xR) / 2, cy = tr.top + tr.height / 2;
-          var bw = (wipe.xR - wipe.xL) * (0.75 + 0.35 * u), bh = tr.height * (1.1 + 0.4 * u);
-          g.globalAlpha = 0.5 * Math.sin(Math.PI * Math.min(1, u * 1.4)) * (1 - u);
-          g.drawImage(MIST, cx - bw / 2, cy - bh / 2, bw, bh);
-        }
-      }
-      // lá vàng
-      for (var i = flakes.length - 1; i >= 0; i--) {
-        var f2 = flakes[i];
-        f2.age += dt;
-        if (f2.age >= f2.life) { flakes.splice(i, 1); continue; }
-        live = 1;
-        f2.vx *= Math.pow(0.18, dt); f2.vy = f2.vy * Math.pow(0.35, dt) + 170 * dt;
-        f2.fl += f2.vf * dt; f2.a += f2.va * dt;
-        f2.x += (f2.vx + Math.sin(f2.fl * 0.5) * f2.sway) * dt; f2.y += f2.vy * dt;
-        var k = 1 - f2.age / f2.life, c = Math.abs(Math.cos(f2.fl)), sx = Math.max(0.12, c);
-        g.globalAlpha = Math.min(1, f2.age * 8) * Math.min(1, k * 2.2);
-        g.fillStyle = LEAF[Math.min(LEAF.length - 1, Math.floor(c * LEAF.length))];
-        g.save(); g.translate(f2.x, f2.y); g.rotate(f2.a); g.scale(sx, 1);
-        g.fillRect(-f2.s / 2, -f2.s * 0.38, f2.s, f2.s * 0.76);
-        g.restore();
-      }
-      return live;
+      };
+      g.save(); g.translate(h, h); g.rotate(Math.PI / 4); g.translate(-h, -h); blade(h * 0.36, h * 0.030, ray); g.restore();
+      blade(h * 0.98, h * 0.058, ray);
+      blade(h * 0.52, h * 0.028, ['rgba(255,255,250,1)', 'rgba(255,252,238,.9)', 'rgba(255,248,224,0)']);
+      var c = g.createRadialGradient(h, h, 0, h, h, h * 0.10); c.addColorStop(0, 'rgba(255,255,252,1)'); c.addColorStop(0.45, 'rgba(255,252,236,.95)'); c.addColorStop(1, 'rgba(255,240,196,0)');
+      g.fillStyle = c; g.fillRect(0, 0, h * 2, h * 2);
+    });
+  }
+  var DAYSTAR, LACSTAR;
+  function clampRoom(room, M) { return Math.max(0, Math.min(M, Math.floor(room))); }
+  function field(host, opt) {
+    var cv = document.createElement('canvas'), g = cv.getContext('2d'), M = opt.margin, ML = 0, MR = 0, W = 0, H = 0, dpr = 1, pts = [], items = [], acc = 0, acc2 = 0, last = 0, seen = true, raf = 0, dead = false;
+    cv.className = 'kl-glitter ' + opt.name; cv.setAttribute('aria-hidden', 'true');
+    host.appendChild(cv);
+    function layout() {
+      // lề hai bên không được thò khỏi mép phải khung nhìn (nếu không trang rộng ra, nút gọi + Zalo trên điện thoại bị đẩy lệch)
+      ML = opt.flush ? 0 : M; MR = opt.flush ? 0 : clampRoom(document.documentElement.clientWidth - host.getBoundingClientRect().right, M);
+      W = host.clientWidth + ML + MR; H = host.clientHeight + 2 * M; dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.cssText = 'left:' + -ML + 'px;top:' + -M + 'px;width:' + W + 'px;height:' + H + 'px';
+      pts = opt.points(W, H, M, ML) || [];
     }
-    function drawPlume(dt) {
-      var alive = 0, cx = 0, cy = 0;
-      targets.forEach(function (t) { cx += t.r.left + t.r.width / 2; cy += t.r.top + t.r.height / 2; });
-      cx /= targets.length; cy /= targets.length;
-      for (var i = 0; i < plume.length; i++) {
-        var f = plume[i];
-        if (f.age < 0) {
-          if (clock < f.delay) { alive++; continue; }
-          readMouth();
-          var dx = cx - mouth.x, dy = cy - mouth.y, L = Math.max(80, Math.hypot(dx, dy));
-          var jx = mouth.dx, jy = mouth.dy, jl = Math.hypot(jx, jy);
-          if (jl < 0.25) { jx = dx / L; jy = dy / L; } else { jx = jx / jl * 0.55 + dx / L * 0.45; jy = jy / jl * 0.55 + dy / L * 0.45; }
-          f.x0 = mouth.x; f.y0 = mouth.y; f.dx = jx * L * f.reach; f.dy = jy * L * f.reach - 24; f.nx = -jy * L * 0.06 * f.side; f.ny = jx * L * 0.06 * f.side;
-          f.age = 0;
-        }
-        if (f.age >= f.T) continue;
-        alive++;
-        f.age += dt;
-        var u = Math.min(1, f.age / f.T), e = ease(u), sz = f.s0 + (f.s1 - f.s0) * e;
-        g.globalAlpha = 0.46 * Math.min(1, u * 6) * Math.pow(1 - u, 1.5);
-        g.drawImage(MIST, f.x0 + f.dx * e + f.nx * u - sz, f.y0 + f.dy * e + f.ny * u - sz, sz * 2, sz * 2);
-      }
-      return alive;
+    function near(x) {                               // một điểm trên nét chữ gần cột x (vệt sáng đang đi qua)
+      for (var i = 0; i < 14; i++) { var p = pts[Math.floor(Math.random() * pts.length)]; if (p && Math.abs(p[0] - x) < 26) return p; }
+      return null;
+    }
+    function add(p, big, k) {
+      if (!p || items.length > 120) return;
+      items.push({ x: p[0], y: p[1], big: big, age: 0, life: big ? rand(0.8, 1.5) : rand(0.28, 0.75), s: (big ? rand(0.5, 1) * opt.star : rand(1.1, 2.5) * opt.dot) * (k || 1), r: rand(-0.3, 0.3), vr: rand(-0.35, 0.35) });
     }
     function frame(now) {
-      if (done) return;
-      var dt = Math.min(0.1, (now - last) / 1000) * slow; last = now; clock += dt;   // máy yếu (~10 khung/giây) vẫn đúng nhịp
-      measure();
-      g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      g.clearRect(0, 0, W, H);
-      g.lineCap = 'round';
-      g.strokeStyle = '#c38f2e';
-      var alive = drawPlume(dt);
-      for (var pass = 0; pass < 2; pass++) {          // sương trước (dưới), kim tuyến sau (trên)
-        for (var i = 0; i < parts.length; i++) {
-          var p = parts[i];
-          if ((pass === 0) !== (p.type === 0)) continue;
-          if (p.age < 0) { if (clock < p.delay) { alive++; continue; } emit(p); }
-          if (p.age >= p.T) continue;
-          alive++;
-          p.age += dt;
-          var u = Math.min(1, p.age / p.T), c = bez(p, ease(u), P0);
-          if (p.type === 0) {
-            g.globalAlpha = 0.55 * Math.min(1, u * 5) * (1 - u * u);
-            g.drawImage(MIST, c.x - p.size, c.y - p.size, p.size * 2, p.size * 2);
-          } else {
-            var tw = 0.65 + 0.35 * Math.sin(clock * 18 + p.tw);
-            var a = Math.min(1, u * 8) * (u > 0.92 ? (1 - u) / 0.08 : 1) * tw;
-            // đuôi sao chổi thon dần: hai đoạn, đoạn xa mảnh và nhạt hơn
-            var b1 = bez(p, ease(Math.max(0, u - 0.018)), P1), b2 = bez(p, ease(Math.max(0, u - 0.04)), P2);
-            g.globalAlpha = a * 0.28; g.lineWidth = p.size * 0.45;
-            g.beginPath(); g.moveTo(b2.x, b2.y); g.lineTo(b1.x, b1.y); g.stroke();
-            g.globalAlpha = a * 0.6; g.lineWidth = p.size * 0.85;
-            g.beginPath(); g.moveTo(b1.x, b1.y); g.lineTo(c.x, c.y); g.stroke();
-            g.globalAlpha = a;
-            if (p.type === 2) {
-              var s = p.size * 8;
-              g.save(); g.translate(c.x, c.y); g.rotate(p.spin * clock); g.drawImage(STAR, -s / 2, -s / 2, s, s); g.restore();
-            } else {
-              var d = p.size * 5.5;
-              g.drawImage(DOT, c.x - d / 2, c.y - d / 2, d, d);
-            }
-          }
-          if (p.age >= p.T && p.type !== 0) {
-            if (p.wipe) { if (Math.random() < 0.35) burst(c.x, c.y, 2, false); }
-            else if (!p.t.hit) { p.t.hit = true; gild(p.t.el, true); burst(c.x, c.y, small ? 7 : 12, true); }
-            else if (Math.random() < 0.5) burst(c.x, c.y, 2, false);
-          }
+      raf = 0; if (dead) return;
+      if (seen && !document.hidden) raf = requestAnimationFrame(frame);
+      if (window.kimLongBeat ? !window.kimLongBeat(now) : now - last < 30) return;     // 30 lần/giây, chung nhịp với rồng (kimlong.js)
+      var dt = Math.min(0.1, (now - last) / 1000); last = now;
+      if (!pts.length) return;
+      for (acc += opt.rate * dt; acc >= 1; acc--) add(pts[Math.floor(Math.random() * pts.length)], false);
+      for (acc2 += opt.stars * dt; acc2 >= 1; acc2--) add(pts[Math.floor(Math.random() * pts.length)], true);
+      var xs = opt.sheen ? opt.sheen(ML) : null;      // chỗ vệt sáng đang lướt: rộ thêm kim tuyến
+      if (xs) for (var q = 0; q < xs.length; q++) { for (var c = 0; c < 2; c++) add(near(xs[q]), false, 1.25); if (Math.random() < 0.16) add(near(xs[q]), true, 0.85); }
+      g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+      for (var i = items.length - 1; i >= 0; i--) {
+        var t = items[i]; t.age += dt; var u = t.age / t.life;
+        if (u >= 1) { items.splice(i, 1); continue; }
+        var b = u < 0.3 ? u / 0.3 : Math.pow(1 - (u - 0.3) / 0.7, 1.4);
+        if (t.big) {
+          var s = t.s * (0.4 + 0.6 * b);
+          g.globalAlpha = Math.min(1, b * 1.15); g.save(); g.translate(t.x, t.y); g.rotate(t.r + t.vr * t.age); g.drawImage(opt.img(), -s, -s, 2 * s, 2 * s); g.restore();
+        } else {
+          g.globalAlpha = b; g.fillStyle = opt.speck;
+          g.beginPath(); g.moveTo(t.x, t.y - t.s * 1.5); g.lineTo(t.x + t.s * 0.55, t.y); g.lineTo(t.x, t.y + t.s * 1.5); g.lineTo(t.x - t.s * 0.55, t.y); g.fill();
+          g.beginPath(); g.moveTo(t.x - t.s * 1.5, t.y); g.lineTo(t.x, t.y + t.s * 0.55); g.lineTo(t.x + t.s * 1.5, t.y); g.lineTo(t.x, t.y - t.s * 0.55); g.fill();
         }
       }
-      alive += drawWipe(dt);
-      for (var j = sparks.length - 1; j >= 0; j--) {
-        var sp = sparks[j];
-        sp.age += dt;
-        if (sp.age >= sp.life) { sparks.splice(j, 1); continue; }
-        alive++;
-        sp.vx *= Math.pow(0.04, dt); sp.vy = sp.vy * Math.pow(0.04, dt) + 40 * dt;
-        sp.x += sp.vx * dt; sp.y += sp.vy * dt;
-        var kk = 1 - sp.age / sp.life, dd = sp.size * 5 * (0.6 + 0.4 * kk);
-        g.globalAlpha = kk;
-        g.drawImage(DOT, sp.x - dd / 2, sp.y - dd / 2, dd, dd);
-      }
       g.globalAlpha = 1;
-      if (!alive && clock > 0.3) { finish(); return; }
+    }
+    function wake() { if (!raf && seen && !dead && !document.hidden) { last = performance.now(); raf = requestAnimationFrame(frame); } }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; wake(); }).observe(cv);
+    document.addEventListener('visibilitychange', wake);
+    var t = 0, again = function () { clearTimeout(t); t = setTimeout(layout, 220); };
+    window.addEventListener('resize', again);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', again);     // font web về sau: chữ đổi bề rộng, rải lại cho trúng nét
+    layout(); wake();
+    return { layout: layout, burst: function (n) { for (var i = 0; i < n; i++) add(pts[Math.floor(Math.random() * pts.length)], i % 5 === 0); } };
+  }
+  // tô chữ vào canvas ẩn, trả về các điểm nằm trên nét chữ (toạ độ trong canvas kim tuyến)
+  function inkPoints(els, W, H, box, M, want, ML) {
+    var c = document.createElement('canvas'), k = 0.5; c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+    var g = c.getContext('2d', { willReadFrequently: true }); g.scale(k, k); g.fillStyle = '#000'; g.textBaseline = 'alphabetic';
+    els.forEach(function (el) {
+      var cs = getComputedStyle(el), r = el.getBoundingClientRect(), txt = (el.childNodes[0] && el.childNodes[0].nodeType === 3 ? el.childNodes[0].data : el.textContent).trim();
+      if (!r.width || !txt) return;
+      g.font = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily;
+      if ('letterSpacing' in g) g.letterSpacing = cs.letterSpacing === 'normal' ? '0px' : cs.letterSpacing;
+      var m = g.measureText(txt), asc = m.fontBoundingBoxAscent || r.height * 0.8, dsc = m.fontBoundingBoxDescent || r.height * 0.2, pt = parseFloat(cs.paddingTop) || 0, pb = parseFloat(cs.paddingBottom) || 0;
+      g.fillText(txt, r.left - box.left + ML + (parseFloat(cs.paddingLeft) || 0), r.top - box.top + M + pt + (r.height - pt - pb - asc - dsc) / 2 + asc);
+    });
+    var d = g.getImageData(0, 0, c.width, c.height).data, out = [], tries = want * 60;
+    while (out.length < want && tries-- > 0) {
+      var x = Math.floor(Math.random() * c.width), y = Math.floor(Math.random() * c.height);
+      if (d[4 * (y * c.width + x) + 3] > 140) out.push([x / k, y / k]);
+    }
+    return out;
+  }
+  // vệt sáng CSS (hoạt ảnh tên name) đang ở đâu trên từng phần tử → toạ độ x trong canvas kim tuyến
+  function sheenAt(els, name, share, ease, box, M) {
+    var out = [];
+    els.forEach(function (el) {
+      var an = el.getAnimations ? el.getAnimations().filter(function (a) { return a.animationName === name; })[0] : null;
+      if (!an || an.currentTime === null) return;
+      var tm = an.effect.getComputedTiming(), p = tm.progress;
+      if (p === null || p <= 0 || p >= share) return;
+      var r = el.getBoundingClientRect(), e = ease(p / share);
+      out.push(r.left - box.left + M + r.width * (1.25 - 1.5 * e));       // vệt sáng đi từ phải sang trái
+    });
+    return out;
+  }
+  function inOut(x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; }
+  var fields = {};
+  function glitters() {
+    if (reduce || !window.requestAnimationFrame) return;
+    DAYSTAR = DAYSTAR || starSprite(['rgba(236,184,78,1)', 'rgba(224,168,60,.85)', 'rgba(214,156,50,0)'], ['rgba(255,240,196,.95)', 'rgba(240,196,96,.42)', 'rgba(226,176,72,0)']);
+    LACSTAR = LACSTAR || starSprite(['rgba(255,240,200,1)', 'rgba(255,222,150,.8)', 'rgba(246,206,120,0)'], ['rgba(255,246,218,.95)', 'rgba(255,214,128,.40)', 'rgba(240,190,90,0)']);
+    var phone = window.innerWidth < 720;
+    if (title && !fields.title) {
+      var paints = words.map(function (w) { return w._klPaint || w; });
+      fields.title = field(title, { name: 'kl-glitter--title', margin: 56, rate: phone ? 14 : 38, stars: phone ? 1.6 : 3.4, star: phone ? 30 : 54, dot: phone ? 1 : 1.45, speck: '#fffbe9', img: function () { return DAYSTAR; },
+        points: function (W, H, M, ML) { return inkPoints(paints, W, H, title.getBoundingClientRect(), M, 900, ML); },
+        sheen: function (M) { return sheenAt(paints, 'kl-title-sheen', 0.24, inOut, title.getBoundingClientRect(), M); } });
+    }
+    if (header && !fields.header) {
+      fields.header = field(header, { name: 'kl-glitter--header', margin: 18, flush: true, rate: phone ? 9 : 26, stars: phone ? 1.1 : 2.6, star: phone ? 18 : 27, dot: 0.95, speck: '#fff7dc', img: function () { return LACSTAR; },
+        points: function (W, H, M, ML) {
+          var box = header.getBoundingClientRect(), txt = [].slice.call(header.querySelectorAll('.kl-nav__item:not(.is-overflow):not([hidden]) .kl-nav__text')).filter(function (e) { return e.offsetWidth; }), out = inkPoints(txt, W, H, box, M, 220, ML);
+          for (var i = 0; i < 170; i++) out.push([rand(0, W), H - M + rand(-3, 7)]);                       // viền vảy vàng dưới thanh menu
+          ['.kl-header__brand', '.kl-header__hotline', '.kl-header__menu-btn'].forEach(function (s) {
+            var el = header.querySelector(s), r = el && el.getBoundingClientRect(); if (!r || !r.width) return;
+            for (var j = 0; j < 26; j++) out.push([r.left - box.left + ML + rand(0.04, 0.96) * r.width, r.top - box.top + M + rand(0.12, 0.88) * r.height]);
+          });
+          return out;
+        } });
+    }
+  }
+
+  /* ---------------------------------------------------------------- màn phun: đi theo mép lửa */
+  var running = null;
+  function follow(durationMs) {
+    var d = window.kimLongDragon;
+    if (reduce || !d || !d.wave || !d.wave()) { night(false); blessAll(true); return; }
+    if (running) running.finish();
+    var again = blessed, done = false, raf = 0, nav = navTargets(), dock = [].slice.call(document.querySelectorAll('.kl-quick__btn'));
+    var paint = words.map(function (w) { setWX(w._klPaint || w); return { el: w, p: w._klPaint || w, f: -1 }; });
+    if (title) { title.classList.add('is-gilding'); title.classList.toggle('is-regild', again); }     // diễn lại: chữ đã vàng, lửa chỉ lướt qua
+    if (header && !again) header.classList.add('is-lacquering');
+    var bloomed = false, litNav = false;
+    function apply(o) {
+      if (o.titleX !== null) paint.forEach(function (t) {
+        var r = t.p.getBoundingClientRect(), w = Math.max(1, r.width);
+        // --kl-gild 0 → 1 đưa mép CSS từ 115% về −15% bề rộng chữ: đổi ngược để mép CSS trùng đúng mép lửa
+        var f = o.dir < 0 ? (r.right + 0.15 * w - o.titleX) / (1.3 * w) : (o.titleX - r.left + 0.15 * w) / (1.3 * w);
+        f = clamp01(f);
+        if (f <= 0 || f === t.f) return;
+        t.f = f; t.el.classList.add('is-gilded'); openWord(t.el);
+        if (f >= 1) goldWord(t.el, !again); else if (!t.p.classList.contains('is-gold') || again) { t.p.classList.add('is-wiping'); t.p.style.setProperty('--kl-gild', f.toFixed(3)); }
+      });
+      if (o.title >= 1 && title && !bloomed) {
+        bloomed = true; title.classList.remove('is-gilding', 'is-regild'); title.classList.add('is-blessed', 'is-bloom');
+        setTimeout(function () { title.classList.remove('is-bloom'); }, 2100);
+      }
+      if (header && o.navX !== null && o.nav > 0) {
+        var hr = header.getBoundingClientRect();
+        if (!again) header.style.setProperty('--kl-lac', (o.navX - hr.left).toFixed(0) + 'px');
+        nav.forEach(function (el) {
+          var r = el.getBoundingClientRect();
+          if (el._klHit || o.navX < r.left + r.width * 0.5) return;
+          el._klHit = true; el.classList.add('is-gilded'); setWX(el, r); flash(el);
+        });
+        if (o.nav >= 1 && !litNav) { litNav = true; root.classList.add('kl-blessed'); header.classList.remove('is-lacquering'); header.style.removeProperty('--kl-lac'); header.classList.add('is-fresh'); setTimeout(function () { header.classList.remove('is-fresh'); }, 2600); }
+      }
+      if (o.dawnR > 0) nightEls.forEach(function (el) {              // bình minh lan tới đâu, chữ về màu ban ngày tới đó
+        if (el.classList.contains('is-day')) return;
+        var r = el.getBoundingClientRect(), dx = Math.max(r.left - o.mx, 0, o.mx - r.right), dy = Math.max(r.top - o.my, 0, o.my - r.bottom);
+        if (Math.hypot(dx, dy) + 0.35 * r.width < o.dawnR) el.classList.add('is-day');
+      });
+      if (o.dawnR > 0) dock.forEach(function (el) {                  // hai nút nổi: bình minh chạm tới thì hoá vàng (cùng chất liệu với thanh menu)
+        var r = el.getBoundingClientRect();
+        if (el._klHit || Math.hypot(r.left + r.width / 2 - o.mx, r.top + r.height / 2 - o.my) > o.dawnR) return;
+        el._klHit = true; el.classList.add('is-gilded'); flash(el);
+      });
+      if (o.dawn >= 1) finish();
+    }
+    function frame() {
+      if (done) return;
+      var o = window.kimLongDragon.wave();
+      if (o) apply(o); else if (!o && raf > 1) { finish(); return; }
       raf = requestAnimationFrame(frame);
     }
     function finish() {
       if (done) return;
-      done = true;
-      cancelAnimationFrame(raf);
-      clearTimeout(guard);
-      window.removeEventListener('resize', size);
-      document.removeEventListener('visibilitychange', onHide);
-      targets.forEach(function (t) { if (!t.hit && t.kind === 'nav') gild(t.el, true); });
-      finishWipe();
+      done = true; cancelAnimationFrame(raf); clearInterval(guard);
+      nav.concat(dock).forEach(function (el) { el._klHit = false; });
+      if (title) { title.classList.remove('is-regild'); }
+      night(false); running = null;
       blessAll(false);
-      cv.remove();
-      running = null;
     }
-    // tab bị ẩn giữa chừng (requestAnimationFrame ngừng): mạ vàng cho xong luôn; chốt chặn cuối nếu khung hình bị treo
-    function onHide() { if (document.hidden) finish(); }
-    document.addEventListener('visibilitychange', onHide);
-    var guard = setTimeout(finish, (dur + 12) * 1000 / Math.max(0.02, slow));
-    running = { finish: finish };
-    measure();
+    // Tab bị ẩn: rồng dừng đồng hồ, lớp này dừng theo (không có khung hình) – hiện lại thì cả hai chạy tiếp từ chỗ cũ.
+    // Chốt chặn khi khung hình bị treo: chỉ đếm thời gian tab đang hiện, quá (thời lượng + 6 giây) thì phủ vàng cho xong.
+    var shownMs = 0, guard = setInterval(function () {
+      if (!document.hidden) shownMs += 500;
+      if (shownMs > (durationMs || 3000) + 6000) finish();
+    }, 500);
+    running = { finish: finish, apply: apply };
     raf = requestAnimationFrame(frame);
+  }
+  function flash(el) {
+    el.classList.remove('is-arriving'); void el.offsetWidth; el.classList.add('is-arriving');
+    clearTimeout(el._klArrive); el._klArrive = setTimeout(function () { el.classList.remove('is-arriving'); }, 1900);
   }
 
   /* ---------------------------------------------------------------- nối với rồng */
@@ -555,12 +368,15 @@
   }
   function onPhase(phase, detail) {
     clearTimeout(fallback);
-    if (phase === 'breath') stream(detail && detail.duration);
-    else if (phase === 'static' || phase === 'off') blessAll(false);
-    else if (phase === 'idle' && !blessed && !running) blessAll(false);   // màn phun còn chạy thì để nó tự kết thúc
+    if (phase === 'charge') nightfall();
+    // 'loading' = mô-đun rồng đã chạy, đang tải mô hình (3,7 MB): chờ, để mạng chậm thì menu cũng không hoá vàng trước khi rồng phun
+    else if (phase === 'loading') fallback = setTimeout(function () { if (window.kimLongDragon.phase === 'loading') blessAll(false); }, 45000);
+    else if (phase === 'breath') follow(detail && detail.duration);
+    else if (phase === 'static' || phase === 'off') { night(false); blessAll(false); }
+    else if (phase === 'idle') { if (!running) { night(false); if (!blessed) blessAll(false); } }   // màn phun còn chạy thì để nó tự kết thúc
     else if (phase === 'waiting') {
-      // 'waiting' = rồng chưa diễn vì banner chưa nằm trong khung nhìn. Mở trang giữa chừng (tiêu đề đã khuất): mạ vàng
-      // ngay để navbar có lộc. Tiêu đề còn trên màn hình thì rồng sắp diễn: chờ, quá 4 giây vẫn chưa diễn mới mạ vàng.
+      // 'waiting' = rồng chưa diễn vì banner chưa nằm trong khung nhìn. Mở trang giữa chừng (tiêu đề đã khuất): phủ vàng ngay để menu
+      // có lộc. Tiêu đề còn trên màn hình thì rồng sắp diễn: chờ, quá 4 giây vẫn chưa diễn mới phủ vàng.
       if (!titleOnScreen()) blessAll(false);
       else fallback = setTimeout(function () {
         var d = window.kimLongDragon;
@@ -568,29 +384,31 @@
       }, 4000);
     }
   }
+  primeHeader();
+  if (reduce && hero) blessAll(false);          // giảm chuyển động: vàng hiện ngay, không đợi tải mô hình rồng
   document.addEventListener('kl:dragon', function (e) { onPhase(e.detail && e.detail.phase, e.detail); });
   if (window.kimLongDragon && window.kimLongDragon.phase) onPhase(window.kimLongDragon.phase, {});   // rồng đã lên tiếng trước
-  // Trang chủ mà mô-đun rồng không chạy được (mất mạng tới CDN, trình duyệt cũ): không để tiêu đề + navbar thiếu lộc
-  if (document.querySelector('[data-dragon-hero]')) {
+  // Trang chủ mà mô-đun rồng không chạy được (mất mạng tới CDN, trình duyệt cũ): không để tiêu đề + menu thiếu lộc
+  if (hero) {
     var arm = function () {
+      if (window.kimLongDragon && window.kimLongDragon.phase) return;
       fallback = setTimeout(function () { if (!window.kimLongDragon || !window.kimLongDragon.phase) blessAll(false); }, 15000);
     };
     if (document.readyState === 'complete') arm(); else window.addEventListener('load', arm, { once: true });
   }
-  // gỡ lỗi: ?kl-debug → window.__klBless (slow: hệ số thời gian màn phun; reset(): trả tiêu đề về navy để xem lại lần đầu)
+  // gỡ lỗi: ?kl-debug → window.__klBless (reset(): trả tiêu đề + menu về dạng thường để xem lại lần đầu)
   if (/[?&]kl-debug\b/.test(window.location.search)) {
     window.__klBless = {
-      get slow() { return slow; }, set slow(v) { slow = v >= 0 ? +v : 1; },          // 0 = dừng hình
-      stream: stream, blessAll: blessAll,
+      blessAll: blessAll, night: night, follow: follow, glitters: glitters, fields: fields, get running() { return running; },
       reset: function () {
         if (running) running.finish();
         words.forEach(function (w) {
           var p = w._klPaint || w;
-          w.classList.remove('is-gilded', 'is-arriving');
-          p.classList.remove('is-gold', 'is-wiping');
-          p.style.removeProperty('--kl-gild');
+          w.classList.remove('is-gilded'); p.classList.remove('is-gold', 'is-wiping', 'is-hot'); p.style.removeProperty('--kl-gild');
         });
+        navTargets().concat([].slice.call(document.querySelectorAll('.kl-quick__btn'))).forEach(function (el) { el.classList.remove('is-gilded', 'is-arriving'); });
         if (title) title.classList.remove('is-blessed', 'is-bloom', 'is-gilding', 'is-regild');
+        root.classList.remove('kl-blessed'); root.classList.add('kl-show'); night(false);
         blessed = false;
       }
     };

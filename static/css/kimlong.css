@@ -88,9 +88,10 @@ body.kl img { max-width: 100%; display: block; }
 .kl-nav__panel a::after { content: "→"; color: var(--kl-gold-ink); opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .3s var(--kl-ease); }
 .kl-nav__panel a:hover, .kl-nav__panel a:focus-visible { background: var(--kl-ivory); color: var(--kl-gold-ink); }
 .kl-nav__panel a:hover::after, .kl-nav__panel a:focus-visible::after { opacity: 1; transform: none; }
-/* "Thêm": các mục tràn, mỗi mục kèm mục con, chia cột */
-.kl-nav__panel--more { left: auto; right: 0; transform: translate(0, 8px); width: min(660px, 80vw); padding: 18px; }
-.kl-nav__item.has-sub:hover > .kl-nav__panel--more, .kl-nav__item.has-sub:focus-within > .kl-nav__panel--more, .kl-nav__item.is-open > .kl-nav__panel--more { transform: none; }
+/* "Thêm": các mục tràn, mỗi mục kèm mục con, chia cột. Neo vào cả thanh menu (không neo vào nút "Thêm") và canh giữa trang:
+   màn hình 901–1250px nút nằm lệch trái, neo theo nút thì cột đầu của bảng rơi ra ngoài mép trái màn hình */
+.kl-nav__more { position: static; }
+.kl-nav__panel--more { top: calc(100% - 6px); width: min(720px, calc(100vw - 2 * var(--kl-gutter))); padding: 18px; }
 .kl-nav__panel--more > ul { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px 12px; align-items: start; }
 .kl-nav__panel--more .kl-nav__more-title { font-family: var(--kl-font-display); font-weight: 700; font-size: 1.3rem; padding: 6px 14px; }
 .kl-nav__panel--more .kl-nav__more-title::after { display: none; }
@@ -114,16 +115,17 @@ body.kl img { max-width: 100%; display: block; }
 .kl-header__menu-btn[aria-expanded="true"] .kl-burger i:last-child { transform: translateY(-3.5px) rotate(-45deg); }
 
 /* Bảng menu đầy đủ */
-.kl-menu { position: fixed; inset: 0; z-index: 70; background: var(--kl-navy); color: var(--kl-ivory); overflow-y: auto; }
+.kl-menu { position: fixed; inset: 0; z-index: 70; background: var(--kl-navy); color: var(--kl-ivory); color-scheme: dark; overflow-y: auto; }
 .kl-menu[hidden] { display: none; }
 .kl-menu__inner { max-width: calc(var(--kl-max) + 2 * var(--kl-gutter)); margin: 0 auto; padding: 22px var(--kl-gutter) 48px; min-height: 100%; display: flex; flex-direction: column; gap: clamp(32px, 6vw, 72px); }
 .kl-menu__top { display: flex; gap: 16px; align-items: center; justify-content: space-between; }
-.kl-search { display: flex; flex: 1; max-width: 640px; background: var(--kl-navy-2); border-radius: 999px; padding: 6px; }
+.kl-search { display: flex; flex: 1; min-width: 0; max-width: 640px;   /* min-width: 0 – không có thì trên điện thoại ô tìm đẩy nút "Đóng" ra ngoài mép phải */ background: var(--kl-navy-2); border-radius: 999px; padding: 6px; }
 .kl-search input { flex: 1; min-width: 0; border: 0; background: transparent; color: var(--kl-ivory); font: 500 1.05rem var(--kl-font-text); padding: 0 18px; }
 .kl-search input::placeholder { color: #aab3c4; }
+.kl-search input:placeholder-shown { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }   /* ô hẹp (điện thoại): chữ gợi ý mờ dần ở mép, không bị xén giữa chữ cái */
 .kl-search input:focus { outline: none; }
 .kl-search .kl-btn--navy { --_bg: var(--kl-gold); --_fg: var(--kl-navy); }
-.kl-menu__close { border: 0; background: var(--kl-ivory); color: var(--kl-navy); font: 600 .95rem var(--kl-font-text); min-height: 48px; padding: 0 22px; border-radius: 999px; cursor: pointer; }
+.kl-menu__close { flex: none; border: 0; background: var(--kl-ivory); color: var(--kl-navy); font: 600 .95rem var(--kl-font-text); min-height: 48px; padding: 0 22px; border-radius: 999px; cursor: pointer; }
 .kl-menu__grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 40px 32px; }
 .kl-menu__title { font-family: var(--kl-font-display); font-size: clamp(1.6rem, 2.6vw, 2.4rem); color: var(--kl-ivory); text-decoration: none; letter-spacing: -0.02em; line-height: 1.05; display: inline-block; transition: color .2s; }
 .kl-menu__title:hover { color: var(--kl-gold-bright); }
@@ -272,11 +274,14 @@ body.kl .bl-faq-item summary { font-weight: 600; }
 }
 @media (max-width: 720px) {
   .kl-header__hotline { display: none; }
-  .kl-lang { display: none; }
   .kl-header__brand { height: 34px; }
   .kl-header__brand img { height: 82px; margin: -24px -13px; }
   .kl-quick__btn span { display: none; }
-  .kl-menu .kl-lang { display: flex; }
+}
+@media (max-width: 350px) {   /* điện thoại rất hẹp: đủ chỗ cho logo + VI/EN + Menu trên một hàng */
+  .kl-header__bar { gap: 8px; }
+  .kl-header__actions { gap: 8px; }
+  .kl-lang button { padding-inline: 8px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -336,99 +341,188 @@ h1:hover .kl-gilt.is-gilt, h2:hover .kl-gilt.is-gilt { animation: kl-gilt-sheen 
 .pd-close .kl-pearl, .kl-field--gold .kl-pearl { background: radial-gradient(circle at 34% 30%, #8aa4cf 0 16%, #1d3a6b 45%, #0a1a33 100%); box-shadow: none; }
 
 /* ==========================================================================
-   "Nhả ngọc phun châu" – lộc vàng của rồng trên navbar (static/js/kimlong-bless.js; tiêu đề hero: home-kimlong.css)
-   – Chữ giữ màu navy để dễ đọc. Ánh vàng nằm ở hai lớp phủ chép lại chữ (data-kl-text, tô bằng background-clip):
-       ::before  lá vàng lóe lên khi hạt kim tuyến vừa chạm tới (.is-arriving), rồi lui về;
-       ::after   vệt sáng quét qua định kỳ, lan từ phía rồng (phải) sang trái theo vị trí --kl-wx (0 trái → 1 phải).
-     Lớp phủ mất dấu tiếng Việt cũng không sao: chữ navy bên dưới vẫn đủ dấu.
-   – html.kl-blessed: navbar mạ vàng cả phiên, mọi trang (đặt sớm trong <head> từ sessionStorage).
+   "Nhả ngọc phun châu" – thanh menu sau khi rồng phun: HOÀNH PHI SƠN MÀI THẾP VÀNG (vòng 9, static/js/kimlong-bless.js)
+   – Trước khi rồng phun: menu thường (nền ngà, chữ navy). Rồng phun: lửa quét từ logo sang nút Menu, đi tới đâu thanh menu hoá
+     tấm hoành phi tới đó – sơn mài xanh đêm rắc bụi vàng, vân mây chạm, viền vảy rồng rủ xuống mép dưới, chữ và nút dát vàng.
+   – html.kl-blessed: giữ cả phiên, mọi trang (đặt sớm trong <head> từ sessionStorage). Trang chủ lúc chờ rồng diễn: html.kl-show.
+   – .is-lacquering + --kl-lac (px, vị trí mép lửa): đang quét; .is-gilded: từng mục đã được lửa đi qua; .is-fresh: vừa phủ xong.
    ========================================================================== */
-@property --kl-orbit { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+.kl-header::before {                                 /* tấm sơn mài + bụi vàng + vân mây + viền vảy */
+  content: ""; position: absolute; z-index: -1; inset: 0 0 -12px; pointer-events: none; opacity: 0;
+  background:
+    url("../img/kimlong/vien-vay.svg") 50% 100% / 26px 16px repeat-x,
+    linear-gradient(180deg, rgba(255, 246, 220, .55), rgba(255, 246, 220, 0)) 0 0 / 100% 1px no-repeat,
+    url("../img/kimlong/bui-vang.svg") 0 0 / 420px 96px repeat-x,
+    var(--kl-lacquer) 0 0 / 100% calc(100% - 12px) no-repeat;
+}
+.kl-header::after {                                  /* vân mây chạm nổi (mờ dần vào giữa) + vệt sáng lướt trên mặt sơn */
+  content: ""; position: absolute; z-index: -1; inset: 0; pointer-events: none; opacity: 0;
+  background:
+    linear-gradient(105deg, transparent 0 42%, rgba(255, 236, 184, .05) 44%, rgba(255, 240, 200, .34) 50%, rgba(255, 236, 184, .05) 56%, transparent 58% 100%) 130% 0 / 34% 100% no-repeat,
+    url("../img/kimlong/van-may.svg") 0 50% / 640px 76px repeat-x;
+  -webkit-mask-image: linear-gradient(90deg, #000 0, rgba(0, 0, 0, .55) 22%, rgba(0, 0, 0, .3) 50%, rgba(0, 0, 0, .55) 78%, #000 100%);
+  mask-image: linear-gradient(90deg, #000 0, rgba(0, 0, 0, .55) 22%, rgba(0, 0, 0, .3) 50%, rgba(0, 0, 0, .55) 78%, #000 100%);
+}
+.kl-blessed .kl-header, .kl-blessed .kl-header.is-scrolled { background: transparent; }
+.kl-blessed .kl-header.is-hidden, .kl-header.is-lacquering.is-hidden { transform: translateY(calc(-100% - 20px)); }   /* menu ẩn khi cuộn xuống: viền vảy rủ + kim tuyến cũng khuất hẳn */
+.kl-blessed .kl-header::before { opacity: 1; }
+.kl-blessed .kl-header::after { opacity: .34; animation: kl-lacquer-sheen 9s var(--kl-ease-in-out) 1.2s infinite; }
+@keyframes kl-lacquer-sheen { 0% { background-position: 150% 0, 0 50%; } 26%, 100% { background-position: -60% 0, 0 50%; } }
+/* đang quét: tấm sơn mài lộ ra theo mép lửa */
+.kl-header.is-lacquering::before {
+  opacity: 1; --_m: linear-gradient(90deg, #000 calc(var(--kl-lac, 0px) - 70px), transparent calc(var(--kl-lac, 0px) + 10px));
+  -webkit-mask-image: var(--_m); mask-image: var(--_m);
+}
 
-.kl-glint { position: relative; display: inline-block; }
-.kl-glint::before, .kl-glint::after {
-  /* "/ \"\"": chữ chép lại chỉ để trang trí, không bị đọc thêm vào tên liên kết (trình duyệt cũ bỏ qua dòng 2 → dùng dòng 1) */
-  content: attr(data-kl-text); content: attr(data-kl-text) / ""; position: absolute; inset: 0; padding: inherit; pointer-events: none; white-space: nowrap; text-shadow: none;
-  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; opacity: 0;
+/* chữ menu: vàng lá dập nổi */
+.kl-nav__text { transition: color .3s ease; }
+.kl-blessed .kl-nav__text, .kl-nav__link.is-gilded .kl-nav__text {
+  padding-block: .22em .16em; margin-block: -.22em -.16em;             /* nền phủ cả dấu tiếng Việt, không xê dịch bố cục */
+  background-image: linear-gradient(112deg, transparent 0 40%, #fff 50%, transparent 60% 100%), var(--kl-leaf-text);
+  background-size: 300% 100%, 100% 100%; background-position: 0% 0, 0 0; background-repeat: no-repeat;
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55));
+  animation: kl-leaf-sheen 9s linear infinite; animation-delay: calc(1.2s + (1 - var(--kl-wx, .5)) * 1.7s);
 }
-.kl-glint::before { background-image: var(--kl-gilt-leaf); background-size: 220% 100%; background-position: 100% 0; }
-.kl-glint::after {
-  background-image: var(--kl-glint-band, linear-gradient(100deg, transparent 0 43%, var(--kl-gold-deep) 46.5%, var(--kl-gold-lit) 50%, var(--kl-gold-deep) 53.5%, transparent 57% 100%));
-  background-size: 300% 100%; background-repeat: no-repeat; background-position: 0% 0;
+@keyframes kl-leaf-sheen { 0% { background-position: 0% 0, 0 0; } 9%, 100% { background-position: 100% 0, 0 0; } }
+.kl-blessed .kl-nav__link, .kl-nav__link.is-gilded { color: var(--kl-gold-bright); }
+.kl-blessed .kl-nav__link:hover, .kl-blessed .kl-nav__link[aria-current="page"], .kl-nav__link.is-gilded[aria-current="page"], .kl-blessed .kl-nav__item:focus-within > .kl-nav__link, .kl-blessed .kl-nav__item.is-open > .kl-nav__link,
+.kl-blessed .kl-header.is-scrolled .kl-nav__link:hover, .kl-blessed .kl-header.is-scrolled .kl-nav__link[aria-current="page"] {
+  background: var(--kl-leaf-pill);
+  --kl-leaf-text: linear-gradient(180deg, #fffdf5 6%, #fdf0c8 34%, #f6dc98 58%, #f1cf7a 72%, #f8e4ae 90%);   /* chữ sáng hơn một bậc: đủ tương phản trên nền đồng */
 }
-.kl-glint.is-arriving::before { animation: kl-glint-arrive 1.8s var(--kl-ease) both; }
-@keyframes kl-glint-arrive {
-  0% { opacity: 0; background-position: 100% 0; }
-  14%, 52% { opacity: 1; }
-  100% { opacity: 0; background-position: 0% 0; }
-}
-.kl-blessed .kl-header .kl-glint::after, .is-blessed .kl-glint::after {
-  opacity: 1; animation: kl-glint-sweep 7s linear infinite; animation-delay: calc((1 - var(--kl-wx, .5)) * 1.2s);
-}
-@keyframes kl-glint-sweep { 0% { background-position: 0% 0; } 18%, 100% { background-position: 100% 0; } }
-/* chữ đã dát vàng (em.kl-gilt): vệt sáng là một lằn kem mảnh – lóe như mặt kim loại, không xoá mất nét chữ */
-.kl-gilt.kl-glint { --kl-glint-band: linear-gradient(100deg, transparent 0 46%, var(--kl-gold-bright) 48.4%, var(--kl-gold-cream) 50%, var(--kl-gold-bright) 51.6%, transparent 54% 100%); }
-.kl-gilt.kl-glint::before { display: none; }
+.kl-blessed .kl-nav__count { background: var(--kl-gold-bar); box-shadow: var(--kl-gold-bar-edge); }
 
-/* navbar: chữ có quầng vàng ấm, viền chỉ vàng quanh cụm menu với một đốm sáng chạy vòng, logo + hotline lóe sáng */
-.kl-nav__text { transition: text-shadow 1.2s ease; }
-.kl-blessed .kl-nav__text, .kl-nav__text.is-gilded { text-shadow: 0 0 .7em color-mix(in srgb, var(--kl-gold) 55%, transparent); }
-.kl-blessed .kl-nav { position: relative; }
-.kl-blessed .kl-nav::before {
-  content: ""; position: absolute; inset: -5px -8px; border-radius: 999px; padding: 1px; pointer-events: none;
-  background: conic-gradient(from var(--kl-orbit),
-    color-mix(in srgb, var(--kl-gold) 38%, transparent) 0 72%, var(--kl-gold) 80%, var(--kl-gold-cream) 84%,
-    var(--kl-gold) 88%, color-mix(in srgb, var(--kl-gold) 38%, transparent) 96%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
-  animation: kl-orbit 9s linear infinite, kl-fade-in 1.4s ease both;
+/* nút: vàng khối đánh bóng; nút Menu: sơn mài viền vàng */
+.kl-blessed .kl-header .kl-lang, .kl-lang.is-gilded { background: rgba(255, 236, 184, .12); }
+.kl-blessed .kl-header .kl-lang button, .kl-lang.is-gilded button { color: var(--kl-gold-bright); }
+.kl-blessed .kl-header .kl-lang button[aria-pressed="true"], .kl-lang.is-gilded button[aria-pressed="true"] { background: linear-gradient(180deg, #fbe7b0, #d9a944 60%, #c08a2c); color: var(--kl-navy); }
+.kl-blessed .kl-header .kl-header__hotline, .kl-header__hotline.is-gilded {
+  position: relative; overflow: hidden; isolation: isolate; color: var(--kl-navy);
+  background: var(--kl-gold-bar); box-shadow: var(--kl-gold-bar-edge), 0 0 18px rgba(241, 213, 143, .28);
 }
-@keyframes kl-orbit { to { --kl-orbit: 360deg; } }
-@keyframes kl-fade-in { from { opacity: 0; } }
-.kl-blessed .kl-header__hotline { position: relative; overflow: hidden; isolation: isolate; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--kl-gold-cream) 75%, transparent); }
+.kl-blessed .kl-header .kl-header__hotline:hover { filter: brightness(1.07); }
 .kl-blessed .kl-header__hotline::after {
-  content: ""; position: absolute; top: -30%; bottom: -30%; left: 0; width: 38%; z-index: -1; pointer-events: none;
-  background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--kl-gold-cream) 90%, transparent), transparent);
-  transform: translateX(-140%) skewX(-18deg); animation: kl-flare 7s var(--kl-ease) infinite; animation-delay: calc((1 - var(--kl-wx, .8)) * 1.2s);
+  content: ""; position: absolute; inset: -30% auto -30% 0; width: 38%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .95), transparent);
+  transform: translateX(-160%) skewX(-18deg); animation: kl-flare 9s var(--kl-ease) 1.6s infinite;
 }
-@keyframes kl-flare { 0% { transform: translateX(-140%) skewX(-18deg); } 14%, 100% { transform: translateX(330%) skewX(-18deg); } }
-.kl-blessed .kl-header__brand img { animation: kl-logo-flare 7s ease-in-out infinite; animation-delay: calc((1 - var(--kl-wx, 0)) * 1.2s); }
-@keyframes kl-logo-flare {
-  0%, 9%, 100% { filter: none; }
-  4% { filter: brightness(1.16) drop-shadow(0 0 6px color-mix(in srgb, var(--kl-gold-bright) 90%, transparent)); }
+@keyframes kl-flare { 0% { transform: translateX(-160%) skewX(-18deg); } 13%, 100% { transform: translateX(340%) skewX(-18deg); } }
+.kl-blessed .kl-header .kl-header__menu-btn, .kl-header__menu-btn.is-gilded {
+  color: var(--kl-gold-bright); background: linear-gradient(180deg, rgba(255, 236, 184, .16), rgba(255, 236, 184, .05));
+  box-shadow: var(--kl-gold-ring);
 }
-.kl-blessed .kl-header__menu-btn { box-shadow: 0 0 0 2px var(--kl-ivory), 0 0 0 3px color-mix(in srgb, var(--kl-gold) 85%, transparent); }
-/* lúc hạt kim tuyến vừa chạm tới logo / nút */
-.kl-header__hotline.is-arriving, .kl-header__menu-btn.is-arriving, .kl-header__brand.is-arriving { animation: kl-btn-arrive 1.5s var(--kl-ease) both; }
-@keyframes kl-btn-arrive {
-  0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--kl-gold-bright) 0%, transparent); }
-  22% { box-shadow: 0 0 0 5px color-mix(in srgb, var(--kl-gold-bright) 60%, transparent), 0 0 26px 6px color-mix(in srgb, var(--kl-gold-bright) 50%, transparent); }
-  100% { box-shadow: 0 0 0 14px color-mix(in srgb, var(--kl-gold-bright) 0%, transparent), 0 0 30px 10px color-mix(in srgb, var(--kl-gold-bright) 0%, transparent); }
-}
-.kl-header__brand.is-arriving { border-radius: 12px; }
+.kl-blessed .kl-header .kl-header__menu-btn:hover { background: var(--kl-leaf-pill); }
+.kl-blessed .kl-header__brand img { animation: kl-logo-flare 9s ease-in-out 1.2s infinite; }
+@keyframes kl-logo-flare { 0%, 10%, 100% { filter: none; } 4% { filter: brightness(1.28) drop-shadow(0 0 8px rgba(255, 226, 150, .85)); } }
 
-/* sao bốn cánh lấp lánh, thưa và chậm, ở lại trên chữ đã được mạ vàng */
-.kl-twinkle {
-  position: absolute; z-index: 1; width: calc(14px * var(--kl-tw-s, 1)); height: calc(14px * var(--kl-tw-s, 1));
-  translate: -50% -50%; pointer-events: none; opacity: 0; scale: .2;
-  background: radial-gradient(circle, var(--kl-gold-cream) 0 12%, var(--kl-gold-bright) 26%, var(--kl-gold) 44%, var(--kl-gold-deep) 58%, transparent 72%);
-  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
-  animation: kl-twinkle var(--kl-tw-t, 5s) ease-in-out var(--kl-tw-d, 0s) infinite;
+/* ---------- Cùng một bộ sơn mài: bảng xổ xuống · ngăn Menu · hai nút nổi ----------
+   Trước khi rồng phun, cả ba ở dạng thường như thanh menu; phun xong thì mặc cùng chất liệu với tấm hoành phi. */
+/* Bảng xổ: nằm SAU tấm hoành phi (viền vảy ở z-index -1, bảng ở -2) nên trượt ra từ dưới viền vảy như kéo tấm liễn xuống */
+.kl-blessed .kl-nav__panel {
+  z-index: -2; top: calc(100% + 12px); padding: 30px 10px 26px; border-radius: 0; opacity: 1;
+  background:
+    linear-gradient(180deg, rgba(3, 8, 22, .8) 14px, rgba(3, 8, 22, 0) 46px),                 /* bóng thanh menu đổ xuống mặt bảng */
+    url("../img/kimlong/bui-vang-lon.svg") 40% 0 / 640px 480px,
+    linear-gradient(0deg, rgba(10, 26, 56, .72) 50px, rgba(10, 26, 56, 0) 130px), url("../img/kimlong/van-may.svg") 30% 100% / 400px 47px repeat-x,   /* vân mây chạm chìm ở chân bảng */
+    linear-gradient(180deg, #0a1a38 0%, #10275a 48%, #0a1a38 100%);
+  box-shadow: inset 1.5px 0 0 #b8862c, inset -1.5px 0 0 #b8862c, 0 34px 60px -14px rgba(4, 10, 26, .6);
+  transform: translate(-50%, calc(-100% - 12px)); transition: transform .45s var(--kl-ease), visibility 0s .45s;
 }
-@keyframes kl-twinkle {
-  0%, 60%, 100% { opacity: 0; scale: .2; rotate: 0deg; }
-  74% { opacity: 1; scale: 1; rotate: 45deg; }
-  88% { opacity: 0; scale: .45; rotate: 90deg; }
+.kl-blessed .kl-nav__panel::before {                 /* vệt sáng lướt trên mặt sơn, một lần, lúc bảng mở ra */
+  inset: 0; height: auto; z-index: -1; pointer-events: none;
+  background: linear-gradient(105deg, transparent 0 40%, rgba(255, 240, 200, .2) 50%, transparent 60% 100%) 250% 0 / 60% 100% no-repeat;
 }
-/* lớp hạt tạm thời trong ~3 giây phun */
-.kl-bless-layer { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 65; pointer-events: none; }
+.kl-blessed .kl-nav__panel::after {                  /* viền vảy rủ ở chân bảng (số vảy luôn chẵn nhờ "round") */
+  content: ""; position: absolute; inset: auto 0 -9px; height: 13px; pointer-events: none;
+  background: url("../img/kimlong/vien-vay.svg") 0 0 / 21px 13px round no-repeat;
+}
+.kl-blessed .kl-nav__item.has-sub:hover > .kl-nav__panel::before, .kl-blessed .kl-nav__item.is-open > .kl-nav__panel::before { animation: kl-panel-sheen 1.1s var(--kl-ease-in-out) .12s both; }
+@keyframes kl-panel-sheen { from { background-position: 250% 0; } to { background-position: -190% 0; } }
+.kl-blessed .kl-nav__item.has-sub:hover::after {     /* cầu nối chuột từ mục menu xuống bảng (phần bảng khuất sau thanh menu không bắt được chuột) */
+  content: ""; position: absolute; top: 100%; left: 50%; width: 300px; height: 16px; transform: translateX(-50%);
+}
+.kl-blessed .kl-nav__panel a { color: var(--kl-gold-bright); text-shadow: 0 1px 0 rgba(0, 0, 0, .55); }
+.kl-blessed .kl-nav__panel a::after { color: inherit; }
+.kl-blessed .kl-nav__panel a:hover, .kl-blessed .kl-nav__panel a:focus-visible { background: var(--kl-leaf-pill); color: var(--kl-gold-cream); }
+.kl-blessed .kl-nav__panel--more { top: calc(100% - 4px); padding: 34px 18px 34px; }
+.kl-blessed .kl-nav__more.has-sub:hover::after { top: calc(100% - 16px); width: min(720px, calc(100vw - 2 * var(--kl-gutter))); }
+.kl-blessed .kl-nav__panel--more li ul a:not(:hover, :focus-visible) { color: var(--kl-leaf-cream); }
 
+/* Ngăn Menu: cả tấm sơn mài, viền vảy nằm dưới hàng tìm kiếm đúng như chân thanh menu */
+.kl-blessed .kl-menu {
+  background:
+    url("../img/kimlong/vien-vay.svg") 50% 96px / 26px 16px repeat-x local,
+    linear-gradient(180deg, #17346a 0, #0f2550 26px, #081530 96px, transparent 96px) local,
+    linear-gradient(180deg, transparent 96px, rgba(3, 8, 22, .75) 104px, rgba(3, 8, 22, 0) 150px) local,
+    url("../img/kimlong/bui-vang-lon.svg") 0 96px / 640px 480px local,
+    linear-gradient(0deg, rgba(10, 26, 56, .72) 70px, rgba(10, 26, 56, 0) 200px) local, url("../img/kimlong/van-may.svg") 50% 100% / 640px 76px repeat-x local,
+    linear-gradient(180deg, #0b1d40 0%, #10275a 55%, #0a1a38 100%);
+}
+.kl-blessed .kl-menu:not([hidden]) { animation: kl-menu-unroll .6s var(--kl-ease) both; }
+@keyframes kl-menu-unroll { from { clip-path: inset(0 0 calc(100% - 84px) 0); } to { clip-path: inset(0); } }
+.kl-blessed .kl-search { background: rgba(3, 8, 22, .5); box-shadow: inset 0 0 0 1.5px rgba(217, 169, 68, .75); }
+.kl-blessed .kl-search input::placeholder { color: #d9cba4; }
+.kl-blessed .kl-search .kl-btn--navy { background: var(--kl-gold-bar); box-shadow: var(--kl-gold-bar-edge); }
+.kl-blessed .kl-menu__close { color: var(--kl-gold-bright); background: linear-gradient(180deg, rgba(255, 236, 184, .16), rgba(255, 236, 184, .05)); box-shadow: var(--kl-gold-ring); }
+.kl-blessed .kl-menu__close:hover { background: var(--kl-leaf-pill); }
+.kl-blessed .kl-menu__title {
+  padding-block: .18em .12em; margin-block: -.18em -.12em;
+  background: linear-gradient(180deg, #f3d68c 0%, #fffaf0 18%, #fbe7b0 36%, #f1cf7a 52%, #d9a944 68%, #f3d68c 100%) 0 .1em / 100% 1.05em; -webkit-background-clip: text;   /* đầu = cuối: tên dài xuống hai dòng, dòng nào cũng đủ dải vàng */ background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55));
+}
+.kl-blessed .kl-menu__title:hover { background-image: linear-gradient(180deg, #fffaf0, #fbe7b0); }
+.kl-blessed .kl-menu__group li a { color: var(--kl-leaf-cream); }
+.kl-blessed .kl-menu__group li a:hover { color: var(--kl-gold-bright); }
+.kl-blessed .kl-menu__sub a { color: #d3c59c !important; }
+body.kl-menu-open .pd-settings { visibility: hidden; }   /* nút bánh răng của trang sản phẩm không đè lên ngăn Menu */
+
+/* Hai nút nổi: 1900 = vàng khối như nút hotline, Zalo = sơn mài viền vàng như nút Menu. Trang chủ: đổi khi bình minh lan tới (kimlong-bless.js) */
+.kl-blessed:not(.kl-show) .kl-quick__btn, .kl-quick__btn.is-gilded {
+  color: var(--kl-gold-bright); background: linear-gradient(180deg, #17346a, #0a1a38 70%, #081530); box-shadow: var(--kl-gold-ring), 0 14px 30px -12px rgba(4, 10, 26, .7);
+}
+.kl-blessed:not(.kl-show) .kl-quick__btn--gold, .kl-quick__btn--gold.is-gilded { color: var(--kl-navy); background: var(--kl-gold-bar); box-shadow: var(--kl-gold-bar-edge), 0 14px 30px -12px rgba(4, 10, 26, .6); }
+.kl-quick__btn.is-arriving { animation: kl-hot 1.7s var(--kl-ease) both; }
+
+/* lửa vừa đi qua: vàng còn nóng trắng rồi nguội dần */
+.kl-header__hotline.is-arriving, .kl-header__menu-btn.is-arriving, .kl-header__brand.is-arriving, .kl-lang.is-arriving { animation: kl-hot 1.7s var(--kl-ease) both; }
+/* mục menu: chỉ chữ nóng lên (nền "trang hiện tại" giữ nguyên, không loé trắng) */
+.kl-nav__link.is-arriving .kl-nav__text { animation: kl-hot-text 1.7s var(--kl-ease) both, kl-leaf-sheen 9s linear infinite; animation-delay: 0s, calc(1.2s + (1 - var(--kl-wx, .5)) * 1.7s); }
+@keyframes kl-hot-text {
+  0% { filter: brightness(1.9) drop-shadow(0 0 8px rgba(255, 190, 80, .95)); }
+  40% { filter: brightness(1.35) drop-shadow(0 0 6px rgba(255, 170, 60, .6)); }
+  100% { filter: drop-shadow(0 1px 0 rgba(0, 0, 0, .55)); }
+}
+@keyframes kl-hot {
+  0% { filter: brightness(1.9) saturate(.75) drop-shadow(0 0 14px rgba(255, 190, 80, .95)); }
+  40% { filter: brightness(1.45) saturate(1.15) drop-shadow(0 0 10px rgba(255, 170, 60, .6)); }
+  100% { filter: none; }
+}
+.kl-header.is-fresh::before { animation: kl-lacquer-cool 2.4s var(--kl-ease) both; }
+@keyframes kl-lacquer-cool { 0% { filter: brightness(1.75) saturate(1.25); } 100% { filter: none; } }
+
+/* kim tuyến lấp lánh (canvas do kimlong-bless.js đặt) + lớp phun lửa WebGL */
+.kl-glitter { position: absolute; z-index: 2; pointer-events: none; }
+.kl-glitter--header { z-index: 1; }
+.kl-bless-layer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 65; pointer-events: none; }
+.kl-bless-layer[hidden] { display: none; }
+
+@media (max-width: 900px) { .kl-blessed .kl-menu__grid { padding-top: 22px; } }   /* tên mục đầu không sát viền vảy */
+@media (max-width: 720px) {
+  .kl-menu__top { gap: 10px; }
+  .kl-search .kl-btn { padding-inline: 18px; }
+  .kl-search input { padding: 0 10px 0 14px; font-size: 1rem; }
+  .kl-header::before { inset-block-end: -9px; background-size: 20px 12px, 100% 1px, 420px 96px, 100% calc(100% - 9px); }
+}
 @media (prefers-reduced-motion: reduce) {
-  .kl-glint::before, .kl-glint::after, .kl-twinkle, .kl-bless-layer { display: none; }
-  .kl-blessed .kl-nav::before, .kl-blessed .kl-header__hotline::after, .kl-blessed .kl-header__brand img,
-  .kl-header__hotline.is-arriving, .kl-header__menu-btn.is-arriving, .kl-header__brand.is-arriving { animation: none; }
-  .kl-blessed .kl-header__hotline::after { display: none; }
+  .kl-glitter, .kl-bless-layer { display: none; }
+  .kl-blessed .kl-header::after, .kl-blessed .kl-nav__text, .kl-blessed .kl-header__brand img, .kl-blessed .kl-header__hotline::after,
+  .kl-header .is-arriving, .kl-quick__btn.is-arriving, .kl-header.is-fresh::before, .kl-blessed .kl-nav__item > .kl-nav__panel::before, .kl-blessed .kl-menu:not([hidden]) { animation: none; }
+  .kl-blessed .kl-nav__panel { transition: none; }
 }
 @media (forced-colors: active) {
-  .kl-glint::before, .kl-glint::after, .kl-twinkle, .kl-blessed .kl-nav::before { display: none; }
+  .kl-glitter, .kl-header::before, .kl-header::after, .kl-blessed .kl-nav__panel::before, .kl-blessed .kl-nav__panel::after { display: none; }
+  .kl-blessed .kl-header, .kl-blessed .kl-nav__panel, .kl-blessed .kl-menu { background: Canvas; }
+  .kl-blessed .kl-nav__panel { z-index: auto; border: 1px solid CanvasText; }
+  .kl-blessed .kl-nav__text, .kl-blessed .kl-menu__title { background: none; color: LinkText; -webkit-text-fill-color: currentColor; filter: none; }
 }

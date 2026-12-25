@@ -109,13 +109,17 @@ html[data-bl-theme="contrast"] {
   --pd-panel: #ffffff;
 }
 
-/* ---------- 2. Nền trang, header/footer chung đổi theo phong cách ---------- */
+/* ---------- 2. Nền trang, header/footer chung đổi theo phong cách ----------
+   Thanh menu đã được rồng thếp vàng (html.kl-blessed) là tấm sơn mài riêng, không nhuộm theo phong cách của trang.
+   Chỉ nhuộm hàng .kl-header__bar: ngăn Menu (.kl-menu) luôn là khối navy, nhuộm theo thì đảo màu và mục con chìm vào nền. */
 body.pd-body { background: var(--pd-bg); color: var(--pd-ink); }
-html[data-bl-theme] body.pd-body .kl-header {
+html[data-bl-theme]:not(.kl-blessed) body.pd-body .kl-header { background: var(--pd-bg); }
+html[data-bl-theme]:not(.kl-blessed) body.pd-body .kl-header.is-scrolled { background: var(--pd-surface-2); }
+html[data-bl-theme]:not(.kl-blessed) body.pd-body .kl-header__bar {
   --kl-ivory: var(--pd-bg); --kl-ivory-2: var(--pd-surface-2); --kl-paper: var(--pd-surface);
   --kl-navy: var(--pd-ink); --kl-ink-soft: var(--pd-ink-2);
 }
-html[data-bl-theme] body.pd-body .kl-header .kl-header__nav a { color: var(--pd-ink); }
+html[data-bl-theme]:not(.kl-blessed) body.pd-body .kl-header .kl-header__nav a { color: var(--pd-ink); }
 html.pd-theme-changing body, html.pd-theme-changing .pd-page *, html.pd-theme-changing .kl-header { transition: background-color .35s ease, color .35s ease; }
 
 .pd-shell { position: relative; padding: 0 var(--kl-gutter); overflow-x: clip; font-family: var(--pd-font-text); font-size: var(--pd-step-body); line-height: 1.6; color: var(--pd-ink); }

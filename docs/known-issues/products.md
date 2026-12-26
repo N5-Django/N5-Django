@@ -143,3 +143,16 @@ Từ vòng 9: `__klBless.slow` cũng bỏ, màn phun tua được bằng `__klDb
   trang. Cách xử lý: `templates/main/base.html` chờ tối đa 2 giây rồi hiện trang bằng font có sẵn trên máy, font tới sau thì tự thay vào.
   Đã thử trên Chrome và WebKit. Firefox không cho gỡ kiểu chờ này nên vẫn trắng; muốn dứt hẳn thì đưa file font về `static/`.
 - **Chụp ảnh tự động bị mất rồng.** Mở nhiều cửa sổ WebGL cùng lúc (trên 3–4) thì trình duyệt bỏ bớt ngữ cảnh. Chụp từng cỡ một.
+
+## 11. Vòng 10 – "Chín tầng trời" (26/12/2026)
+- **Deploy lại thì ảnh sản phẩm nhập trong Admin biến thành hình vẽ tạm.** Nguyên nhân: Render chạy `seed_products` mỗi lần deploy, lệnh này
+  luôn ghi lại `thumbnail`. Cách xử lý: chỉ ghi khi sản phẩm chưa có ảnh hoặc còn ảnh trong `products/thumbs/seed-v2/`.
+- **Khung tranh trống trên máy mới cài.** Nguyên nhân: không có Cloudinary thì `seed_core_data` tạo banner không ảnh. Cách xử lý: thẻ
+  `banners_with_image` bỏ banner thiếu ảnh, không còn cái nào thì hiện tiêu đề chữ; `seed_kimlong_images` điền ảnh.
+- **Banner trên Cloudinary nặng 1–2 MB mỗi ảnh.** Cách xử lý: bộ lọc `fit_width` (`templatetags/kimlong_images.py`). Ảnh từ Admin đặt ở khung lớn
+  thì dùng bộ lọc này.
+- **Thêm hiệu ứng WebGL cho một tầng mà lướt tới đó bị khựng.** Nguyên nhân: trình duyệt dịch shader đúng lúc cần vẽ. Cách xử lý: khai thêm vào
+  `static/js/sky/luot-nhap.js` để vẽ nháp lúc rồng đã đứng yên.
+- **Chân trang `/bctn/` mất định dạng.** Nguyên nhân: trang đó không nạp `kimlong.css`. Cách xử lý: `footer.html` tự nạp `kimlong-chan-trang.css`.
+- **Đổi mã mà trình duyệt vẫn chạy bản cũ.** Tăng `?v=` của đúng file đã đổi trong template, rồi Ctrl+F5.
+- **Mục 6 tới 10 nói về `kimlong-bless.js`, `breath.js`, nút nổi `.kl-quick`:** đã bỏ từ vòng 10.

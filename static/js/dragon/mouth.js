@@ -222,7 +222,7 @@ export function carveMouth(src) {
         const an = MOUTH.snout * RAD * sm(0.0, 0.36, f) * (1 - sm(-0.02, 0.12, u));
         if (an > 0.01) turnN(i, (n) => [n[0] * Math.cos(an) - n[1] * Math.sin(an), n[0] * Math.sin(an) + n[1] * Math.cos(an), n[2]]);
       }
-      // aW.y: gần mép môi (hắt ánh lửa trong miệng ra); aW.z: phần thuộc hàm dưới (mang hàm được phủ vảy nhỏ)
+      // aW.y: gần mép môi; aW.z: phần thuộc hàm dưới (mang hàm được phủ vảy nhỏ)
       if (f > CORNER - 0.05) wArr[wK * i + 1] = wMax * sm(0.13, 0, Math.abs(u - seamU(f, s))) * sm(0.6, 0.4, Math.abs(s));
       wArr[wK * i + 2] = wMax * w;
     }
@@ -275,12 +275,12 @@ const GOLD = [0.93, 0.62, 0.2], FLESH = [0.27, 0.022, 0.014], DEEP = [0.05, 0.00
 const mix3 = (a, b, t) => [lerp(a[0], b[0], t), lerp(a[1], b[1], t), lerp(a[2], b[2], t)];
 
 /*
- * carved: kết quả carveMouth(); mesh: SkinnedMesh rồng (đã bind); uniforms: { uMouthGlow } dùng chung.
+ * carved: kết quả carveMouth(); mesh: SkinnedMesh rồng (đã bind).
  * → SkinnedMesh con của mesh, một lần vẽ; morph 0 = độ gầm (đặt bằng open).
  */
-export function buildInterior({ carved, head, mesh, uniforms }) {
+export function buildInterior({ carved, head, mesh }) {
   const P = [], Rr = [], Cc = [], Mm = [], Wj = [], I = [], a3 = [0, 0, 0], b3 = [0, 0, 0];
-  // thêm đỉnh: vị trí khép (f, u, s), trọng số hàm w, độ dời thêm khi gầm ex, màu, [kim loại, nhám, ánh lửa]
+  // thêm đỉnh: vị trí khép (f, u, s), trọng số hàm w, độ dời thêm khi gầm ex, màu, [kim loại, nhám], độ che sáng ao
   const vert = (q, w, ex, col, mat, ao = 1) => {
     roarUpper(q[0], q[1], q[2], a3); roarLower(q[0], q[1], q[2], b3);
     P.push(q[0], q[1], q[2]); Rr.push(lerp(a3[0], b3[0], w) + ex[0], lerp(a3[1], b3[1], w) + ex[1], lerp(a3[2], b3[2], w) + ex[2]);
@@ -310,7 +310,7 @@ export function buildInterior({ carved, head, mesh, uniforms }) {
         const th = k / (RING - 1) * Math.PI * 2, ox = Math.cos(th) * r, oy = Math.sin(th) * r + dy;
         const ex = [c0[0] + outward[i][0] * ox - q[0], c0[1] + oy - q[1], c0[2] + outward[i][1] * ox - q[2]];
         const inner = clamp(-Math.cos(th) * 0.7 + (low ? 0.4 : -0.4) * Math.sin(th), 0, 1);
-        vert(q, w, ex, mix3(GOLD, [0.6, 0.22, 0.07], inner * 0.7), [0.95, 0.3, 0.5 * inner], 1 - 0.45 * inner);
+        vert(q, w, ex, mix3(GOLD, [0.6, 0.22, 0.07], inner * 0.7), [0.95, 0.3], 1 - 0.45 * inner);
       }
     }
     grid(N + 1, RING, base);
@@ -321,24 +321,24 @@ export function buildInterior({ carved, head, mesh, uniforms }) {
   const corner = [inset(0, 0.02), inset(N, 0.02)];
   for (const low of [0, 1]) {
     const base = P.length / 3; let rows = 0;
-    const row = (R, L, h, glow, tone, wFix = null) => {
+    const row = (R, L, h, tone, wFix = null) => {
       for (let k = 0; k < ARC; k++) {
         const ph = k / (ARC - 1) * Math.PI, m = (1 - Math.cos(ph)) / 2, lift = Math.pow(Math.sin(ph), 0.8) * h;
         const q = [lerp(R[0], L[0], m), lerp(R[1], L[1], m) + (low ? -lift : lift), lerp(R[2], L[2], m)];
         const rib = 0.86 + 0.14 * Math.sin(q[0] * 62), deep = clamp(tone + 0.35 * Math.sin(ph), 0, 1);
-        vert(q, low ? (wFix === null ? wLow(q) : wFix) : 0, Z, mix3(FLESH, DEEP, deep).map((v) => v * rib), [0, 0.5, glow], lerp(0.62, 0.16, deep));
+        vert(q, low ? (wFix === null ? wLow(q) : wFix) : 0, Z, mix3(FLESH, DEEP, deep).map((v) => v * rib), [0, 0.5], lerp(0.62, 0.16, deep));
       }
       rows++;
     };
     for (let i = 0; i < HALF; i++) {                                           // từ đầu mõm vào tới khoé
       const x = i / HALF, h = low ? lerp(0.012, 0.055, sm(0, 0.4, x)) : lerp(0.02, 0.115, sm(0, 0.5, x));
-      row(inset(HALF - i, 0.02), inset(HALF + i, 0.02), h, lerp(0.16, 0.6, x), 0.15 + 0.5 * x);
+      row(inset(HALF - i, 0.02), inset(HALF + i, 0.02), h, 0.15 + 0.5 * x);
     }
     const wc = wLow(corner[0]);
     for (let k = 0; k <= THROAT; k++) {                                        // họng: thắt dần, chìm vào cổ
       const t = k / THROAT, hw = lerp(1, 0.16, sm(0, 1, t)), f = lerp((corner[0][0] + corner[1][0]) / 2, -0.66, t), uc = lerp(corner[0][1], -0.2, t), mid = (corner[0][2] + corner[1][2]) / 2 * (1 - t);
       const hs = (corner[0][2] - corner[1][2]) / 2 * hw;
-      row([f, uc, mid + hs], [f, uc, mid - hs], low ? lerp(0.055, 0.05, t) : lerp(0.115, 0.05, t), lerp(0.62, 1.25, sm(0, 0.8, t)), 0.65 + 0.3 * t, low ? wc * Math.pow(1 - t, 1.6) : null);
+      row([f, uc, mid + hs], [f, uc, mid - hs], low ? lerp(0.055, 0.05, t) : lerp(0.115, 0.05, t), 0.65 + 0.3 * t, low ? wc * Math.pow(1 - t, 1.6) : null);
     }
     grid(rows, ARC, base, !!low);
   }
@@ -350,7 +350,7 @@ export function buildInterior({ carved, head, mesh, uniforms }) {
     for (let r = 0; r < STR; r++) for (let c = 0; c < COLS; c++) {
       const x = c / (COLS - 1), fi = x * REACH * HALF, i0 = Math.floor(fi), t = fi - i0, A = inset(sd ? N - i0 : i0, 0.012), B = inset(sd ? N - i0 - 1 : i0 + 1, 0.012);
       const q = mix3(A, B, t), h = 0.52 * Math.pow(1 - x, 1.5) + 0.015, g = r / (STR - 1) * h, w = low ? 1 - g : g;
-      vert(q, w * wLow(q), Z, mix3([0.5, 0.12, 0.04], FLESH, sm(0, 0.3, g)), [0.1, 0.45, 0.34 + 0.4 * (1 - x)], 0.5);
+      vert(q, w * wLow(q), Z, mix3([0.5, 0.12, 0.04], FLESH, sm(0, 0.3, g)), [0.1, 0.45], 0.5);
     }
     grid(STR, COLS, base, (sd + low) % 2 === 1);
   }
@@ -371,7 +371,7 @@ export function buildInterior({ carved, head, mesh, uniforms }) {
         const g = k / (K - 1) * Math.PI * 2, cs = Math.cos(g), sn = Math.sin(g);
         const groove = sn > 0 ? -0.5 * th * Math.exp(-((cs / 0.24) ** 2)) * (1 - 0.7 * t) : 0, y = sn * th + groove + 0.03 * cs * cs * Math.sin(Math.PI * t);
         const q = [f, u + sn * th * 0.6, cs * hw * 0.8];
-        vert(q, w, [cf + nf * y - q[0], cu + nu * y - q[1], cs * hw - q[2]], mix3([0.3, 0.02, 0.014], TONGUE, sm(0.05, 0.55, t) * (0.55 + 0.45 * sm(-0.2, 0.7, sn))), [0, 0.26, lerp(0.85, 0.08, sm(0, 0.85, t))], lerp(0.35, 0.95, sm(0.05, 0.7, t)));
+        vert(q, w, [cf + nf * y - q[0], cu + nu * y - q[1], cs * hw - q[2]], mix3([0.3, 0.02, 0.014], TONGUE, sm(0.05, 0.55, t) * (0.55 + 0.45 * sm(-0.2, 0.7, sn))), [0, 0.26], lerp(0.35, 0.95, sm(0.05, 0.7, t)));
       }
     }
     grid(TL, K, base, true);
@@ -387,7 +387,7 @@ export function buildInterior({ carved, head, mesh, uniforms }) {
       for (let k = 0; k < K; k++) {
         const a = k / (K - 1) * Math.PI * 2, cx = Math.cos(a) * rad, cz = Math.sin(a) * rad;
         const ex = [back + cx * ow[0] - cz * ow[1] + ow[0] * 0.012 * t, dir * (len * t - 0.012), cx * ow[1] + cz * ow[0] + ow[1] * 0.02 * t];
-        vert(b, w, ex, mix3([0.7, 0.36, 0.13], IVORY, sm(0, 0.34, t)), [0.02, 0.26, 0.2 * (1 - t)], 0.86);
+        vert(b, w, ex, mix3([0.7, 0.36, 0.13], IVORY, sm(0, 0.34, t)), [0.02, 0.26], 0.86);
       }
     }
     grid(RW + 1, K, base, !!low);
@@ -413,25 +413,19 @@ export function buildInterior({ carved, head, mesh, uniforms }) {
   g.setAttribute('position', new THREE.BufferAttribute(open, 3)); g.setIndex(I); g.computeVertexNormals();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(Cc), 3));
-  g.setAttribute('aMat', new THREE.BufferAttribute(new Float32Array(Mm), 4));   // kim loại, nhám, ánh lửa, độ che sáng
+  g.setAttribute('aMat', new THREE.BufferAttribute(new Float32Array(Mm), 3));   // kim loại, nhám, độ che sáng
   g.setAttribute('skinIndex', new THREE.BufferAttribute(SI, 4)); g.setAttribute('skinWeight', new THREE.BufferAttribute(SW, 4));
   g.morphTargetsRelative = true;
   const mr = new THREE.BufferAttribute(roar, 3); mr.name = 'Roar';
   g.morphAttributes.position = [mr];
   const mat = new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, metalness: 0, roughness: 0.4, side: THREE.DoubleSide });
   mat.onBeforeCompile = (sh) => {
-    sh.uniforms.uMouthGlow = uniforms.uMouthGlow;
-    sh.vertexShader = 'attribute vec4 aMat; varying vec4 vMat;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat;');
-    sh.fragmentShader = 'uniform float uMouthGlow; varying vec4 vMat;\n' + sh.fragmentShader
+    sh.vertexShader = 'attribute vec3 aMat; varying vec3 vMat;\n' + sh.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvMat = aMat;');
+    sh.fragmentShader = 'varying vec3 vMat;\n' + sh.fragmentShader
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\nmetalnessFactor = vMat.x; roughnessFactor = vMat.y;')
-      .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        { float g = vMat.z; float t = g * uMouthGlow;                                              // hổ phách → vàng nóng (không đẩy lên trắng)
-          vec3 fire = mix(mix(vec3(0.40, 0.05, 0.0), vec3(0.95, 0.34, 0.015), smoothstep(0.08, 0.45, t)), vec3(1.6, 0.98, 0.26), smoothstep(0.4, 1.1, t));
-          totalEmissiveRadiance += fire * min(1.0, t * 1.9); }`)
-      // trong miệng tối dần về phía họng: chỉ giảm ánh sáng bên ngoài, giữ nguyên ánh lửa
-      .replace('#include <opaque_fragment>', 'outgoingLight = (outgoingLight - totalEmissiveRadiance) * vMat.w + totalEmissiveRadiance;\n#include <opaque_fragment>');
+      .replace('#include <opaque_fragment>', 'outgoingLight *= vMat.z;\n#include <opaque_fragment>');   // tối dần về phía họng
   };
-  mat.customProgramCacheKey = () => 'kimlong-mouth-4';
+  mat.customProgramCacheKey = () => 'kimlong-mouth-5';
   const inner = new THREE.SkinnedMesh(g, mat);
   inner.name = 'KhoangMieng'; inner.frustumCulled = false;
   mesh.add(inner); inner.updateMatrixWorld(true);

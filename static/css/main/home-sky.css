@@ -1,0 +1,124 @@
+/* ==========================================================================
+   Kim Long – Trang chủ "Chín tầng trời" (vòng 10). Nạp sau home-kimlong.css.
+   Banner rồng giữ nguyên nền ngà và màn diễn đã duyệt; chỉ cân lại cỡ chữ và cho phần nội dung dưới tiêu đề mang hình mây trời.
+   ========================================================================== */
+/* Trục chung của cả trang (góp ý của giảng viên): mọi phần có chữ nằm giữa hai vạch, chừa mỗi bên 7% bề ngang; trời, mây, núi vẫn trải hết màn hình.
+   --kl-le: bề rộng lề. --kl-truc: tim của lề, chỗ đứng của thước độ cao (trái) và cụm liên hệ (phải). Điện thoại, máy tính bảng dọc: lề hẹp. */
+.kl-home { --kl-max: clamp(1520px, 84vw, 2100px); --kl-le: max(7vw, (100vw - var(--kl-max)) / 2); --kl-truc: min(var(--kl-le) / 2, 52px); }
+@media (max-width: 1100px) and (min-aspect-ratio: 1/3) and (max-aspect-ratio: 1/1) { .kl-home { --kl-le: var(--kl-gutter); } }
+html:has(.kl-home) { scrollbar-width: none; }                                             /* bỏ thanh cuộn; thước độ cao bên trái thay việc chỉ vị trí */
+html:has(.kl-home)::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+/* ---------- Banner: cân lại cỡ ---------- */
+.kl-hero { min-height: calc(100svh - 72px); padding: clamp(20px, 4.4svh, 72px) 0 clamp(26px, 5.4svh, 76px); gap: clamp(20px, 3.4svh, 42px); }
+.kl-hero__copy, .kl-chooser { max-width: 72vw; }
+.kl-hero__copy { gap: clamp(18px, 3svh, 32px); }
+.kl-hero__title { max-width: 8.5em; font-size: clamp(3rem, min(8.3vw, 17.8svh), 12rem); }   /* 8.5em: luôn vừa hai dòng như bản đã duyệt */
+.kl-hero__lead { max-width: 33em; font-size: clamp(1.125rem, 1.48vw, 2rem); line-height: 1.52; }
+
+/* ---------- Nội dung dưới tiêu đề: mây trời ----------
+   Nút chính = một mảnh trời xanh có nắng lên; bốn lựa chọn = bốn áng mây trôi; đường gạch chân = vệt gió; quanh đó đọng lại vài đụn
+   "cân đẩu vân" rồng vàng để lại (static/js/sky/van.js cho hiện dần lúc rồng bay ngang). Ảnh mây: KimLong nướng từ mây khối 3D. */
+.kl-hero .kl-btn--navy { --_bg: #164a94; --_fg: #fff; }
+.kl-hero .kl-btn--navy {
+  position: relative; isolation: isolate; overflow: hidden; justify-content: flex-start;
+  min-height: clamp(58px, 4.2vw, 96px); padding: 0 clamp(92px, 8vw, 180px) .3em clamp(26px, 2.2vw, 52px); font-size: clamp(1.0625rem, 1.24vw, 1.7rem);
+  box-shadow: 0 0 0 2px var(--kl-gold), 0 0 0 4px rgba(241, 213, 143, .45), 0 18px 30px -18px rgba(18, 63, 134, .75);
+  text-shadow: 0 1px 6px rgba(6, 26, 72, .65);
+}
+.kl-hero .kl-btn--navy::before { content: ""; position: absolute; z-index: -1; inset: -1px -4%; background: url("../../img/sky/nut-troi.webp") 50% 50% / cover no-repeat; transition: transform .9s var(--kl-ease); }
+.kl-hero .kl-btn--navy::after { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(60% 150% at 86% 60%, rgba(255, 236, 178, .85), rgba(255, 214, 120, .25) 45%, rgba(255, 214, 120, 0) 72%); opacity: 0; transition: opacity .5s ease; }
+
+.kl-hero .kl-link { position: relative; padding-bottom: .5em; font-size: clamp(1.0625rem, 1.24vw, 1.7rem); text-decoration: none; }
+.kl-hero .kl-link::after {              /* vệt gió: nét vàng mảnh, đuôi cuộn lên như hơi mây */
+  content: ""; position: absolute; left: 0; right: -30px; bottom: .12em; height: 20px; pointer-events: none;
+  border: solid transparent; border-width: 0 56px 0 2px;                                   /* 9 ô: đuôi cuộn giữ nguyên hình, phần thẳng kéo dài theo chữ (cùng một nét, không gãy) */
+  border-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='20' fill='none' stroke='%23c9a04a' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M1 15.5h45c9 0 17-2.4 17-8 0-3.4-2.6-5.5-5.6-5.5-2.7 0-4.7 1.9-4.7 4.3 0 2 1.5 3.4 3.3 3.4'/%3E%3C/svg%3E") 0 56 0 2 fill / 0 56px 0 2px;
+  transition: transform .45s var(--kl-ease);
+}
+
+.kl-chooser { gap: clamp(8px, 1.2svh, 14px); }
+.kl-chooser__q { font-size: clamp(1.0625rem, 1.24vw, 1.7rem); color: var(--kl-navy); }
+.kl-chooser ul { gap: 4px clamp(2px, .5vw, 12px); margin-left: clamp(-22px, -1.1vw, -10px); }
+.kl-chooser li { --_h: clamp(76px, min(6.5vw, 12.4svh), 140px); }
+.kl-chooser a {
+  position: relative; isolation: isolate; justify-content: center; min-height: var(--_h); min-width: calc(var(--_h) * 2.12); padding: .5em calc(var(--_h) * .44) 0; background: none;
+  font-size: clamp(1.0625rem, 1.24vw, 1.7rem); transition: transform .35s var(--kl-ease);
+}
+.kl-chooser a::before { content: ""; position: absolute; z-index: -1; inset: 0; background: url("../../img/sky/nut1.webp") 50% 50% / 100% 100% no-repeat; transition: transform .45s var(--kl-ease); }
+.kl-chooser li:nth-child(2) a::before { background-image: url("../../img/sky/nut2.webp"); }
+.kl-chooser li:nth-child(3) a::before { background-image: url("../../img/sky/nut3.webp"); }
+.kl-chooser li:nth-child(4) a::before { background-image: url("../../img/sky/nut4.webp"); }
+.kl-chooser a::after {                  /* mặt trời ló sau mây khi rê chuột */
+  content: ""; position: absolute; z-index: -2; right: 20%; top: 2%; width: calc(var(--_h) * .62); aspect-ratio: 1; border-radius: 50%; opacity: 0; transform: translateY(46%) scale(.9);
+  background: radial-gradient(circle, #fffdf2 0 26%, #ffe9a8 40%, #f6c95c 52%, rgba(246, 201, 92, .30) 58%, rgba(246, 201, 92, 0) 72%); transition: transform .5s var(--kl-ease), opacity .3s ease;
+}
+.kl-chooser a:hover { background: none; transform: none; }
+.kl-chooser a:active { transform: scale(.97); transition-duration: .1s; }
+@media (hover: hover) and (pointer: fine) {
+  .kl-hero .kl-btn--navy:hover::before { transform: translateX(-2%) scale(1.07); }
+  .kl-hero .kl-btn--navy:hover::after { opacity: 1; }
+  .kl-hero .kl-link:hover::after { transform: translateX(8px); }
+  .kl-chooser a:hover::before { transform: translateY(-3px) scale(1.035); }
+  .kl-chooser a:hover::after { opacity: 1; transform: translateY(-14%) scale(1); }
+}
+.kl-chooser a:focus-visible { outline-offset: -6px; }
+.kl-chooser a:focus-visible::after { opacity: 1; transform: translateY(-14%) scale(1); }
+
+/* cân đẩu vân rồng để lại */
+.kl-van { position: absolute; z-index: 0; left: var(--x); top: var(--y); width: var(--w); aspect-ratio: 720 / 300; pointer-events: none; opacity: 0; transform: translate(-50%, -34%) scale(.86); transition: opacity 1.4s ease, transform 2.2s var(--kl-ease);
+  background: url("../../img/sky/van-vang2.webp") 50% 50% / 100% 100% no-repeat; }
+.kl-van--to { aspect-ratio: 720 / 404; background-image: url("../../img/sky/van-vang1.webp"); }
+.kl-van--lat { transform: translate(-50%, -34%) scale(-.86, .86); }                          /* lật gương: khác đụn kia dù cùng một ảnh */
+@media (max-width: 1680px) { .kl-van--le { display: none; } }                            /* lề trái hẹp: không để mây đè lên chữ */
+.kl-van.is-in { opacity: var(--o, 1); transform: translate(-50%, -50%) scale(1); }
+.kl-van--lat.is-in { transform: translate(-50%, -50%) scale(-1, 1); }
+
+/* mây trôi rất khẽ (kimlong.js giữ nhịp 30 khung/giây cho mọi hoạt ảnh tên kl-…) */
+@media (prefers-reduced-motion: no-preference) {
+  .kl-chooser li { animation: kl-may-troi 8s ease-in-out infinite; }
+  .kl-chooser li:nth-child(2) { animation-duration: 9.4s; animation-delay: -3s; }
+  .kl-chooser li:nth-child(3) { animation-duration: 8.6s; animation-delay: -5.5s; }
+  .kl-chooser li:nth-child(4) { animation-duration: 10s; animation-delay: -1.6s; }
+}
+@keyframes kl-may-troi { 0%, 100% { translate: 0 0; } 50% { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) { .kl-van { transition: none; } .kl-hero .kl-btn--navy::before, .kl-hero .kl-link::after, .kl-chooser a::before, .kl-chooser a::after { transition: none; } }
+
+/* ---------- Màn dọc (điện thoại, máy tính bảng dọc): "HIỆN RA TỪ SƯƠNG" ----------
+   (Khi Admin chưa có banner nào. Có banner thì khung tranh thế chỗ tiêu đề: home-tranh.css.)
+   Tiêu đề to ở giữa, rồng đứng dáng chữ S phía sau: đầu và viên ngọc ở trên tiêu đề, khúc cuộn và chót đuôi ở dưới, làn sương vắt ngang mình
+   rồng đỡ cho chữ (engine.js, fx.js). Ô [data-dragon-perch] chừa chỗ phía trên, lề của đoạn dẫn chừa chỗ phía dưới; rồng cao vừa khoảng đó.
+   --_t: cỡ chữ tiêu đề, vừa để cả rồng lẫn tiêu đề nằm trọn trong màn đầu tiên, còn chừa một dòng giới thiệu (72px thanh menu + 11,4 lần cỡ chữ). Không có WebGL thì bỏ khoảng chừa. */
+@media (max-width: 1100px) and (min-aspect-ratio: 1/3) and (max-aspect-ratio: 1/1) {
+  .kl-hero { --_t: max(min(13vw, 56px), min(14.6vw, (100svh - 72px) / 11.4)); align-content: start; gap: clamp(18px, 2.8svh, 34px); padding: 0 0 clamp(26px, 5svh, 64px); text-align: center; }
+  .kl-hero:lang(en) { --_t: max(min(13vw, 56px), min(14.6vw, (100svh - 72px) / 12.5)); }                                         /* tiếng Anh: bốn dòng */
+  .kl-rong .kl-hero__perch { display: block; height: calc(var(--_t) * 3.72); }
+  .kl-hero__copy, .kl-chooser { max-width: 100%; justify-items: center; }
+  .kl-hero__copy { gap: clamp(16px, 2.4svh, 28px); margin-top: calc(-1 * clamp(18px, 2.8svh, 34px)); }
+  .kl-hero__title { max-width: 6.1em; font-size: var(--_t); line-height: 1.04; }
+  body.kl .kl-hero__title { text-wrap: wrap; }                                                                                  /* không "balance" như mọi tiêu đề: Firefox cân dòng kiểu khác, đẩy chữ "an," xuống dòng hai */
+  .kl-rong .kl-hero__lead { margin-top: calc(var(--_t) * 3.8 - clamp(16px, 2.4svh, 28px)); }      /* chỗ cho khúc cuộn dưới; đặt ở đoạn dẫn vì lớp mạ vàng có đổi lề của tiêu đề */
+  .kl-dragon-stage.is-off ~ .kl-hero__copy { margin-top: clamp(20px, 4svh, 48px); }
+  .kl-dragon-stage.is-off ~ .kl-hero__copy .kl-hero__lead { margin-top: 0; }
+  .kl-hero__lead { max-width: 25em; font-size: clamp(1.0625rem, 2.5vw, 1.4rem); }
+  .kl-hero__actions { justify-content: center; }
+  .kl-hero .kl-btn--navy { min-height: 60px; padding: 0 clamp(74px, 25vw, 150px) .3em clamp(22px, 7vw, 40px); font-size: clamp(1rem, 4.55vw, 1.4rem); white-space: nowrap; }
+  .kl-van { display: none; }                                                                                                      /* màn dọc: hai đụn nhỏ hai bên hàng nút, không để mép màn hình cắt ngang */
+  .kl-van--le, .kl-van--lat { display: block; width: clamp(62px, 18vw, 130px); }
+  .kl-van--le { left: 12vw; top: auto; bottom: calc(clamp(26px, 5svh, 64px) + clamp(150px, 42vw, 262px)); }
+  .kl-van--lat { left: 88vw; margin-left: calc(-1 * var(--kl-gutter)); top: auto; bottom: calc(clamp(26px, 5svh, 64px) + clamp(196px, 53vw, 320px)); }
+  .kl-chooser ul { display: grid; grid-template-columns: repeat(2, auto); justify-content: center; margin-left: 0; gap: 2px 6px; }
+}
+@media (max-width: 359px) { .kl-chooser li { --_h: 66px; } .kl-chooser a { padding-inline: 14px; font-size: 1rem; } }
+
+/* điện thoại xoay ngang: màn thấp nên xếp như máy tính (chữ trái, rồng phải) thay vì chừa ô rồng phía trên, tiêu đề không bị đẩy khỏi màn */
+@media (max-width: 900px) and (min-aspect-ratio: 1/1) {
+  .kl-rong .kl-hero__perch { display: none; }
+  .kl-hero { padding-top: 14px; gap: 12px; }
+  .kl-hero__copy, .kl-chooser { max-width: 70vw; }
+  .kl-hero__copy { gap: 10px; }
+  .kl-hero__title { font-size: clamp(2.5rem, min(7.6vw, 17svh), 4.6rem); }
+  .kl-hero__lead { font-size: 1.0625rem; line-height: 1.42; }
+  .kl-chooser li { --_h: 64px; }
+  .kl-van { display: none; }
+}

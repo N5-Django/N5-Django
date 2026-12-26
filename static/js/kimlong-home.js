@@ -12,11 +12,11 @@
       const undo = [];
       // 1) Bồi thường: sợi chỉ vàng kéo dài theo nhịp cuộn, tới viên ngọc nào thì viên đó sáng lên
       document.querySelectorAll('[data-kl-steps]').forEach((list) => {
-        const steps = [].slice.call(list.children);
+        const steps = [].slice.call(list.children).filter((li) => li.matches('.kl-claim__step'));
         if (!steps.length) return;
         list.classList.add('is-armed');
         undo.push(() => { list.classList.remove('is-armed'); list.style.removeProperty('--kl-thread'); steps.forEach((li) => li.classList.remove('is-lit')); });
-        const vertical = () => window.matchMedia('(max-width: 720px)').matches;
+        const vertical = () => window.matchMedia('(max-width: 1100px)').matches;
         ST.create({
           trigger: list, start: 'top 82%', end: 'bottom 62%', scrub: 0.6,
           onUpdate(self) {
@@ -31,19 +31,7 @@
         });
       });
 
-      // 2) Dải lụa: hai dải chữ chạy ngược chiều nhau theo nhịp cuộn, ảnh thu nhẹ về khung
-      document.querySelectorAll('.kl-ribbon').forEach((sec) => {
-        const st = { trigger: sec, start: 'top bottom', end: 'bottom top', scrub: 0.8 };
-        const a = sec.querySelector('[data-kl-ribbon-track="a"]'), b = sec.querySelector('[data-kl-ribbon-track="b"]');
-        if (a) gsap.fromTo(a, { xPercent: 0 }, { xPercent: -30, ease: 'none', scrollTrigger: st });
-        if (b) gsap.fromTo(b, { xPercent: -30 }, { xPercent: 0, ease: 'none', scrollTrigger: { ...st } });
-        const img = sec.querySelector('[data-kl-ribbon-photo]');
-        if (img) gsap.fromTo(img, { scale: 1.05 }, { scale: 1, ease: 'none', scrollTrigger: { ...st } });   // không phóng quá 1,05: chữ in trong banner không bị cắt
-        sec.querySelectorAll('.kl-ribbon__band').forEach((band, k) => {
-          gsap.fromTo(band, { rotate: k ? 8 : -9 }, { rotate: k ? 3 : -4, ease: 'none',
-            scrollTrigger: { trigger: sec, start: 'top bottom', end: 'center center', scrub: 0.8 } });
-        });
-      });
+      // 2) Diều sáo và hai dải đuôi lụa → js/sky/tang.js
 
       // 3) Che chở: ảnh hai cánh cửa thu nhẹ về khung khi cuộn tới (tween biến CSS --kl-zoom → thuộc tính "scale",
       //    để hiệu ứng rê chuột trên "transform" vẫn chạy)
@@ -52,22 +40,15 @@
           scrollTrigger: { trigger: img.closest('.kl-care__panel'), start: 'top bottom', end: 'center center', scrub: true } });
       });
 
-      // 4) Những con số: mỗi thẻ trôi ở độ sâu khác nhau (lớp lang như xếp chồng)
-      document.querySelectorAll('.kl-number').forEach((el, k) => {
-        gsap.fromTo(el, { y: 50 + k * 45 }, { y: 0, ease: 'none',
-          scrollTrigger: { trigger: el.parentElement, start: 'top bottom', end: 'top 30%', scrub: 0.7 } });
-      });
+      // 4) Những con số: khinh khí cầu bồng bềnh và nổi lên theo cuộn → js/sky/tang.js
 
-      // 5) Tiêu đề lớn các khối: chữ trượt ngang nhẹ theo cuộn. Tween biến CSS --kl-slide chứ KHÔNG tween transform:
-      //    GSAP đọc transform/translate hiện có lúc khởi tạo (kể cả độ lệch 28px của hiệu ứng hiện dần) rồi giữ luôn.
-      document.querySelectorAll('.kl-care__title, .kl-numbers__title, .kl-picks__title, .kl-news__title').forEach((el) => {
-        gsap.fromTo(el, { '--kl-slide': -6 }, { '--kl-slide': 0, ease: 'none',
-          scrollTrigger: { trigger: el, start: 'top bottom', end: 'top 40%', scrub: 0.6 } });
-      });
+      // 5) Tiêu đề lớn các khối: trễ nhẹ theo trọng lượng khi cuộn → js/sky/roi.js
       return () => undo.forEach((f) => f());     // người xem bật "giảm chuyển động" giữa chừng: trả về dáng tĩnh đầy đủ
     });
     // ảnh tải xong làm thay đổi chiều cao → đo lại
     window.addEventListener('load', () => ST.refresh());
+    // phông của các tầng dưới về sau lúc trang đã tải xong (xem đầu home.html) → tiêu đề đổi chiều cao, đo lại
+    if (document.fonts && document.fonts.addEventListener) { let t = 0; document.fonts.addEventListener('loadingdone', () => { clearTimeout(t); t = setTimeout(() => ST.refresh(true), 250); }); }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

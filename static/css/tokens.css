@@ -15,15 +15,12 @@
   --kl-gold-ink: #6f5214;     /* chữ vàng trên nền sáng (≥ 4.5:1) */
   --kl-gold-deep: #b8862c;    /* vàng đồng – viền ánh vàng, hạt kim tuyến nổi trên nền ngà */
   --kl-gold-cream: #fff6dc;   /* lõi ánh vàng trên chữ đã vàng sẵn (chữ dát vàng, ngọc) */
-  --kl-gold-lit: #d9a944;     /* vàng rực nhất vẫn đọc được trên nền ngà – lõi vệt sáng quét qua chữ navy */
-  /* vàng ròng cho chữ hiển thị cỡ lớn trên nền ngà (tiêu đề sau khi rồng phun): dải sáng hẹp ở giữa thân chữ, phần lớn là
-     vàng đậm nên vẫn ≥ 3:1 với nền (chữ lớn); bản "lit" sáng hơn cho hai chữ dát vàng sẵn */
-  --kl-gold-metal: linear-gradient(180deg, #6f5214 0%, #8a6420 16%, #b8862c 30%, #dcb055 40%, #efcf82 45%, #c99a3e 53%, #8a6420 67%, #6f5214 82%, #8f6a22 93%, #a47b2a 100%);
-  --kl-gold-metal-lit: linear-gradient(180deg, #7a5a18 0%, #a47b2a 16%, #d4a443 31%, #f3d68c 41%, #fbe7b0 45%, #e2b551 52%, #b8862c 66%, #8a6420 82%, #a47b2a 100%);
   --kl-platinum: #e6e4df;     /* bạch kim */
   --kl-platinum-2: #c3c6cc;
   --kl-metal: linear-gradient(100deg, #8a6a24 0%, #f3dc9a 22%, #c9a04a 40%, #fff6dc 52%, #b8913e 66%, #e9e6e0 84%, #9a7a33 100%);
-  /* Sơn mài thếp vàng – chất liệu chung của thanh menu, bảng xổ xuống, ngăn Menu và hai nút nổi sau khi rồng phun */
+  /* Men sứ – lớp áo trắng của thanh menu lúc mở trang chủ (kimlong-men.js đọc dải màu này: giữ dạng "#mã %", từ trên xuống) */
+  --kl-men: linear-gradient(180deg, #ffffff 0%, #fdfaf3 34%, #f7f1e4 78%, #ece3cf 100%);
+  /* Sơn mài thếp vàng – chất liệu chung của thanh menu, bảng xổ xuống, ngăn Menu và hai nút nổi sau khi rồng bay qua */
   --kl-lacquer: linear-gradient(180deg, #17346a 0%, #0f2550 22%, #0a1a38 62%, #081530 100%);
   --kl-leaf-text: linear-gradient(180deg, #fffaf0 6%, #fbe7b0 30%, #f1cf7a 48%, #d9a944 64%, #f3d68c 88%);   /* chữ vàng lá dập nổi trên nền sơn mài */
   --kl-leaf-cream: #efe4c8;   /* chữ phụ trên nền sơn mài */

@@ -1,0 +1,16 @@
+# Sổ phiên bản giao diện
+
+Số phiên bản hiện ở **góc trái dưới ngăn Menu** (nút Menu → cuộn xuống cuối), để biết ngay máy hoặc trang staging đang chạy bản nào.
+
+**Cách đánh số (đề nghị, chờ nhóm trưởng chốt):** `1.<vòng nâng cấp>.<lần sửa lỗi>`. Vòng 10 là `1.10.0`; sau đó sửa lỗi nhỏ thì `1.10.1`,
+`1.10.2`…; vòng nâng cấp tiếp theo là `1.11.0`.
+
+**Mỗi lần đẩy lên `develop`:**
+
+1. Đổi số và ngày trong `templates/blocks/phien_ban.html`.
+2. Thêm một mục lên đầu bảng dưới đây.
+
+| Phiên bản | Ngày | Người làm | Thay đổi |
+|---|---|---|---|
+| **1.10.0** | 26/12/2026 | Đô (BL-7) | Trang chủ "Chín tầng trời": khung tranh 8 ảnh ở banner, gió rồng làm vỡ lớp men của thanh menu (bỏ phun lửa), mỗi mục một tầng trời, chân trang thác nước. Ba nút liên hệ Messenger, Zalo, hotline. Mọi phần có chữ nằm trong một cột, chừa mỗi bên 7%. Bắt đầu hiện số phiên bản |
+| 1.9.0 | 25/12/2026 | Đô (BL-7) | Rồng vòng 9, thanh menu sơn mài, bản tiếng Anh cho trang chủ và trang sản phẩm (PR 22, 23). Chưa hiện số trên trang |

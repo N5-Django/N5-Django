@@ -1,0 +1,112 @@
+/* ==========================================================================
+   Kim Long – Banner trang chủ (vòng 10, góp ý giảng viên 25/12/2026). Nạp sau home-sky.css.
+   – Cả banner bóp vào giữa hai vạch đỏ thầy vẽ: chừa mỗi bên 7% bề ngang.
+   – Chỗ tiêu đề và đoạn dẫn thay bằng khung tranh nhiều ảnh, lướt qua lại được (static/js/sky/tranh.js; ảnh sửa trong Admin, mục Banner).
+   – Rồng bay vòng quanh khung tranh: sân khấu nằm TRÊN khung, đoạn bay phía sau thì engine.js tự khoét bỏ phần bị khung che.
+   Thứ tự lớp: mây vàng 0 · khung tranh 1 · rồng 2 · nút bấm 3.
+   ========================================================================== */
+.kl-home__main > .kl-hero { max-width: calc(100vw - 2 * var(--kl-le)); }
+.kl-hero {
+  --_tren: clamp(34px, 5.8svh, 76px); --_gian: clamp(14px, 2.5svh, 34px); --_nua: 22px;      /* khoảng trên khung (rồng lướt qua đây) · giữa các hàng · nửa bệ điều khiển thò xuống dưới khung */
+  --_khac: clamp(286px, 41svh, 470px);                                                       /* phần chiều cao dành cho mọi thứ ngoài ảnh: khung cao tới đâu thì cả banner vẫn vừa màn hình đầu tiên */
+  --_tranh: min(76.5%, calc((100svh - 72px - var(--_khac)) * 2.526));
+  align-content: start; padding: var(--_tren) 0 clamp(18px, 2.6svh, 40px); gap: var(--_gian);
+}
+.kl-hero .kl-chooser { max-width: 78%; }
+.kl-hero--tranh .kl-van--lat { margin-top: 42px; }          /* áng mây nằm gọn giữa hàng nút và bốn đụn mây, không đè lên link "Hồ sơ năng lực" */
+.kl-hero__actions, .kl-hero .kl-chooser { position: relative; z-index: 3; }
+.kl-hero__actions { gap: 10px clamp(34px, 3vw, 56px); margin-top: var(--_nua); }
+.kl-dragon-stage { z-index: 2; top: -72px; }                                                  /* phủ lên cả thanh menu: rồng lướt ngang qua đó */
+
+/* ---------- Khung tranh ---------- */
+.kl-tranh { --_bo: clamp(16px, 1.55vw, 30px); position: relative; width: var(--_tranh); min-width: 0; }
+.kl-tranh__khung {                       /* viền vàng khối + chỉ navy mảnh, cùng chất liệu với thanh menu sau khi hoá xanh */
+  position: relative; z-index: 1; border: clamp(3px, .28vw, 5px) solid transparent; border-radius: var(--_bo); padding: 2px;
+  background: linear-gradient(#0b1c3d, #0b1c3d) padding-box, linear-gradient(118deg, #8a6420 0%, #f3d68c 15%, #d9a944 29%, #fff3cd 43%, #c08a2c 57%, #f3d68c 77%, #8a6420 100%) border-box;
+  box-shadow: 0 40px 64px -40px rgba(10, 26, 51, .55), 0 14px 26px -18px rgba(96, 66, 16, .5);
+}
+.kl-tranh__dai {
+  position: relative; display: flex; margin: 0; padding: 0; list-style: none; aspect-ratio: 2953 / 1169; border-radius: calc(var(--_bo) - 5px); background: #0b1c3d;
+  overflow: auto hidden; scroll-snap-type: x mandatory; scrollbar-width: none;                /* chưa có JavaScript: vuốt ngang như thường */
+}
+.kl-tranh__dai::-webkit-scrollbar { display: none; }
+.kl-tranh__o { flex: 0 0 100%; min-width: 0; height: 100%; overflow: hidden; scroll-snap-align: center; }
+.kl-tranh__o a { display: block; width: 100%; height: 100%; -webkit-user-drag: none; user-select: none; }
+.kl-tranh__o img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+body.kl .kl-tranh__o a:focus-visible { outline-offset: -8px; border-radius: 14px; }
+/* có JavaScript: tranh.js tự đặt chỗ từng ảnh (lướt vòng tròn, không có điểm cuối) */
+/* tắt hẳn việc cuộn và bám điểm dừng của dải: không tắt thì trình duyệt tự cuộn dải theo ảnh đang trượt vào, hở nền navy ở mép kia */
+.kl-tranh.is-chay .kl-tranh__dai { display: block; overflow: hidden; overflow: clip; scroll-snap-type: none; touch-action: pan-y pinch-zoom; cursor: grab; }
+.kl-tranh.is-chay .kl-tranh__dai.is-keo { cursor: grabbing; }
+.kl-tranh.is-chay .kl-tranh__o { position: absolute; inset: 0; visibility: hidden; overflow: visible; scroll-snap-align: none; }   /* ảnh cắt ở thẻ a, chừa chỗ cho nẹp vàng nằm ngoài mép ảnh */
+.kl-tranh.is-chay .kl-tranh__o a { overflow: hidden; }
+.kl-tranh.is-chay .kl-tranh__o.is-gan { visibility: visible; will-change: transform; }
+.kl-tranh.is-chay .kl-tranh__o:not(.is-tai) { display: none; }                                /* ảnh chưa tới lượt thì chưa tải */
+.kl-tranh__o::before, .kl-tranh__o::after { content: ""; position: absolute; z-index: 1; top: 0; bottom: 0; width: 3px; background: linear-gradient(180deg, #f3d68c, #c08a2c 50%, #f3d68c); }   /* nẹp vàng giữa hai ảnh, chỉ thấy lúc đang lướt */
+.kl-tranh__o::before { left: -5px; } .kl-tranh__o::after { right: -5px; }
+
+/* vệt sáng lướt trên viền và mặt kính đúng lúc gió rồng thổi qua (tranh.js gắn .is-gio; --chieu: 1 gió sang trái, -1 sang phải) */
+.kl-tranh__loe { position: absolute; inset: -4px; z-index: 2; border-radius: var(--_bo); overflow: hidden; pointer-events: none; }
+.kl-tranh__loe::before { content: ""; position: absolute; inset: 0; opacity: 0; transform: translateX(calc(70% * var(--chieu, 1))); background: linear-gradient(104deg, rgba(255, 250, 230, 0) 34%, rgba(255, 246, 214, .20) 43%, rgba(255, 252, 240, .62) 50%, rgba(255, 246, 214, .20) 57%, rgba(255, 250, 230, 0) 66%); }
+.kl-tranh.is-gio .kl-tranh__loe::before { animation: tranh-loe 1.25s cubic-bezier(.3, .1, .3, 1) both; }
+@keyframes tranh-loe { 0% { opacity: 0; transform: translateX(calc(70% * var(--chieu, 1))); } 12%, 80% { opacity: 1; } 100% { opacity: 0; transform: translateX(calc(-70% * var(--chieu, 1))); } }
+
+/* ---------- Bệ điều khiển: tấm sơn mài gắn ở chân khung ---------- */
+.kl-tranh__be {
+  position: absolute; z-index: 4; left: 50%; bottom: calc(var(--_nua) * -1); transform: translateX(-50%); display: flex; align-items: center; gap: 2px; max-width: calc(100% - 16px); height: calc(var(--_nua) * 2); padding: 0 5px; border-radius: 999px;
+  background: linear-gradient(180deg, #17346a, #0a1a38 70%, #081530); box-shadow: var(--kl-gold-ring), 0 14px 22px -12px rgba(4, 10, 26, .6);
+}
+.kl-tranh__be[hidden], .kl-tranh__nut[hidden] { display: none; }
+.kl-tranh__nut { position: relative; flex: none; display: grid; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--kl-gold-bright); cursor: pointer; transition: background-color .2s ease, transform .16s var(--kl-ease); }
+.kl-tranh__nut svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.kl-tranh__mot { fill: currentColor; stroke: none; } .kl-tranh__nut--dung:not([aria-pressed="true"]) .kl-tranh__mot, .kl-tranh__nut--dung[aria-pressed="true"] .kl-tranh__hai { display: none; }
+.kl-tranh__cham { display: flex; align-items: center; min-width: 0; }                          /* nhiều ảnh quá thì các chấm tự xích lại gần nhau, không tràn khỏi bệ */
+.kl-tranh__cham button { position: relative; flex: 0 1 auto; width: 24px; min-width: 0; display: grid; place-items: center; height: 36px; padding: 0; border: 0; background: none; cursor: pointer; }
+.kl-tranh__cham i { display: block; width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff 0 20%, #fff4d6 44%, #e8cd8b 76%, #b48d46 100%); box-shadow: 0 0 6px rgba(255, 232, 176, .35); opacity: .88; transition: opacity .2s ease, transform .2s var(--kl-ease); }
+.kl-tranh__cham button[aria-current="true"] { width: 48px; justify-items: stretch; padding: 0 6px; }
+.kl-tranh__cham button[aria-current="true"] i { width: auto; border-radius: 99px; opacity: 1; background: rgba(255, 236, 184, .24); overflow: hidden; }
+.kl-tranh__cham button[aria-current="true"] i::before { content: ""; display: block; width: 100%; height: 100%; border-radius: inherit; background: var(--kl-gold-bar); }
+.kl-tranh.is-tu .kl-tranh__cham button[aria-current="true"] i::before { transform-origin: 0 50%; animation: tranh-gio 5.6s linear both; }   /* thanh vàng đầy dần = đồng hồ tự chuyển ảnh */
+.kl-tranh.is-tu.is-dung .kl-tranh__cham button[aria-current="true"] i::before { animation-play-state: paused; }
+@keyframes tranh-gio { from { transform: translateX(-100%); } to { transform: none; } }
+.kl-tranh__nut:active { transform: scale(.94); }
+@media (hover: hover) and (pointer: fine) { .kl-tranh__nut:hover { background: rgba(255, 236, 184, .16); } .kl-tranh__cham button:hover i { opacity: 1; transform: scale(1.25); } .kl-tranh__cham button[aria-current="true"]:hover i { transform: none; } }
+
+@media (prefers-reduced-motion: reduce) { .kl-tranh.is-gio .kl-tranh__loe::before { animation: none; } .kl-tranh__nut, .kl-tranh__cham i { transition: none; } }
+@media (forced-colors: active) { .kl-tranh__be { background: Canvas; border: 1px solid CanvasText; } .kl-tranh__nut { color: LinkText; } .kl-tranh__cham i { background: CanvasText; } }
+
+/* ---------- Màn dọc (điện thoại, máy tính bảng dọc): "HIỆN RA TỪ SƯƠNG" ----------
+   Khung tranh vắt ngang mình rồng: đầu và viên ngọc ở trên khung, khúc cuộn và chót đuôi ở dưới, sương vờn quanh mép khung (engine.js, fx.js).
+   --_rong: chiều cao rồng, tính sao cho cả rồng, khung tranh và nút chính nằm trọn trong màn đầu tiên (170px = thanh menu + nút + lề);
+   36% chiều cao đó nằm trên khung, phần còn lại sau khung và dưới khung. */
+@media (max-width: 1100px) and (min-aspect-ratio: 1/3) and (max-aspect-ratio: 1/1) {
+  .kl-hero--tranh { --_anh: calc((100vw - 2 * var(--kl-gutter)) / 2.526); --_rong: clamp(396px, calc(100svh - 170px), 158vw); --_nua: 20px; padding: 0 0 clamp(26px, 5svh, 64px); gap: 0; justify-items: center; text-align: center; }
+  .kl-rong .kl-hero--tranh .kl-hero__perch { display: block; height: calc(var(--_rong) * .36 + 14px); }
+  .kl-tranh { width: 100%; }
+  .kl-hero--tranh .kl-hero__actions { flex-direction: column; gap: 14px; margin-top: 44px; }
+  .kl-rong .kl-hero--tranh .kl-hero__actions { margin-top: calc(var(--_rong) * .64 - var(--_anh) + 8px); }
+  .kl-hero--tranh .kl-chooser { max-width: 100%; justify-items: center; margin-top: clamp(22px, 3.4svh, 40px); }
+  /* cân đẩu vân lấp hai khoảng trống: trước mõm rồng và bên chót đuôi */
+  .kl-hero--tranh .kl-van { display: block; bottom: auto; margin: 0; }
+  .kl-hero--tranh .kl-van--lat { left: calc(10vw - var(--kl-gutter)); top: calc(var(--_rong) * .225); width: clamp(84px, 27vw, 230px); }
+  .kl-hero--tranh .kl-van--to { left: calc(86vw - var(--kl-gutter)); top: calc(var(--_rong) * .5 + var(--_anh)); width: clamp(96px, 31vw, 270px); }
+  .kl-hero:not(.kl-hero--tranh) .kl-hero__copy { z-index: 3; }                                  /* chưa có banner nào trong Admin: tiêu đề chữ nằm trên rồng và sương */
+  .kl-dragon-stage.is-off ~ .kl-hero__perch { height: 20px !important; }
+  .kl-dragon-stage.is-off ~ .kl-hero__actions { margin-top: 44px !important; }
+}
+
+/* máy tính bảng xoay ngang: khung tranh hẹp lại cho rồng đứng thoáng, bốn áng mây xếp 2 × 2 */
+@media (max-width: 1100px) and (min-aspect-ratio: 1/1) and (min-height: 561px) {
+  .kl-hero--tranh { --_khac: clamp(330px, 48svh, 470px); --_tranh: min(68%, calc((100svh - 72px - var(--_khac)) * 2.526)); }
+  .kl-hero--tranh .kl-chooser { max-width: 66%; }
+  .kl-hero--tranh .kl-chooser ul { display: grid; grid-template-columns: repeat(2, max-content); }
+}
+
+/* điện thoại xoay ngang: màn rất thấp, khung tranh bên trái, rồng bên phải, nút chính vẫn thấy ngay */
+@media (max-width: 950px) and (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  .kl-hero--tranh { --_tren: 24px; --_gian: 10px; --_khac: 118px; --_nua: 18px; }
+  .kl-hero--tranh .kl-chooser { max-width: 72%; }
+}
+
+/* không có WebGL: không có rồng bên phải thì khung tranh trải rộng ra */
+.kl-dragon-stage.is-off ~ .kl-tranh { --_tranh: min(100%, calc((100svh - 72px - var(--_khac)) * 2.526)); }

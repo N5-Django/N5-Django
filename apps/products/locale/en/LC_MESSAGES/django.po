@@ -628,3 +628,83 @@ msgstr "Established: 1995"
 #: templates/pages/brochure.html
 msgid "Bấm vào trang để mở →"
 msgstr "Click page to open →"
+
+#: templates/main/home.html
+msgid "Các sản phẩm bảo hiểm"
+msgstr "Insurance products"
+
+#: templates/main/home.html
+msgid "Ảnh"
+msgstr "Slide"
+
+#: templates/main/home.html
+msgid "Ảnh trước"
+msgstr "Previous slide"
+
+#: templates/main/home.html
+msgid "Ảnh sau"
+msgstr "Next slide"
+
+#: templates/main/home.html
+msgid "Dừng tự chuyển ảnh"
+msgstr "Stop auto-play"
+
+#: templates/main/home.html
+msgid "Tự chuyển ảnh"
+msgstr "Start auto-play"
+
+#: templates/main/home.html
+msgid "Thước độ cao"
+msgstr "Altitude scale"
+
+#: templates/main/home.html
+msgid "Trời rồng vàng"
+msgstr "Golden dragon sky"
+
+#: templates/main/home.html
+msgid "Tầng máy bay"
+msgstr "Aeroplane layer"
+
+#: templates/main/home.html
+msgid "Tầng chim hạc"
+msgstr "Crane layer"
+
+#: templates/main/home.html
+msgid "Tầng mây giông"
+msgstr "Storm cloud layer"
+
+#: templates/main/home.html
+msgid "Tầng khinh khí cầu"
+msgstr "Hot-air balloon layer"
+
+#: templates/main/home.html
+msgid "Tầng diều sáo"
+msgstr "Kite layer"
+
+#: templates/main/home.html
+msgid "Tầng chim én"
+msgstr "Swallow layer"
+
+#: templates/main/home.html
+msgid "Ruộng bậc thang"
+msgstr "Rice terraces"
+
+#: templates/main/home.html
+msgid "Thác và mặt hồ"
+msgstr "Waterfall and lake"
+
+#: templates/blocks/lien_he_nhanh.html
+msgid "Liên hệ nhanh"
+msgstr "Quick contact"
+
+#: templates/blocks/lien_he_nhanh.html
+msgid "Nhắn tin qua Messenger"
+msgstr "Message us on Messenger"
+
+#: templates/blocks/lien_he_nhanh.html
+msgid "Nhắn tin qua Zalo"
+msgstr "Message us on Zalo"
+
+#: templates/blocks/phien_ban.html
+msgid "Phiên bản"
+msgstr "Version"

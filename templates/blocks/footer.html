@@ -1,31 +1,28 @@
 {% load static i18n localized_links %}
-{# Kim Long – chân trang "Long Môn": khối gọi ánh kim · lưới thương hiệu + 4 cột (theo trang chính chủ) · con dấu giấy phép · tên lớn #}
+{# Kim Long – chân trang "Đất trời": thung lũng núi đá vôi, thác nhiều tầng đổ xuống hồ (nước chạy: js/kimlong-thac.js). Mặt hồ về phía người xem sẫm dần thành nền cho thương hiệu ở giữa và bốn cột liên kết hai bên #}
 {% with hotline=site_settings.hotline|default:"1900 545517" %}
+<link rel="stylesheet" href="{% static 'css/kimlong-chan-trang.css' %}?v=13" />
 <footer class="kl-footer" data-dragon-anchor="end">
-  <div class="kl-footer__inner">
+  <section class="kl-footer__canh" data-kl-thac data-src="{% static 'img/sky/' %}" data-v="10" aria-labelledby="kl-footer-invite">
+    <img class="kl-canh kl-canh__xa" src="{% static 'img/sky/nui-xa.webp' %}?v=10" width="1200" height="672" alt="" loading="lazy" decoding="async" />
+    <img class="kl-canh kl-canh__giua" src="{% static 'img/sky/nui-giua.webp' %}?v=10" width="1600" height="896" alt="" loading="lazy" decoding="async" />
+    <img class="kl-canh kl-canh__gan" src="{% static 'img/sky/thac.webp' %}?v=10" srcset="{% static 'img/sky/thac-s.webp' %}?v=10 1400w, {% static 'img/sky/thac.webp' %}?v=10 2200w" sizes="(max-width: 980px) 980px, 100vw" width="2200" height="1232" alt="" loading="lazy" decoding="async" />
+    <canvas class="kl-canh__nuoc" aria-hidden="true"></canvas>
+    <div class="kl-footer__goi">
+      <p class="kl-footer__invite" id="kl-footer-invite">{% trans "Có điều gì bạn muốn được bảo vệ?" %}</p>
+      <p class="kl-footer__sub">{% trans "Gọi cho chúng tôi: một chuyên viên Bảo Long sẽ nghe máy, tư vấn gói phù hợp hoặc tiếp nhận báo tổn thất." %}</p>
+      <a class="kl-footer__hotline" href="tel:{{ hotline|cut:' ' }}" aria-label="{% trans 'Gọi đường dây nóng' %} {{ hotline }}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.6 21 3 13.4 3 4c0-.6.5-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.4.6 3.6.1.3 0 .7-.2 1z"/></svg><b>{{ hotline }}</b></a>
+      <p class="kl-footer__dial-note"><b>24/7</b> · {% trans "miễn cước tư vấn và báo tổn thất" %}</p>
+    </div>
+  </section>
 
-    <section class="kl-footer__call" aria-labelledby="kl-footer-invite">
-      <div>
-        <p class="kl-footer__invite" id="kl-footer-invite">{% trans "Có điều gì bạn muốn được bảo vệ?" %}</p>
-        <p class="kl-footer__sub">{% trans "Gọi cho chúng tôi: một chuyên viên Bảo Long sẽ nghe máy, tư vấn gói phù hợp hoặc tiếp nhận báo tổn thất." %}</p>
-      </div>
-      <div class="kl-footer__dial">
-        <a class="kl-footer__hotline" href="tel:{{ hotline|cut:' ' }}" aria-label="{% trans 'Gọi đường dây nóng' %} {{ hotline }}">{{ hotline }}</a>
-        <p class="kl-footer__dial-note"><b>24/7</b> · {% trans "miễn cước tư vấn và báo tổn thất" %}</p>
-      </div>
-    </section>
-
+  <div class="kl-footer__ho">
+    <div class="kl-footer__inner">
     <div class="kl-footer__grid">
       <div class="kl-footer__brand">
-        <img class="kl-footer__logo" src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" width="3508" height="2481" loading="lazy" />
+        <i class="kl-footer__gon" aria-hidden="true"><i></i><i></i><i></i></i>
+        <img class="kl-footer__logo" src="{% static 'img/logo-vang-kim-1000.webp' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" width="1000" height="707" loading="lazy" />
         <p class="kl-footer__motto">{% trans "Rồng canh giữ bình an cho người Việt từ năm 1995." %}</p>
-        <address class="kl-footer__addr">
-          <strong>{{ site_settings.company_name|default:"Tổng Công ty Cổ phần Bảo hiểm Bảo Long" }}</strong>
-          <span>{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</span>
-          <span>{% trans "Điện thoại" %}: <a href="tel:+842838239219">+84 28 3823 9219</a></span>
-          <span>{% trans "Hotline" %}: <a href="tel:{{ hotline|cut:' ' }}">{{ hotline }}</a></span>
-          <span>{% trans "Email" %}: <a href="mailto:{{ site_settings.email|default:'info@baohiembaolong.vn' }}">{{ site_settings.email|default:"info@baohiembaolong.vn" }}</a></span>
-        </address>
         {% if site_settings.facebook_url or site_settings.youtube_url or site_settings.linkedin_url %}
         <ul class="kl-footer__social" aria-label="{% trans 'Mạng xã hội' %}">
           {% if site_settings.facebook_url %}<li><a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V9c0-.6.4-1 1-1z"/></svg></a></li>{% endif %}
@@ -77,24 +74,31 @@
       </nav>
     </div>
 
-    <div class="kl-footer__legal">
-      <div class="kl-footer__seal" aria-hidden="true">
-        <svg viewBox="0 0 112 112"><defs><path id="kl-seal-path" d="M56 56m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs>
-          <text><textPath href="#kl-seal-path" textLength="272" lengthAdjust="spacing">71GP/KDBH ✦ BỘ TÀI CHÍNH ✦ 15·04·2014 ✦</textPath></text>
-        </svg>
-        <b>1995</b>
-      </div>
-      <p><strong>{% trans "Giấy phép thành lập và hoạt động số 71GP/KDBH" %}</strong> · {% trans "cấp ngày 15/04/2014 tại Hà Nội" %} · {% trans "nơi cấp: Bộ Tài chính." %}</p>
-    </div>
+    <address class="kl-footer__addr">
+      <strong>{{ site_settings.company_name|default:"Tổng Công ty Cổ phần Bảo hiểm Bảo Long" }}</strong>
+      <span class="kl-footer__noi">{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</span>
+      <span class="kl-footer__so">
+        <span>{% trans "Điện thoại" %}: <a href="tel:+842838239219">+84 28 3823 9219</a></span>
+        <span>{% trans "Hotline" %}: <a href="tel:{{ hotline|cut:' ' }}">{{ hotline }}</a></span>
+        <span>{% trans "Email" %}: <a href="mailto:{{ site_settings.email|default:'info@baohiembaolong.vn' }}">{{ site_settings.email|default:"info@baohiembaolong.vn" }}</a></span>
+      </span>
+    </address>
 
-    <p class="kl-footer__word" aria-hidden="true"><span>Bảo</span><span>Long</span></p>
-  </div>
-
-  <div class="kl-footer__inner kl-footer__bottom-wrap">
     <div class="kl-footer__bottom">
-      <span>{{ site_settings.footer_copyright|default:"Copyright © 2022 Bao Long Insurance." }}</span>
-      <button type="button" class="kl-footer__top" data-kl-top>{% trans "Lên đầu trang" %}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></button>
+      <div class="kl-footer__legal">
+        <div class="kl-footer__seal" aria-hidden="true">
+          <svg viewBox="0 0 112 112"><defs><path id="kl-seal-path" d="M56 56m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0"/></defs>
+            <text><textPath href="#kl-seal-path" textLength="272" lengthAdjust="spacing">71GP/KDBH ✦ BỘ TÀI CHÍNH ✦ 15·04·2014 ✦</textPath></text>
+          </svg>
+          <b>1995</b>
+        </div>
+        <p><strong>{% trans "Giấy phép thành lập và hoạt động số 71GP/KDBH" %}</strong> · {% trans "cấp ngày 15/04/2014 tại Hà Nội" %} · {% trans "nơi cấp: Bộ Tài chính." %}</p>
+      </div>
+      <span class="kl-footer__copy">{{ site_settings.footer_copyright|default:"Copyright © 2022 Bao Long Insurance." }}</span>
+      <a href="#" class="kl-footer__top" data-kl-top>{% trans "Lên đầu trang" %}<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5"/></svg></a>
+    </div>
     </div>
   </div>
 </footer>
+<script src="{% static 'js/kimlong-thac.js' %}?v=11" defer></script>
 {% endwith %}

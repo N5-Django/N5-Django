@@ -2,45 +2,45 @@
  * Kim Long – ĐẠO DIỄN rồng vàng ở banner trang chủ (Three.js 0.170 + look.js, hợp đồng LOOK_API 4).
  * Ngoại hình, bộ xương, nhịp thở là module rồng của giảng viên (look.js, rig.js, idle.js); file này dàn dựng màn diễn.
  *
- * Mở trang là rồng tự diễn theo ĐỒNG HỒ (không cần cuộn), ~14,5 giây:
- *   1. Nghỉ ở dáng "Long thăng" ở cột phải banner (màn rộng): chữ S nghiêng – đầu ở góc trên nhìn ngang về tiêu đề, ngực ưỡn,
+ * Mở trang là rồng tự diễn theo ĐỒNG HỒ (không cần cuộn), khoảng 6 giây, khách bấm gì lúc đó cũng được:
+ *   1. Đứng dáng "Long thăng" ở cột phải banner (màn rộng): chữ S nghiêng – đầu ở góc trên nhìn ngang về khung tranh, ngực ưỡn,
  *      một tay nâng ngọc dưới cằm, một tay xoè móng, chân sau đạp trong lòng khúc cuộn dưới, chót đuôi hất lên như ngọn lửa.
- *      Màn hẹp (≤ 900 px, có ô đậu phía trên tiêu đề): vẫn chữ S đó nhưng nằm ngang cho vừa ô.
+ *      Màn dọc (điện thoại, máy tính bảng dọc) – "hiện ra từ sương": vẫn chữ S đó, phóng to, đứng SAU khung tranh, sương vờn quanh khung.
+ *      Mở trang là sương tan dần, rồng hiện ra; vòng bay lướt dọc thanh menu từ trái sang phải, vòng xuống mép phải rồi về dáng chữ S.
  *      Lấy đà: chót đuôi duỗi ra, đầu ngẩng thêm, thân gợn sóng.
- *   2. Bay trọn một vòng quanh khối chữ: vút sang trái lướt sát trên tiêu đề (lùi xa) → tới mép trái thì vòng xuống,
- *      quay mặt về phía người xem → lướt sang phải dọc đáy banner (gần, to) → vòng lên mép phải về đúng dáng nghỉ.
- *      Màn hẹp: xuống theo mép trái, lướt dưới tiêu đề, lên theo mép phải, đuôi vào từ bên phải.
+ *   2. Bay trọn một vòng quanh khung tranh: vút sang trái lướt NGANG QUA THANH MENU (gió rồng làm vỡ lớp men trắng của menu, xem kimlong-men.js)
+ *      → tới mép trái thì vòng xuống, quay mặt về phía người xem → lướt sang phải dọc đáy banner (gần, to) → vòng lên mép phải về đúng dáng nghỉ.
  *      Thân đi ĐÚNG trên vệt của đầu (chế độ "trail" của look.js) – như đoàn múa rồng chạy theo ngọc; sóng thân chạy
  *      từ cổ về đuôi. Đoạn cuối đường bay chính là nét chữ S; sắp dừng thì thân lăn vảy ra ngoài, chót đuôi cuộn lên (settleTail).
- *   3. Tụ khí (trời tối dần, sóng sáng dồn từ đuôi lên miệng, cổ rụt lại) → nín một nhịp → cổ phóng tới, há miệng, phun (breath.js)
- *      → sự kiện 'kl:dragon' {phase:'breath'}: kimlong-bless.js đổi tiêu đề + thanh menu sang vàng đúng chỗ lửa đang quét.
- *   4. Giữ ngọc: thở, thân gợn rất nhẹ, đầu khẽ nhìn theo con trỏ. Bấm vào rồng → tụ khí + nhả ngọc lại.
+ *   3. Giữ ngọc: thở, thân gợn rất nhẹ, đầu khẽ nhìn theo con trỏ. Bấm vào rồng → bay thêm một vòng.
  * Đầu rồng KHÔNG BAO GIỜ chúi xuống: hướng đầu bị chặn ≤ ~8° dưới phương ngang (look.js, cổ cong lên bù); đoạn đường bay
  * đi xuống đặt trong chiều sâu (rồng lao về phía người xem chứ không lao xuống đất).
  *
+ * Trước – sau khung tranh: canvas nằm TRÊN khung tranh (và phủ cả thanh menu). Một tấm vô hình đúng cỡ khung được vẽ vào bộ nhớ độ sâu (tamChe):
+ * đoạn nào của rồng ở xa hơn tấm đó thì bị khoét đi, nên thấy như khung che mất; ở gần hơn thì rồng đè lên khung.
+ *
  * Toán quỹ đạo:
  *   – Đường bay: spline Catmull–Rom hướng tâm (α = 0,5 – không tạo nút thắt hay vòng xoắn giả) qua các mốc tính theo khung
- *     banner và từng dòng chữ đo thật, lấy mẫu lại đều theo chiều dài cung (2 px) → các đốt thân cách đều, không co giãn.
+ *     banner, thanh menu và khung tranh đo thật, lấy mẫu lại đều theo chiều dài cung (2 px) → các đốt thân cách đều, không co giãn.
  *   – Hướng lưng: khung truyền song song (rotation-minimizing frame) dọc đường bay, kéo nhẹ về "lưng hướng lên, hơi quay ra
  *     người xem"; trong vòng bay cộng thêm độ nghiêng vào tâm khúc lượn theo độ cong (như đường ray tàu lượn).
- *   – Dáng nghỉ: bảng 29 mốc dọc sống lưng kèm góc lăn của thân (POSE.tall / POSE.wide, chuẩn hoá theo chiều dài thân), tư thế
+ *   – Dáng nghỉ: bảng 29 mốc dọc sống lưng kèm góc lăn của thân (POSE, chuẩn hoá theo chiều dài thân), tư thế
  *     bốn chân ở STANCE. Thân dài hơn mô hình gốc ~1,8 lần, giãn không đều (LONG), to theo cho cân (BULK trong look.js).
- *     Cỡ rồng và chỗ đậu: lớn nhất có thể mà bóng rồng không đè lên dòng chữ nào (đo từng dòng), không chạm cụm nút hỗ trợ
- *     ([data-dragon-avoid]), sát mép phải; sau đó kiểm lại bằng hộp bao của lưới thật (look.bounds) – lệch thì dịch, vẫn
- *     chạm thì thu nhỏ 5% và đặt lại.
+ *     Cỡ rồng và chỗ đậu: lớn nhất có thể mà bóng rồng không đè lên khung tranh, dòng chữ, nút bấm nào, mép phải thẳng mép phải của
+ *     banner; sau đó kiểm lại bằng hộp bao của lưới thật (look.bounds) – lệch thì dịch, vẫn chạm thì thu nhỏ 5% và đặt lại.
  *   – Tốc độ: tăng dần (tích phân smoothstep) → đều → chậm dần về 0 đúng lúc đầu tới chỗ nghỉ; vận tốc liên tục.
  *   – Sóng thân: lưng–bụng + hai sườn với tần số một nửa – hai sóng của rắn bay Chrysopelea (Yeaton và cs., Nature Physics
  *     2020); thân theo vệt đầu như rắn trườn / múa rồng.
  *
- * Canvas chỉ phủ hero; hero khuất thì ngừng vẽ nhưng đồng hồ vẫn chạy (navbar vẫn được mạ vàng đúng lúc).
+ * Banner khuất thì ngừng vẽ nhưng đồng hồ vẫn chạy (thanh menu vẫn đổi màu đúng lúc).
  * Giảm chuyển động: không diễn, vẽ một khung dáng nghỉ ('static'). Không có WebGL / lỗi: stage.is-off, báo 'off'.
- * API: window.kimLongDragon = { phase, state(), mouth() → {x, y, visible, dirX, dirY} (toạ độ viewport), wave(), night(), replay() }.
+ * API: window.kimLongDragon = { phase, state(), mouth() → {x, y, visible, dirX, dirY} (toạ độ khung nhìn), replay() }.
  * Gỡ lỗi: thêm ?kl-debug vào URL → window.__klDbg (seek(giây), play(), pause(), info()…).
  */
 import * as THREE from 'three';
 import { createDragonLook, LOOK_API } from 'kimlong/dragon-look';
-import { createFx, noiseTexture } from './fx.js';
-import { createBreath, PLAN } from './breath.js';
+import { createFx } from './fx.js';
+import { createMen } from './manh-vo.js';
 
 const hero = document.querySelector('[data-dragon-hero]');
 const stage = document.querySelector('[data-dragon-stage]');
@@ -48,13 +48,11 @@ const canvas = document.querySelector('[data-dragon-canvas]');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DEBUG = /[?&]kl-debug\b/.test(location.search);
 
-// API cho kimlong-bless.js (lớp kim tuyến 2D) – có ngay từ đầu, kể cả khi rồng không dựng được
+// API cho kimlong-men.js (lớp men của thanh menu) và van.js, hoa-rong.js – có ngay từ đầu, kể cả khi rồng không dựng được
 const api = (window.kimLongDragon = window.kimLongDragon || {});
 api.phase = api.phase || '';
 api.state = () => api.phase;
 api.mouth = () => null;
-api.wave = () => null;
-api.night = () => 0;
 api.replay = () => false;
 function say(phase, extra) {
   api.phase = phase;
@@ -90,43 +88,39 @@ function start() {
 
   /* ---------------------------------------------------------------- BIÊN ĐẠO – chỉnh ở đây */
   const SHOW = {
-    pre: 0.75,        // giây đứng ở dáng nghỉ trước khi bay (windup giây cuối là lấy đà)
-    windup: 0.45,
-    speed: 0.6,       // tốc độ bay đều = speed × bề rộng banner mỗi giây, kẹp trong [vMin, vMax] px/s
-    vMin: 420, vMax: 920,
-    accel: 0.95,      // giây tăng tốc lúc cất cánh
-    settle: 1.9,      // giây chậm dần khi cuộn mình vào dáng nghỉ
+    pre: 0.65,        // giây đứng ở dáng nghỉ trước khi bay (windup giây cuối là lấy đà). Sân khấu hiện trong 0,3 giây; từ giây pre − 0,32 mảnh men đã phủ kín menu nên lúc đó sân khấu phải hiện hẳn
+    windup: 0.42,
+    speed: 0.84,      // tốc độ bay đều = speed × bề rộng banner mỗi giây, kẹp trong [vMin, vMax] px/s
+    vMin: 520, vMax: 1500,
+    accel: 0.8,       // giây tăng tốc lúc cất cánh
+    settle: 1.6,      // giây chậm dần khi cuộn mình vào dáng nghỉ
   };
+  // Màn dọc: top, bottom = khoảng hở (px) giữa rồng với mép trên banner và với đoạn dẫn; z = lớp sương ở trước mặt phẳng tiêu đề bao nhiêu (× cỡ chữ);
+  // pre = giây sương tan cho rồng hiện ra rồi mới bay; speed = tốc độ bay (× phần banner nhìn thấy mỗi giây)
+  const MIST = { top: 14, bottom: 8, z: 1.6, pre: 1.2, speed: 0.95 }, PRE = SHOW.pre;
+  let misty = false, shownAt = 0;
   // Dáng nghỉ – các điểm dọc sống lưng từ ĐẦU xuống ĐUÔI [x, y, z, xoay]: x phải, y lên, z ra người xem (tỉ lệ tuỳ ý, engine chuẩn hoá
   // theo chiều dài thân); xoay = độ thân lăn quanh trục: 0 lưng ở mé ngoài (bên phải), 90 lưng quay về người xem, 180 lưng sang mé trái.
-  const POSE = {
-    // "Long thăng" (màn rộng, cột phải): chữ S nghiêng. Cổ vươn cong, đầu nằm ngang nhìn về tiêu đề, ngực ưỡn, tay sau nâng ngọc dưới
-    // cằm, tay trước xoè móng. Thân XOẮN dần từ vai xuống hông: lưng – vảy quay ra người xem ở khúc giữa rồi sang mé ngoài khúc cuộn
-    // dưới, nên không chỗ nào ngửa bụng. Chân sau đạp trong lòng khúc cuộn, chót đuôi hất lên như ngọn lửa.
-    tall: [[0, 0, 0, 0], [68, -7, -18, 0], [139, 4, -19, 0], [209, -2, -11, 0], [257, -52, -2, 0], [254, -122, 5, 0], [218, -183, 5, 1],
-      [201, -251, -4, 10], [245, -302, -20, 23], [304, -339, -39, 39], [339, -397, -55, 60], [332, -467, -64, 81], [291, -525, -65, 98], [234, -567, -59, 114],
-      [170, -598, -49, 129], [104, -624, -38, 143], [39, -650, -25, 157], [-26, -679, -13, 166], [-86, -715, -1, 171], [-136, -766, 8, 174], [-163, -831, 13, 177],
-      [-157, -902, 12, 180], [-121, -963, 5, 182], [-65, -1005, -7, 183], [1, -1028, -23, 185], [70, -1034, -41, 186], [138, -1020, -56, 188], [199, -983, -64, 189],
-      [230, -928, -64, 190]],
-    // Ô đậu thấp, rộng trên màn hẹp: vẫn cổ, ngực, tay nâng ngọc đó nhưng chữ S nằm ngang, đuôi xoè ở góc phải.
-    wide: [[0, 0, 0, 0], [68, -7, -18, 0], [139, 4, -19, 0], [209, -2, -11, 0], [257, -52, -2, 0], [255, -122, 5, 0], [218, -183, 4, 1],
-      [211, -250, -5, 10], [273, -273, -22, 23], [340, -257, -38, 39], [410, -247, -50, 60], [481, -251, -58, 81], [541, -288, -61, 98], [553, -356, -57, 114],
-      [511, -412, -48, 129], [445, -435, -36, 143], [375, -434, -24, 157], [305, -422, -12, 166], [235, -411, -2, 171], [164, -416, 6, 174], [106, -456, 9, 177],
-      [95, -524, 6, 180], [139, -578, -1, 182], [206, -598, -11, 183], [277, -602, -22, 185], [348, -604, -32, 186], [419, -604, -38, 188], [490, -594, -38, 189],
-      [549, -567, -33, 190]],
-  };
-  let poseKind = 'tall';
+  // "Long thăng": chữ S nghiêng. Cổ vươn cong, đầu nằm ngang nhìn về tiêu đề, ngực ưỡn, tay sau nâng ngọc dưới
+  // cằm, tay trước xoè móng. Thân XOẮN dần từ vai xuống hông: lưng – vảy quay ra người xem ở khúc giữa rồi sang mé ngoài khúc cuộn
+  // dưới, nên không chỗ nào ngửa bụng. Chân sau đạp trong lòng khúc cuộn, chót đuôi hất lên như ngọn lửa.
+  let POSE = [[0, 0, 0, 0], [68, -7, -18, 0], [139, 4, -19, 0], [209, -2, -11, 0], [257, -52, -2, 0], [254, -122, 5, 0], [218, -183, 5, 1],
+    [201, -251, -4, 10], [245, -302, -20, 23], [304, -339, -39, 39], [339, -397, -55, 60], [332, -467, -64, 81], [291, -525, -65, 98], [234, -567, -59, 114],
+    [170, -598, -49, 129], [104, -624, -38, 143], [39, -650, -25, 157], [-26, -679, -13, 166], [-86, -715, -1, 171], [-136, -766, 8, 174], [-163, -831, 13, 177],
+    [-157, -902, 12, 180], [-121, -963, 5, 182], [-65, -1005, -7, 183], [1, -1028, -23, 185], [70, -1034, -41, 186], [138, -1020, -56, 188], [199, -983, -64, 189],
+    [230, -928, -64, 190]];
   // lift: đầu ngẩng thêm (rad); neck: phần thân được bẻ theo hướng nhìn (dáng nghỉ đã vẽ sẵn nét cổ nên chỉ bẻ phần gáy);
   // gaze / gazeW: hướng mặt lúc nghỉ (x phải, y lên, z ra người xem) và mức quay về hướng đó
   const REST = { air: 0.22, wave: 0.05, lambda: 0.85, hz: 0.24, lift: 0, gaze: null, gazeW: 0, neck: 0.06 };
   // Tư thế bốn chân lúc nghỉ: góc (độ) của [vai / hông, khuỷu / gối, bàn chân] so với lúc dựng mô hình, quanh ba trục
   // [thân (dạng ra), lưng (xoay), ngang (+ vung về phía đầu)]. Lúc bay chân đạp theo nhịp (GAIT ở dưới, HIND / ARM trong rig.js).
+  const quatLeg = (leg) => leg.map((e) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...e.map((v) => v * Math.PI / 180), 'YXZ')).toArray());
   const STANCE = [
     [[0, 10, -8], [0, 0, -40], [0, 0, 0]],        // tay trước, mé người xem: xoè móng canh giữ
     [[0, 0, -6], [0, 0, -62], [0, 0, 30]],        // tay trước, mé trong: nâng ngọc dưới cằm
     [[0, 0, 55], [0, 0, -40], [0, 0, 20]],        // chân sau, mé trong: nép sau thân
     [[0, 0, 20], [0, 0, -30], [0, 0, 10]],        // chân sau, mé người xem: đạp trong lòng khúc cuộn
-  ].map((leg) => leg.map((e) => new THREE.Quaternion().setFromEuler(new THREE.Euler(...e.map((v) => v * Math.PI / 180), 'YXZ')).toArray()));
+  ].map(quatLeg);
   // Thân dài hơn mô hình gốc 1,8 lần: cổ và khúc giữa giãn nhiều (cổ vươn, thân đủ dài để uốn trọn chữ S), ngực – vai giãn ít (giữ dáng
   // ngực). Thân cũng nở to theo (BULK trong look.js) nên vảy không bị kéo dài. d = 0 (đầu) → 1 (chóp đuôi) theo mô hình.
   const LONG = { d: [0, 0.20, 0.30, 0.36, 0.48, 0.60, 0.68, 0.80, 0.93, 1], s: [1.6, 1.55, 1.35, 1.6, 2.2, 2.2, 2, 2.3, 1.7, 1.4] };
@@ -147,11 +141,10 @@ function start() {
   // độ lệch pha của chân sau thứ hai, của tay trước; mức đạp lúc thả trôi … lúc gắng sức bốc lên; chỗ hông trên thân (0 đầu … 1 chót đuôi)
   const GAIT = { hz: 0.85, from: 0.12, split: 0.46, arm: 0.6, glide: 0.42, push: 1, hip: 0.6 };
   const BANK = 240;   // px: độ nghiêng vào tâm khúc lượn = BANK × độ cong
-  // tụ lực → nín (mọi thứ lặng đi một nhịp) → bung miệng → phun (mốc quét: PLAN trong breath.js) → khép miệng (giây)
-  const RITE = { charge: 2.2, hold: 0.2, open: 0.13, close: 0.6 };
-  // khoảng hở quanh rồng (phần của W / H, hoặc px): bên phải, trên (chừa chỗ cho sừng lúc ngẩng đầu), dưới, với chữ, với nút nổi;
-  // side = vị trí trong khoảng còn trống (0 sát chữ → 1 sát mép phải)
-  const GAP = { right: 0.022, top: 0.045, bottom: 0.014, text: 0.02, dock: 16, side: 0.62 };
+  // khoảng hở quanh rồng (phần của W / H, hoặc px): trên (chừa chỗ cho sừng lúc ngẩng đầu), dưới, với chữ, với khung tranh (âm = râu và mõm
+  // được chờm lên viền khung), với nút nổi; side = vị trí trong khoảng còn trống (0 sát khung → 1 sát mép phải banner)
+  const GAP = { top: 0.05, bottom: 0.014, text: 0.02, khung: -0.012, dock: 16, side: 0.92 };
+  const TAM = -0.075;   // tấm che (khung tranh) nằm sau mặt phẳng dáng nghỉ chừng này (× chiều cao phần nhìn thấy)
   const K_MIN = 28, K_MAX = 170;                                        // px trên một đơn vị mô hình (màn hẹp: tối thiểu 18)
 
   // ---------------------------------------------------------------- renderer + camera (1 đơn vị = 1 px CSS ở z = 0)
@@ -168,26 +161,28 @@ function start() {
     onError: (err) => { dead = true; off(err); },
   });
 
-  const noise = noiseTexture(isSmall() ? 128 : 256);
-  const fx = createFx({ scene, noise, small: isSmall() }), breath = createBreath({ noise, small: isSmall() });
+  const fx = createFx({ scene }), men = createMen({ scene });       // men: lớp men trắng của thanh menu, vỡ theo gió rồng
+  // tấm che: khung tranh trong bộ nhớ độ sâu, không tô màu. Vẽ trước tiên
+  const tamChe = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ colorWrite: false, side: THREE.DoubleSide }));
+  tamChe.renderOrder = -100; tamChe.frustumCulled = false; tamChe.visible = false; scene.add(tamChe);
 
   // ---------------------------------------------------------------- khung hình giao cho look.pose() (chế độ "trail")
   const trail = {
     P: new Float64Array(3 * 151), D: new Float64Array(3 * 151),
     air: REST.air, wave: REST.wave, lambda: REST.lambda, phase: 0, lift: REST.lift, gaze: new V3(-1, 0, 0), gazeW: 0,
-    coil: 0, kick: 0, kickAt: 0, stretch: STRETCH, warp: WARP, stance: null, gait: { on: 0, ph: 0, split: GAIT.split, arm: GAIT.arm },
+    stretch: STRETCH, warp: WARP, stance: STANCE, gait: { on: 0, ph: 0, split: GAIT.split, arm: GAIT.arm },
   };
   const frame = {
     n: 150, R: 40, L: 1400, time: 0, dt: 0, speed: 0, reduceMotion, seek: false, scale: 90,
     head: { pos: new V3(), fwd: new V3(), up: new V3(), side: new V3() },
     trail,
-    mouth: { open: 0, glow: 0 },
-    charge: { level: 0, pos: 0, drain: -1, aura: 0, stream: 0 },
-    fx: { night: 0, eyes: 0, inhale: 0, wind: 0 },
+    mouth: { open: 0 },
+    fx: {},
   };
 
   // ---------------------------------------------------------------- toạ độ
-  let W = 1, H = 1, V = 1, camDist = 1000, k = 90, small = false, lastW = 0, lastH = 0, n = 150, Lb = 1000;
+  let W = 1, H = 1, V = 1, TOP = 0, camDist = 1000;     // TOP: phần canvas nằm trên thanh menu (px); V: đáy phần nhìn thấy khi trang ở đầu
+  let k = 90, small = false, lastW = 0, lastH = 0, n = 150, Lb = 1000;
   const B3 = new THREE.Box3(), H3 = new V3();
   const mOf = (z) => camDist / Math.max(1, camDist - z);
   // thế giới → toạ độ trong canvas (px, y xuống). Camera nhìn thẳng trục −z nên phép chiếu có dạng đóng.
@@ -198,34 +193,25 @@ function start() {
 
   // ---------------------------------------------------------------- đo trang thật (px trong canvas, y xuống)
   function stageRect() { return stage.getBoundingClientRect(); }
-  // gốc toạ độ của rồng trên màn hình = sân khấu + độ rung lúc phun. Không đo thẳng canvas: canvas có thể đang được phóng lên (xem sharpness)
-  let shakeX = 0, shakeY = 0;
-  function canvasRect() { const r = stageRect(); return { left: r.left + shakeX, top: r.top + shakeY }; }
   function boxOf(rc, sr) { return { l: rc.left - sr.left, r: rc.right - sr.left, t: rc.top - sr.top, b: rc.bottom - sr.top }; }
-  // từng dòng chữ / nút trong hero là một vật cản. Tiêu đề đã tách chữ: đo khung bọc (không bị hoạt ảnh trồi lên làm lệch).
+  const KHUNG = '[data-dragon-khung]';
+  // khung tranh (px trong canvas). Trang không có banner nào thì là tiêu đề
+  function khungBox() {
+    const el = hero.querySelector(KHUNG) || hero.querySelector('.kl-hero__title');
+    return el ? boxOf(el.getBoundingClientRect(), stageRect()) : { l: W * 0.07, r: W * 0.7, t: TOP + 0.06 * H, b: TOP + 0.55 * H };
+  }
+  // từng dòng chữ / nút trong hero là một vật cản
   function textRects() {
     const sr = stageRect(), out = [];
     const add = (rc) => { if (rc.width > 2 && rc.height > 2) out.push(boxOf(rc, sr)); };
-    const words = hero.querySelectorAll('.kl-hero__title .kl-split-word');
-    if (words.length) words.forEach((w) => add(w.getBoundingClientRect()));
-    // khối chữ (đoạn dẫn, câu hỏi): đo từng dòng chữ thật, không đo cả khối (khối rộng hết cột)
-    for (const sel of [words.length ? null : '.kl-hero__title', '.kl-hero__lead', '.kl-chooser__q']) {
-      const el = sel && hero.querySelector(sel);
+    for (const sel of ['.kl-hero__title', '.kl-hero__lead', '.kl-chooser__q']) {      // đo từng dòng chữ thật, không đo cả khối (khối rộng hết cột)
+      const el = hero.querySelector(sel);
       if (!el) continue;
       const rg = document.createRange(); rg.selectNodeContents(el);
       for (const rc of rg.getClientRects()) add(rc);
     }
     hero.querySelectorAll('.kl-hero__actions > *, .kl-chooser li').forEach((el) => add(el.getBoundingClientRect()));
     return out;
-  }
-  function unionOf(list) {
-    const u = { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity };
-    for (const q of list) { u.l = Math.min(u.l, q.l); u.r = Math.max(u.r, q.r); u.t = Math.min(u.t, q.t); u.b = Math.max(u.b, q.b); }
-    return isFinite(u.l) ? u : { l: W * 0.06, r: W * 0.6, t: H * 0.2, b: H * 0.7 };
-  }
-  function titleBox() {
-    const el = hero.querySelector('.kl-hero__title');
-    return el ? boxOf(el.getBoundingClientRect(), stageRect()) : { l: W * 0.06, r: W * 0.6, t: H * 0.2, b: H * 0.45 };
   }
   // vật cố định (cụm nút hỗ trợ nhanh): đo theo trang đang ở đầu – vật position:fixed không trôi theo cuộn, sân khấu thì có
   function avoidRects() {
@@ -236,19 +222,22 @@ function start() {
     }
     return out;
   }
-  // Ô đậu riêng trên màn hẹp: trang chừa [data-dragon-perch] phía trên tiêu đề (CSS chỉ hiện ô ở ≤900px, khi khối chữ chiếm
-  // hết bề ngang). Ô đang ẩn → null → rồng đậu bên phải khối chữ.
-  function perchBox() {
-    const el = hero.querySelector('[data-dragon-perch]');
-    if (!el || el.offsetHeight < 40) return null;
-    return boxOf(el.getBoundingClientRect(), stageRect());
+  // Màn dọc (điện thoại, máy tính bảng dọc) – "HIỆN RA TỪ SƯƠNG": home-tranh.css chừa chỗ trên, dưới khung tranh và hiện ô [data-dragon-perch].
+  // Rồng vẫn dáng chữ S đó, cao từ mép trên banner tới hàng nút, đứng SAU khung tranh; làn sương (fx.js) vờn quanh khung.
+  // Admin chưa có banner nào thì khung tranh là tiêu đề chữ: rồng chỉ cao tới đoạn dẫn, chữ nằm trên sương (home-tranh.css).
+  // Trả về khoảng dành cho rồng, null = màn ngang (rồng đứng bên phải khung). Đo bằng offsetTop vì hàng nút có hoạt ảnh trồi lên lúc mở trang.
+  function mistZone() {
+    const el = hero.querySelector('[data-dragon-perch]'), nut = hero.querySelector(hero.querySelector(KHUNG) ? '.kl-hero__actions' : '.kl-hero__lead');
+    if (!el || !nut || el.offsetHeight < 40) return null;
+    let y = 0; for (let p = nut; p && p !== hero; p = p.offsetParent) y += p.offsetTop;
+    return { l: 0.02 * W, r: 0.98 * W, t: TOP + MIST.top, b: TOP + y - MIST.bottom };
   }
 
   // Phần banner nhìn thấy khi trang đang ở đầu (px). Laptop phổ thông: khối chữ cao hơn cửa sổ, banner dài quá đáy màn hình → rồng bay
   // và đậu gọn trong phần nhìn thấy, không để khúc đuôi chữ S nằm dưới mép màn hình. Cửa sổ quá lùn: vẫn giữ tối thiểu 2/3 banner.
   function viewH() {
-    if (perchBox()) return H;
-    return clamp(window.innerHeight - stageRect().top - window.scrollY, Math.min(H, Math.max(420, 0.66 * H)), H);
+    const z = mistZone();                                      // màn dọc: ít nhất là trọn dáng đứng
+    return clamp(window.innerHeight - stageRect().top - window.scrollY, Math.min(H, z ? z.b + 24 : Math.max(420, 0.66 * H)), H);
   }
 
   // ---------------------------------------------------------------- đường cong
@@ -309,10 +298,10 @@ function start() {
 
   // ---------------------------------------------------------------- dáng nghỉ
   // Toạ độ chuẩn (x phải, y lên, z ra người xem), từ chóp đuôi tới đầu; chuẩn hoá để dài đúng 1 chiều dài thân.
-  let REST_UNIT = null;   // { kind, pts: V3[] (đơn vị chiều dài thân, đuôi → đầu), rollAt(f) (góc xoay thân, f = 0 đuôi … 1 đầu) }
+  let REST_UNIT = null;   // { pts: V3[] (đơn vị chiều dài thân, đuôi → đầu), rollAt(f) (góc xoay thân, f = 0 đuôi … 1 đầu) }
   function restUnit() {
-    if (REST_UNIT && REST_UNIT.kind === poseKind) return REST_UNIT;
-    const rev = POSE[poseKind].slice().reverse();              // bảng viết từ đầu xuống đuôi; đường đi thì từ đuôi lên đầu
+    if (REST_UNIT) return REST_UNIT;
+    const rev = POSE.slice().reverse();              // bảng viết từ đầu xuống đuôi; đường đi thì từ đuôi lên đầu
     const pts = rev.map((a) => new V3(a[0], a[1], a[2])), roll = rev.map((a) => a[3] * Math.PI / 180);
     let rough = 0;
     for (let i = 1; i < pts.length; i++) rough += pts[i].distanceTo(pts[i - 1]);
@@ -330,7 +319,7 @@ function start() {
       const h = arc[i + 1] - arc[i], u = clamp01((f - arc[i]) / h), u2 = u * u, u3 = u2 * u;
       return (2 * u3 - 3 * u2 + 1) * roll[i] + (u3 - 2 * u2 + u) * h * sl[i] + (3 * u2 - 2 * u3) * roll[i + 1] + (u3 - u2) * h * sl[i + 1];
     };
-    REST_UNIT = { kind: poseKind, pts, rollAt };
+    REST_UNIT = { pts, rollAt };
     return REST_UNIT;
   }
 
@@ -359,7 +348,7 @@ function start() {
     for (let q = s; q > 1.5; q -= 3) out.push(p.x - t.x * q, p.y - t.y * q, p.z - t.z * q);
     return out.concat(d.slice(i));
   }
-  function buildRoute(pb) {
+  function buildRoute(z) {
     restTable(); keepRest();
     const restDense = straightTail(REST_DENSE), Lrest = polyLength(restDense), nn = restDense.length;
     // hướng đầu / đuôi của dáng nghỉ
@@ -367,45 +356,48 @@ function start() {
     const headT = headW.clone().sub(new V3(restDense[nn - 15], restDense[nn - 14], restDense[nn - 13])).normalize();
     const tailW = new V3(restDense[0], restDense[1], restDense[2]);
     const tailT = new V3(restDense[12], restDense[13], restDense[14]).sub(tailW).normalize();
-    const wp = waypoints(headW, headT, tailW, tailT, pb);
+    const wp = waypoints(headW, tailW, tailT, z);
     const loopDense = catmull(withEnds([headW, ...wp, tailW], headT, tailT), 3);
     loopLen = polyLength(loopDense);
     const all = restDense.concat(loopDense.slice(3), restDense.slice(3));
     const tb = resample(all, 2);
     TP = tb.P; TN = tb.count; DS = tb.ds;
     s0 = Lrest; s1 = Lrest + loopLen + Lrest;
-    TD = dorsalField(TP, TN, DS, Math.round(Lrest / DS), Math.round((Lrest + loopLen) / DS), flyRoll);
+    TD = dorsalField(TP, TN, DS, Math.round(Lrest / DS), Math.round((Lrest + loopLen) / DS), flyRoll, !!z);
     // tốc độ + thời gian bay
-    vCruise = clamp(SHOW.speed * W, small ? 480 : SHOW.vMin, SHOW.vMax);
+    vCruise = z ? clamp(MIST.speed * V, 540, 1100) : clamp(SHOW.speed * W, small ? 480 : SHOW.vMin, SHOW.vMax);
     T = (s1 - s0) / vCruise + (SHOW.accel + SHOW.settle) / 2;
   }
 
   // Mốc của vòng bay (toạ độ thế giới), từ đầu (lúc nghỉ) tới đuôi (lúc nghỉ). Tính theo màn hình: x, y trong canvas +
   // hệ số phóng m (m < 1: lùi xa sau chữ; m > 1: lại gần người xem).
-  function waypoints(headW, headT, tailW, tailT, pb) {
-    const hs = screenOf(headW), tb = unionOf(textRects()), ti = titleBox();
+  function waypoints(headW, tailW, tailT, z) {
+    const hs = screenOf(headW), kh = khungBox(), VV = V - TOP, Y = (f) => TOP + f * VV;   // Y: theo phần banner nhìn thấy (dưới thanh menu)
     const R0 = look.info.R_REF * k, out = [];
-    const yIn = (y, m) => clamp(y, R0 * m * 1.35 + 6, V - R0 * m * 1.45 - 6);   // thân không chạm mép trên/dưới phần nhìn thấy
+    const yIn = (y, m) => clamp(y, R0 * m * 1.35 + 6, V - R0 * m * 1.45 - 6);   // thân không chạm mép trên/dưới màn hình
     const add = (xs, ys, m) => out.push(worldAt(xs, yIn(ys, m), m));
-    if (!pb) {
-      const top = ti.t - 0.03 * V;                               // lướt sát mép trên tiêu đề (lùi xa, nhỏ lại)
-      add(hs.x - 0.1 * W, hs.y - 0.04 * V, 0.86);                // cất cánh: tiếp hướng đầu, vút lên
-      add(lerp(tb.l, tb.r, 0.62), top, 0.68);                    // bay sang trái sát trên tiêu đề, kim tuyến rơi lên chữ
-      add(lerp(tb.l, tb.r, 0.22), top + 0.01 * V, 0.66);
-      add(Math.max(0.075 * W, tb.l * 0.65 + 0.03 * W), 0.45 * V, 0.95);   // mép trái: vòng xuống trong chiều sâu, lao ra người xem
-      add(0.16 * W, 0.74 * V, 1.3);                              // sát người xem nhất: mặt rồng to, nhìn thẳng ra
-      add(0.42 * W, 0.86 * V, 1.2);                              // lướt sang phải dưới hàng nút, gần và to
-      add(0.68 * W, 0.85 * V, 1.2);
-      add(0.92 * W, 0.84 * V, 1.12);                             // góc dưới phải: vòng chữ U trong chiều sâu, quay đầu về bên trái…
-    } else {                                                     // màn hẹp: vòng quanh tiêu đề rồi về ô đậu phía trên
-      add(Math.max(0.07 * W, 26), lerp(pb.b, ti.t, 0.6), 0.8);   // từ ô đậu vòng xuống mép trái, lùi xa sau chữ
-      add(0.09 * W, lerp(ti.t, ti.b, 0.8), 0.8);
-      add(0.42 * W, ti.b + 0.025 * H, 1.08);                     // lướt sang phải dưới tiêu đề, lại gần
-      add(0.88 * W, lerp(ti.t, ti.b, 0.45), 0.95);               // vút lên mép phải, đuôi vào ô đậu từ bên phải
+    if (z) {                                                     // màn dọc: một vòng gọn quanh khung tranh, lúc nào mình rồng cũng còn trong màn hình
+      const top = TOP * 0.6;
+      add(0.02 * W, lerp(hs.y, top, 0.5), 0.94);                 // rời chỗ đứng: hất đầu lên, ngoặt vào trong…
+      add(0.17 * W, top, 0.9);
+      add(0.54 * W, top, 0.89);                                  // …lướt ngang qua thanh menu từ trái sang phải
+      add(0.91 * W, top + 0.02 * VV, 0.93);
+      add(0.97 * W, Y(0.15), 1.02);                              // mép phải: vòng xuống, lao về phía người xem…
+      add(0.8 * W, Y(0.37), 1.15);                                // …lướt trước khung tranh, sát người xem nhất, rồi viết nét chữ S từ chót đuôi
+    } else {
+      const top = TOP + 0.2 * (kh.t - TOP);                      // lướt ngang qua thanh menu: lưng và sừng chờm lên menu, bụng khuất sau mép trên khung tranh
+      add(Math.max(kh.r + 0.012 * W, hs.x - 0.062 * W), hs.y - 0.075 * VV, 0.92);   // cất cánh: vút lên, lùi ra sau khung tranh trước khi qua mép phải của nó
+      add(lerp(kh.l, kh.r, 0.68), top, 0.86);
+      add(lerp(kh.l, kh.r, 0.24), top, 0.85);
+      add(kh.l - 1.25 * R0, lerp(kh.t, kh.b, 0.62), 0.97);       // mép trái: vòng xuống bên ngoài khung, lao ra người xem
+      add(0.17 * W, Y(0.75), 1.3);                               // sát người xem nhất: mặt rồng to, nhìn thẳng ra
+      add(0.42 * W, Y(0.86), 1.2);                               // lướt sang phải dọc đáy banner, gần và to
+      add(0.68 * W, Y(0.85), 1.2);
+      add(0.92 * W, Y(0.84), 1.12);                              // góc dưới phải: vòng chữ U trong chiều sâu, quay đầu về bên trái…
     }
-    out.push(tailW.clone().addScaledVector(tailT, -(pb ? Math.max(0.12 * W, 2.2 * R0) : Math.max(0.09 * W, 1.6 * R0))));   // …rồi viết nét chữ S từ chót đuôi lên
+    out.push(tailW.clone().addScaledVector(tailT, -Math.max(0.09 * W, 1.6 * R0)));   // …rồi viết nét chữ S từ chót đuôi lên
     // bỏ mốc quá sát mốc kế tiếp trên màn hình (spline sẽ thắt nút, đầu rồng khựng lại)
-    const gap = Math.max(60, 0.1 * Math.min(W, 1.6 * V));
+    const gap = Math.max(60, 0.1 * Math.min(W, 1.6 * VV));
     for (let i = out.length - 2; i >= 0; i--) {
       const a = screenOf(out[i]), b = screenOf(out[i + 1]);
       if (Math.hypot(a.x - b.x, a.y - b.y) < gap) out.splice(i, 1);
@@ -415,7 +407,7 @@ function start() {
 
   // Hướng lưng dọc đường bay: khung truyền song song + kéo nhẹ về đích (lưng lên, hơi quay ra người xem; trong vòng bay
   // nghiêng vào tâm khúc lượn). Hai khúc dáng nghỉ dùng chung một trường → dáng lúc đầu và lúc về giống hệt nhau.
-  function dorsalField(P, N, ds, j1, j2, rollAt) {
+  function dorsalField(P, N, ds, j1, j2, rollAt, doc) {
     const Tg = new Float32Array(N * 3), D = new Float32Array(N * 3);
     for (let j = 0; j < N; j++) {
       const a = Math.max(0, j - 1), b = Math.min(N - 1, j + 1);
@@ -426,7 +418,7 @@ function start() {
     const w = 12, t = new V3(), tgt = new V3(), d = new V3(), kv = new V3();
     const target = (j, bank) => {
       t.fromArray(Tg, 3 * j);
-      tgt.set(0, 1, 0.35);
+      tgt.set(0, 1, 0.35 + (doc ? 1.5 * Math.max(0, -t.y) : 0));                // màn dọc: đang lao xuống thì lưng quay ra người xem, không phơi bụng
       if (bank > 0) {
         const a = Math.max(0, j - w), b = Math.min(N - 1, j + w);
         kv.set(Tg[3 * b] - Tg[3 * a], Tg[3 * b + 1] - Tg[3 * a + 1], Tg[3 * b + 2] - Tg[3 * a + 2]).multiplyScalar(1 / ((b - a) * ds));
@@ -574,7 +566,7 @@ function start() {
   // ---------------------------------------------------------------- bố cục: cỡ rồng, chỗ đậu, đường bay
   function layout() {
     W = Math.max(1, stage.clientWidth); H = Math.max(1, stage.clientHeight); lastW = W; lastH = H;
-    small = isSmall(); V = viewH();
+    small = isSmall(); TOP = clamp(boxOf(hero.getBoundingClientRect(), stageRect()).t, 0, 200); V = viewH();
     const seg = small ? 90 : 150;
     sharpness();
     fx.size(W, H);
@@ -586,10 +578,22 @@ function start() {
     frame.n = n = seg;
     if (trail.P.length !== 3 * (n + 1)) { trail.P = new Float64Array(3 * (n + 1)); trail.D = new Float64Array(3 * (n + 1)); }
     if (!ready) return;
-    const pb = perchBox();
-    fit(pb);
-    buildRoute(pb);
-    aimTitle();
+    const z = mistZone();
+    misty = !!z; SHOW.pre = z ? MIST.pre : PRE;
+    fit(z);
+    buildRoute(z);
+    datTamChe(z);
+    const kh = z && khungBox();
+    fx.setMist(z && kh, z && 0.115 * W, z && camDist - MIST.z * 0.115 * W);
+  }
+
+  // tấm che đúng cỡ và góc bo của khung tranh, đặt ở độ sâu mà lúc nghỉ rồng (màn ngang) nằm trọn phía trước, (màn dọc) nằm trọn phía sau
+  function datTamChe(z) {
+    const el = hero.querySelector(KHUNG); tamChe.visible = !!el; if (!el) return;
+    const kh = khungBox(), zt = z ? MIST.z * 0.115 * W + 4 : TAM * (V - TOP), m = mOf(zt), r = Math.max(0, parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0), sh = new THREE.Shape();
+    const X = (x) => (x - W / 2) / m, Yw = (y) => (H / 2 - y) / m, q = Math.PI / 2, a = (x, y, t) => sh.absarc(X(x), Yw(y), r / m, t, t + q, false);
+    a(kh.r - r, kh.t + r, 0); a(kh.l + r, kh.t + r, q); a(kh.l + r, kh.b - r, 2 * q); a(kh.r - r, kh.b - r, 3 * q); sh.closePath();
+    tamChe.geometry.dispose(); tamChe.geometry = new THREE.ShapeGeometry(sh, 8); tamChe.position.set(0, 0, zt);
   }
 
   // độ nét khung vẽ: theo màn hình, tối đa 1,75 điểm ảnh/px (điện thoại 1,5). Máy vẽ không kịp (quality < 1, xem loop) thì GIỮ NGUYÊN cỡ
@@ -609,24 +613,23 @@ function start() {
   let fitTrace = [];
   let force = null;      // gỡ lỗi: { k, x, y } – ép cỡ và chỗ đặt đầu (px trong canvas)
   // Cỡ + chỗ đứng: lớn nhất có thể mà BÓNG RỒNG THẬT (đo từ lưới 3D: sừng, râu, móng, chân, vây đuôi) không đè lên dòng chữ nào,
-  // không chạm cụm nút hỗ trợ, nằm trọn trong banner. Màn hẹp: lớn nhất vừa ô đậu phía trên tiêu đề.
+  // không chạm cụm nút hỗ trợ, nằm trọn trong banner. Màn dọc: lớn nhất vừa khoảng từ mép trên banner tới đoạn dẫn.
   // Mỗi vòng: dựng dáng nghỉ → đo bóng theo từng dải ngang 8 px → tìm hệ số phóng lớn nhất còn đặt vừa → dời; lặp tới khi ổn định
   // (phối cảnh làm bóng đổi nhẹ theo chỗ đứng nên cần 2–3 vòng).
-  function fit(pb) {
-    poseKind = pb ? 'wide' : 'tall';
-    trail.stance = STANCE;
+  function fit(z) {
     if (force) { k = force.k; Lb = look.info.S_RUN * k * STRETCH; anchor.set(force.x - W / 2, H / 2 - force.y, 0); return; }
-    const kMin = small ? 18 : Math.min(K_MIN, V * 0.045), G = GAP;       // điện thoại nằm ngang: cho nhỏ thêm để lọt giữa chữ và nút nổi
-    const zone = pb ? { l: pb.l, r: pb.r, t: pb.t, b: pb.b }
-      : { l: W * 0.3, r: W - Math.max(20, W * G.right), t: Math.max(10, V * G.top), b: V - Math.max(8, V * G.bottom) };
+    const kMin = small ? 18 : Math.min(K_MIN, (V - TOP) * 0.045), G = GAP;       // điện thoại nằm ngang: cho nhỏ thêm để lọt giữa chữ và nút nổi
+    const VV = V - TOP, hb = boxOf(hero.getBoundingClientRect(), stageRect()), zone = z || { l: W * 0.3, r: Math.min(hb.r, W - 20), t: TOP + Math.max(14, VV * G.top), b: V - Math.max(8, VV * G.bottom) };
     const obs = [];
-    if (!pb) {
+    if (!z) {
       const gx = Math.max(18, W * G.text);
       for (const q of textRects()) obs.push({ l: q.l - gx, r: q.r + gx, t: q.t - 6, b: q.b + 6, side: -1 });
+      const kh = khungBox(), chom = hero.querySelector(KHUNG) ? W * G.khung : gx;
+      obs.push({ l: kh.l, r: kh.r + chom, t: kh.t - 4, b: kh.b + 4, side: -1 });
       for (const q of avoidRects()) obs.push({ l: q.l - G.dock, r: q.r + G.dock, t: q.t - G.dock, b: q.b + G.dock, side: 1 });
     }
-    k = clamp(pb ? 40 : V * 0.085, kMin, K_MAX); Lb = look.info.S_RUN * k * STRETCH;
-    anchor.set(pb ? 0 : W * 0.26, pb ? 0 : H / 2 - V * 0.22, 0);
+    k = clamp(z ? (z.b - TOP) * 0.074 : VV * 0.085, kMin, K_MAX); Lb = look.info.S_RUN * k * STRETCH;
+    anchor.set(z ? -k : W * 0.22, H / 2 - TOP - (z ? 0.13 : 0.2) * VV, 0);
     if (DEBUG) fitTrace = [];
     for (let pass = 0; pass < 5; pass++) {
       const S = silhouette(), ax = S.ax, ay = S.ay;
@@ -635,7 +638,7 @@ function start() {
         const top = (S.t - ay) * s, h = (S.b - S.t) * s, zh = zone.b - zone.t;
         if (h > zh + 0.5) return null;
         // chỗ đứng theo chiều dọc: gần giữa vùng trống; đuôi vướng nút nổi hay hàng nút ở đáy thì nhích dần lên, còn hơn phải thu nhỏ
-        for (const v of pb ? [0.5] : [0.45, 0.3, 0.15, 0]) {
+        for (const v of z ? [0.5] : [0.45, 0.3, 0.15, 0]) {
           const y0 = zone.t + (zh - h) * v - top;                            // y của tâm đầu
           let lo = zone.l - (S.l - ax) * s, hi = zone.r - (S.r - ax) * s;    // khoảng x cho phép của tâm đầu
           for (const row of S.rows) {
@@ -645,7 +648,7 @@ function start() {
               if (q.side < 0) lo = Math.max(lo, q.r - (row.l - ax) * s); else hi = Math.min(hi, q.l - (row.r - ax) * s);
             }
           }
-          if (lo <= hi) return { x: lerp(lo, hi, pb ? 0.5 : G.side), y: y0, lo, hi };
+          if (lo <= hi) return { x: lerp(lo, hi, z ? 0.5 : G.side), y: y0, lo, hi };
         }
         return null;
       };
@@ -667,7 +670,6 @@ function start() {
     Object.assign(trail, { air: REST.air, wave: 0, lambda: REST.lambda, phase: 0, lift: REST.lift });
     faceTo(1, 0);
     Object.assign(frame, { scale: k, dt: 0, seek: true, time: 0 });
-    clearRite();
     look.pose(frame);
     look.bounds(B3, small ? 11 : 7, (v) => {
       toScreen(v);
@@ -681,102 +683,15 @@ function start() {
     return S;
   }
 
-  // hướng nhìn về tiêu đề (lúc tụ khí + phun): tâm dòng đầu của tiêu đề, cùng độ sâu với đầu rồng
-  const titleAim = { x: 0, y: 0 };
-  function aimTitle() {
-    const ti = titleBox();
-    titleAim.x = lerp(ti.l, ti.r, 0.55); titleAim.y = lerp(ti.t, ti.b, 0.3);
-  }
-
-  // ---------------------------------------------------------------- tụ khí → há → phun → khép (a = giây kể từ lúc bắt đầu)
-  const RT = {}, OFF = { level: 0, pos: -0.1, drain: -1, aura: 0, stream: 0, open: 0, glow: 0, raise: 0, turn: 0, load: 0, night: 0, eyes: 0, inhale: 0, wind: 0,
-    pull: 0, vortex: 0, fire: 0, orb: 0, orbSize: 0, hot: 0, coil: 0, kick: 0, kickAt: 0, shake: 0, light: 0, dawn: -1, tb: -1 };
-  const fireAt = () => RITE.charge + RITE.hold;                                  // giây (kể từ lúc bắt đầu tụ lực) bung miệng
-  const riteLen = () => fireAt() + PLAN.dawn[1];                                 // tới lúc trời sáng hẳn
-  function riteAt(a, o) {
-    const C = RITE.charge, F = fireAt(), b = a - F;                              // b: giây kể từ lúc bung miệng
-    if (a < 0 || b > PLAN.end) { Object.assign(o, OFF); o.done = true; return o; }
-    o.done = false; o.tb = b;
-    const jet = b < 0 ? 0 : smooth(0, 0.05, b) * (1 - smooth(PLAN.off - 0.12, PLAN.off + 0.05, b)), closed = smooth(PLAN.off - 0.05, PLAN.off + RITE.close, b);
-    const hold = smooth(C - 0.05, C + 0.1, a) * (b < 0 ? 1 : 0), flick = 0.86 + 0.14 * Math.sin(a * 41) * Math.sin(a * 23.7 + 1);
-    // 1. trời sập tối, gió nổi, mây xoáy vào miệng
-    o.night = smooth(0, 0.95, a) * (b >= PLAN.dawn[1] ? 0 : 1);
-    o.dawn = b < PLAN.dawn[0] ? -1 : -0.05 + 2.5 * Math.pow(smooth(PLAN.dawn[0], PLAN.dawn[1] + 0.12, b), 0.8);
-    o.pull = smooth(0.25, 1.0, a) * (1 - smooth(C - 0.1, C + 0.06, a));
-    o.vortex = smooth(0.1, C, a) * (1 - 0.85 * smooth(0, 0.7, b));
-    // 2. sức nóng bò từ chót đuôi lên họng, càng lên càng nhanh; lúc phun thì rút hết ra miệng
-    const p = clamp01((a - 0.15) / (C - 0.3));
-    o.level = smooth(0.1, 0.5, a) * (1 - smooth(0.35, 0.9, b));
-    o.pos = lerp(-0.08, 1.06, 0.35 * p + 0.65 * p * p);
-    o.drain = b < 0 ? -1 : lerp(-0.1, 1.15, smooth(0, 0.6, b));
-    o.stream = smooth(0.15, 0.6, a) * (1 - smooth(C - 0.12, C + 0.05, a));
-    o.aura = 0.5 * smooth(0.5 * C, C, a) * (1 - smooth(0.2, 1.2, b));
-    o.eyes = 1.15 * smooth(0.35, 1.1, a) * (1 - smooth(PLAN.off, PLAN.off + 1.1, b));
-    // 3. hít căng lồng ngực, cổ rụt lại lấy đà, hé miệng lộ ánh lửa; nín một nhịp: miệng khép, quả cầu co lại sáng gắt
-    o.inhale = 1.5 * smooth(0.2, C, a) * (1 - smooth(0, 0.45, b)) - 0.5 * smooth(0.05, 0.6, b) * (1 - closed);
-    o.coil = b < 0 ? smooth(0.35, C, a) + 0.2 * hold : lerp(1.2, -1, smooth(0, 0.11, b)) * 1 + 0.55 * smooth(0.2, 0.8, b) + 0.45 * closed;
-    o.open = 0.30 * smooth(0.4 * C, 0.85 * C, a) - 0.12 * hold;
-    if (b >= 0) { const q = clamp01(b / RITE.open), back = 1 + 2.2 * Math.pow(q - 1, 3) + 1.2 * Math.pow(q - 1, 2); o.open = lerp(0.18, 1, back) * (1 - closed) + 0.035 * jet * Math.sin(a * 47); }
-    o.glow = b < 0 ? 0.95 * smooth(0.4 * C, C, a) + 0.45 * hold : lerp(1.4 * flick, 0, closed);
-    o.orb = smooth(0.45 * C, 0.8 * C, a) * (b < 0 ? 1 : 1 - smooth(0, 0.12, b));
-    o.orbSize = b < 0 ? lerp(0.25, 1.12, smooth(0.45 * C, C, a)) * (1 - 0.42 * hold) * (1 + 0.05 * Math.sin(a * 31)) : 0.6 + 6 * Math.max(0, b);
-    o.hot = hold;
-    // 4. bung miệng: đầu phóng tới, thân giật sóng phản lực, bờm bạt về sau
-    o.raise = 0.12 * smooth(0.3, C, a) * (1 - smooth(0, 0.15, b));
-    o.turn = smooth(0.12 * C, 0.8 * C, a) * (1 - smooth(PLAN.off + 0.1, PLAN.off + 1.5, b));
-    o.wind = b < 0 ? 0.12 * o.pull : 0.95 * smooth(0, 0.12, b) * (1 - smooth(PLAN.off - 0.3, PLAN.off + 0.9, b));
-    o.kick = b < 0 ? 0 : 0.75 * Math.exp(-b * 1.9) * smooth(0, 0.08, b); o.kickAt = 0.12 + 1.15 * Math.max(0, b);
-    o.load = smooth(0.1 * C, 0.75 * C, a) * (1 - smooth(-0.1, 0.3, b));
-    o.shake = 0.5 * hold + (b < 0 ? 0.35 * smooth(0.6 * C, C, a) : 4.6 * Math.exp(-b * 6.5) + 0.8 * jet);
-    o.fire = b < 0 ? 0.25 * smooth(0.4 * C, 0.8 * C, a) + 0.55 * smooth(0.75 * C, C, a) + 0.3 * hold : (1.25 * jet + 0.5 * Math.exp(-b * 8)) * flick;
-    o.light = b < 0 ? 0.75 * o.fire : 2.1 * jet * flick + 2.4 * Math.exp(-b * 9);   // đèn của quả cầu: mạnh quá thì mặt vàng bạc thành kem
-    return o;
-  }
-  function clearRite() {
-    Object.assign(frame.mouth, { open: 0, glow: 0 });
-    Object.assign(frame.charge, { level: 0, pos: 0, drain: -1, aura: 0, stream: 0 });
-    Object.assign(frame.fx, { night: 0, eyes: 0, inhale: 0, wind: 0 });
-    Object.assign(trail, { coil: 0, kick: 0 });
-  }
-
   // ---------------------------------------------------------------- dòng thời gian
   let clock = 0, lastNow = performance.now(), running = !document.hidden, paused = false;
+  let gio = null;           // gió quét dọc thanh menu của lần bay này (gioMenu)
   let showAt = -1;          // đồng hồ lúc bắt đầu màn diễn; -1 = chưa
-  let riteStart = -1;       // đồng hồ lúc bắt đầu tụ khí (lần đầu: ngay khi về dáng; sau đó: khi bấm vào rồng)
   let coolUntil = 0;
-  const sent = { breath: false, idle: false };
   const landAt = () => SHOW.pre + T;               // giây (kể từ lúc bắt đầu màn diễn) đầu rồng dừng đúng chỗ nghỉ
 
   function timeline() {
-    if (showAt < 0) return;
-    const s = clock - showAt;
-    if (riteStart < 0 && s >= landAt() + 0.12) { riteStart = clock; sent.breath = sent.idle = false; say('charge'); }
-    if (riteStart < 0) return;
-    const a = clock - riteStart;
-    if (!sent.breath && a >= fireAt()) {
-      sent.breath = true;
-      fireBreath();
-      say('breath', { duration: Math.round(PLAN.dawn[1] * 1000), fx: breath.active });
-    }
-    if (sent.breath && !sent.idle && a >= riteLen() + 0.4) { sent.idle = true; say('idle'); }
-  }
-  // đo tiêu đề + menu trên màn hình rồi mở lớp phủ phun lửa (miệng rồng phải đang nằm trong khung nhìn)
-  const M2 = { x: 0, y: 0, fx: -1, fy: 0 };
-  function fireBreath() {
-    const m = api.mouth(), vh = window.innerHeight;
-    if (!m || !m.visible || reduceMotion) return;
-    const on = (r) => r && r.width > 2 && r.height > 2 && r.bottom > 8 && r.top < vh - 8, box = (r) => ({ l: r.left, r: r.right, t: r.top, b: r.bottom });
-    const el = hero.querySelector('.kl-hero__title'), rows = [];
-    if (el && on(el.getBoundingClientRect())) {
-      const ws = el.querySelectorAll('.kl-split-word');
-      for (const w of ws.length ? ws : [el]) {
-        const r = w.getBoundingClientRect(), row = rows.find((q) => Math.abs((q.t + q.b) / 2 - (r.top + r.bottom) / 2) < r.height * 0.4);
-        if (row) { row.l = Math.min(row.l, r.left); row.r = Math.max(row.r, r.right); } else rows.push(box(r));
-      }
-    }
-    const hd = document.querySelector('[data-kl-header]'), hr = hd && hd.getBoundingClientRect(), title = rows.length ? { l: Infinity, r: -Infinity, t: Infinity, b: -Infinity } : null;
-    for (const q of rows) { title.l = Math.min(title.l, q.l); title.r = Math.max(title.r, q.r); title.t = Math.min(title.t, q.t); title.b = Math.max(title.b, q.b); }
-    breath.start({ title, lines: rows, nav: on(hr) ? { l: 0, r: hr.right, y: (hr.top + hr.bottom) / 2, h: hr.height } : null, mouth: { x: m.x, y: m.y }, k, quality: slowMs > 26 || quality < 0.9 ? 0.5 : 1, bend: small ? 0.3 : 0.24, steep: poseKind === 'wide' ? 1.1 : 0 });
+    if (showAt >= 0 && api.phase === 'flight' && clock - showAt >= landAt() + 0.1) say('idle');
   }
 
   // nhìn theo con trỏ lúc nghỉ (chỉ ngoảnh + ngẩng; look.js chặn không cho cúi)
@@ -797,17 +712,17 @@ function start() {
     lookW += (wT - lookW) * (1 - Math.exp(-dt * 2.5));
   }
 
-  // hướng mặt = ba lớp chồng lên hướng đường bay: mặt lúc nghỉ (rest 0 đang bay … 1 đứng yên) → nhìn theo con trỏ (look) → ngắm tiêu đề,
-  // menu lúc tụ lực và phun (turn). Trộn theo lớp nên chuyển từ lớp này sang lớp kia không giật.
-  const faceDir = new V3(), aimDir = new V3(-1, 0, 0);
-  function faceTo(rest, look, turn = 0) {
+  // hướng mặt = hai lớp chồng lên hướng đường bay: mặt lúc nghỉ (rest 0 đang bay … 1 đứng yên) → nhìn theo con trỏ (look).
+  // Trộn theo lớp nên chuyển từ lớp này sang lớp kia không giật.
+  const faceDir = new V3();
+  function faceTo(rest, look) {
     const g = trail.gaze.set(0, 0, 0); let w = 0;
     const over = (dir, a) => { if (a > 1e-4) { g.multiplyScalar(1 - a).addScaledVector(dir, a); w += (1 - w) * a; } };
     if (REST.gaze) over(faceDir.fromArray(REST.gaze).normalize(), REST.gazeW * rest);
-    over(lookDir, look); over(aimDir, turn);
+    over(lookDir, look);
     if (w > 0) g.multiplyScalar(1 / w);
     trail.gazeW = w;
-    trail.neck = lerp(NECK, REST.neck, rest * (1 - look) * (1 - turn));
+    trail.neck = lerp(NECK, REST.neck, rest * (1 - look));
   }
 
   function update(dt, live) {
@@ -826,51 +741,25 @@ function start() {
     trail.gait.on = lerp(GAIT.glide, GAIT.push, Math.max(smooth(-0.4, 0.4, climb), 1 - smooth(0.6, 1.5, t)));
     // lấy đà: đầu ngẩng thêm, thân gợn
     const wind = s > 0 && t < 0.3 ? smooth(SHOW.pre - SHOW.windup, SHOW.pre, s) * (1 - smooth(0, 0.3, t)) : 0;
-    const r = riteAt(riteStart >= 0 ? clock - riteStart : -1, RT);
-    updateLook(dt, !flying && r.done);
-    trail.lift = REST.lift * (1 - fly) + 0.16 * wind + r.raise;
-    trail.wave += 0.1 * wind + 0.1 * r.load;
-    Object.assign(trail, { coil: r.coil, kick: r.kick, kickAt: r.kickAt });
-    if (r.turn > 0.001) {                          // tụ lực: nhìn vào tiêu đề; phun: miệng đuổi theo mép lửa (tiêu đề → menu), hơi quay ra người xem
-      const o = r.tb >= 0 && breath.active ? breath.at(r.tb) : null, sr = canvasRect();
-      towards(o ? o.aim.x - sr.left : titleAim.x, o ? o.aim.y - sr.top : titleAim.y, want);
-      if (poseKind === 'wide' && want.x > -0.6) want.x = -0.6;       // màn hẹp: tiêu đề nằm ngay dưới cằm → vẫn giữ mặt nghiêng sang trái, không quay thẳng ra người xem
-      want.z += 0.5; want.normalize();
-      aimDir.lerp(want, dt > 0 ? 1 - Math.exp(-dt * 16) : 1).normalize();
-    }
-    faceTo(1 - fly, flying ? 0 : lookW, r.turn);
-    Object.assign(frame.mouth, { open: r.open, glow: r.glow });
-    Object.assign(frame.charge, { level: r.level, pos: r.pos, drain: r.drain, aura: r.aura, stream: r.stream });
-    Object.assign(frame.fx, { night: r.night * (1 - smooth(0, 1.2, r.dawn)), eyes: r.eyes, inhale: r.inhale, wind: r.wind });
+    updateLook(dt, !flying);
+    trail.lift = REST.lift * (1 - fly) + 0.16 * wind;
+    trail.wave += 0.1 * wind;
+    faceTo(1 - fly, flying ? 0 : lookW);
+    // lướt sát thanh menu: miệng gầm nhẹ đẩy luồng gió đi trước, bờm và râu bạt mạnh về sau
+    frame.mouth.open = flying && gio ? 0.6 * smooth(gio.tu - 0.05, gio.tu + 0.4, t) * (1 - smooth(gio.den - 0.4, gio.den + 0.02, t)) : 0;      // ngậm lại trước khi quay mặt ra phía người xem
+    frame.fx.wind = flying && gio ? 0.8 * smooth(gio.tu + 0.1, gio.tu + 0.7, t) * (1 - smooth(gio.den, gio.den + 0.8, t)) : 0;
+    if (gio && !gio.bao && t >= gio.khung) { gio.bao = true; document.dispatchEvent(new CustomEvent('kl:gio', { detail: { huong: gio.huong } })); }
     Object.assign(frame, { time: clock, dt, seek: !live, speed: trail.air, scale: k });
     look.pose(frame);
-    drawFx(r);
+    men.step(t);
+    if (misty) fx.stepMist(clock, reduceMotion ? 0 : 1 - smooth(0, MIST.pre - 0.36, clock - shownAt));      // sương mở màn phải tan hết trước khi mảnh men phủ lên thanh menu
   }
-  const TV = new V3(), FP = { mouth: { x: 0, y: 0 }, orbAt: { x: 0, y: 0 }, pos: new V3() };
-  function drawFx(r) {
-    if (r.done && !fxOn) return;
-    fxOn = !r.done;
-    const s = r.shake > 0.05 ? r.shake : 0;
-    if (s || shakeX || shakeY) {                   // rung khung nhìn của camera chứ không dời canvas: dời canvas thì mép banner hở nền ngà
-      shakeX = s * Math.sin(clock * 97); shakeY = s * Math.sin(clock * 83 + 1.3);
-      if (s) camera.setViewOffset(W, H, -shakeX, -shakeY, W, H); else camera.clearViewOffset();
-    }
-    if (!look.throat(TV)) return;
-    look.mouth(FP.pos);
-    const o = screenOf(FP.pos); o.x += shakeX; o.y += shakeY;                       // quả cầu, mây xoáy, gốc luồng lửa: rung theo miệng rồng
-    screenOf(TV, FP.mouth); FP.mouth.x += shakeX; FP.mouth.y += shakeY;
-    const dx = o.x - FP.mouth.x, dy = o.y - FP.mouth.y, l = Math.hypot(dx, dy) || 1, off = k * (0.12 + 0.42 * r.orbSize) * Math.min(1, l / (0.3 * k));
-    FP.orbAt.x = o.x + dx / l * off; FP.orbAt.y = o.y + dy / l * off;               // quả cầu lơ lửng trước miệng
-    FP.pos.z += k * 0.5;
-    fx.update(Object.assign(FP, { t: clock, k, night: r.night, vortex: r.vortex, fire: r.fire, dawn: r.dawn, pull: r.pull, orb: r.orb, orbSize: r.orbSize, hot: r.hot, light: r.light }));
-    if (r.done && breath.active) breath.stop();                                   // hết màn: luôn gỡ lớp phun, kể cả khi còn vài hạt chưa tắt
-    if (r.tb >= 0 && breath.active) {
-      const sr = stage.getBoundingClientRect();
-      M2.x = sr.left + FP.mouth.x; M2.y = sr.top + FP.mouth.y; M2.fx = dx / l; M2.fy = dy / l;
-      if (!breath.step(r.tb, M2)) breath.stop();
-    }
-  }
-  let fxOn = false, slowMs = 16, quality = 1;
+
+  const draw = () => { renderer.render(scene, camera); men.daVe(); };
+  let slowMs = 16, quality = 1;
+  // Màn diễn đi theo giờ thật: máy vẽ chậm thì thấy ít khung hình hơn, rồng vẫn đáp đúng lúc, khách không phải đợi lâu thêm. Riêng một khung kẹt
+  // lẻ loi (dịch shader, dọn bộ nhớ) chỉ tính 50 ms để rồng đi tiếp từ chỗ cũ, không nhảy cóc. nhip: độ dài khung hình gần đây (giây)
+  let nhip = 1 / 60;
   const STIR = 8;                                    // khớp đi nhanh hơn chừng này (px/giây) thì lúc nghỉ vẽ 30 lần/giây thay vì 15
 
   // ---------------------------------------------------------------- vòng vẽ
@@ -887,16 +776,14 @@ function start() {
   function loop(now) {
     if (dead) return;
     requestAnimationFrame(loop);
-    const dt = Math.max(0, Math.min(0.05, (now - lastNow) / 1000)); lastNow = now;
+    const qua = Math.max(0, (now - lastNow) / 1000), dt = Math.min(qua, Math.max(0.05, 1.5 * nhip)); lastNow = now;
+    nhip += (Math.min(0.25, qua) - nhip) * 0.2;
     if (!running || paused) return;
     clock += dt;
     timeline();
-    if (!shown || !inView) {                                                      // khách đã cuộn khỏi banner: lớp phun tan ngay, không treo trên phần dưới
-      if (breath.active) { breath.leave(dt); if (riteStart >= 0 && clock - riteStart > fireAt() + PLAN.end) breath.stop(); }
-      return;
-    }
-    if (dt > 0) slowMs += (dt * 1000 - slowMs) * 0.02;                          // nhịp khung hình trung bình: máy yếu thì giảm hạt + độ nét lớp phun
-    if (slowMs > (quality > 0.9 ? 28 : 38) && quality > 0.65 && (api.phase === 'flight' || api.phase === 'charge')) {   // vẽ không kịp: rồng bớt nét một nấc, hai nấc
+    if (!shown || !inView) return;
+    if (dt > 0) slowMs += (Math.min(100, dt * 1000) - slowMs) * 0.02;                          // nhịp khung hình trung bình
+    if (slowMs > (quality > 0.9 ? 28 : 38) && quality > 0.65 && api.phase === 'flight') {   // vẽ không kịp: rồng bớt nét một nấc, hai nấc
       quality = quality > 0.9 ? 0.78 : 0.62; slowMs = 20; sharpness();
     }
     // Mỗi khung rồng tốn ~16 ms trên card Intel tích hợp, mà lúc nghỉ thân chỉ nhích 5–8 px/giây. Vẽ 15 lần/giây là mỗi bước nửa px; lúc đổi
@@ -908,7 +795,7 @@ function start() {
     update(idleAcc, true);
     if (calm) stir = jointSpeed(idleAcc);
     idleAcc = 0;
-    renderer.render(scene, camera);
+    draw();
   }
 
   // ---------------------------------------------------------------- khởi động
@@ -917,13 +804,12 @@ function start() {
     ready = true;
     layout();
     update(0, false);
-    fx.warm(true);
-    look.warm(camera).then(() => { fx.warm(false); return reduceMotion ? null : breath.warm(); }).catch(() => null).then(() => {
+    look.warm(camera).catch(() => null).then(() => {
       if (dead) return;
       update(0, false);
-      renderer.render(scene, camera);                 // shader + texture đã nạp → lúc bay không giật
+      men.mesh.visible = true; draw(); men.mesh.visible = false;      // vẽ lót một khung (cả mảnh men, chưa có hình) → lúc bay không giật
       stage.classList.add('is-on');
-      shown = true;
+      shown = true; shownAt = clock;
       if (reduceMotion) { say('static'); return; }
       lastNow = performance.now();
       requestAnimationFrame(loop);
@@ -934,7 +820,7 @@ function start() {
     if (showAt >= 0 || reduceMotion || dead || !shown || !pageReady || document.hidden) return;
     if (!heroSeen) { if (api.phase !== 'waiting') say('waiting'); return; }  // mở trang giữa chừng: navbar mạ vàng ngay
     showAt = clock;
-    say('flight', { duration: Math.round(landAt() * 1000) });
+    say('flight', { duration: Math.round(landAt() * 1000), men: dungMen(true) });
   }
   layout();
   const loaded = new Promise((res) => {
@@ -945,7 +831,7 @@ function start() {
     ? Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 2500))]) : Promise.resolve();
   Promise.all([loaded, fontsReady]).then(() => {
     pageReady = true;
-    if (ready) { layout(); if (reduceMotion && shown) { update(0, false); renderer.render(scene, camera); } }
+    if (ready) { layout(); if (reduceMotion && shown) { update(0, false); draw(); } }
     tryBegin();
   });
   const io = new IntersectionObserver((es) => {
@@ -957,27 +843,54 @@ function start() {
   io.observe(stage);
   document.addEventListener('visibilitychange', () => { running = !document.hidden; lastNow = performance.now(); tryBegin(); });
 
-  // ---------------------------------------------------------------- miệng (cho lớp kim tuyến), bấm vào rồng
+  // ---------------------------------------------------------------- miệng rồng, gió cho lớp men của thanh menu, bấm vào rồng
   const MV = new V3();
   api.mouth = () => {
     if (dead || !shown || !look.mouth(MV)) return null;
-    const m = mOf(MV.z), sr = canvasRect();
+    const m = mOf(MV.z), sr = stageRect();
     const x = sr.left + W / 2 + MV.x * m, y = sr.top + H / 2 - MV.y * m, f = frame.head.fwd;
     return { x, y, visible: inView && y > -40 && y < window.innerHeight + 40, dirX: f.x, dirY: -f.y };
   };
-  // mốc quét của lửa cho kimlong-bless.js: { titleX, navX (px khung nhìn), dir, title, nav, dawn (0 … 1), dawnR (px), mx, my } – null khi không phun
-  api.wave = () => {
-    const b = riteStart >= 0 ? clock - riteStart - fireAt() : -1;
-    if (b < 0 || !breath.active) return null;
-    return Object.assign(breath.at(b), { dir: breath.plan.dir, dawnR: Math.max(0, RT.dawn) * Math.max(H, W * 0.5), mx: M2.x, my: M2.y });
-  };
-  api.night = () => (riteStart >= 0 && RT.night) || 0;      // trời đang tối tới mức nào (0 … 1): kimlong-bless.js chờ đủ tối mới đổi màu chữ
+  // vệt đầu rồng trong canvas [[giây kể từ lúc cất cánh, x, y, m], …], mỗi dt giây một điểm
+  function vetDau(dt, den) {
+    const out = [];
+    for (let t = 0; t <= den; t += dt) {
+      const f = clamp(headS(t) / DS, 0, TN - 1.0001), j = Math.floor(f), u = f - j;
+      const o = screenOf(H3.set(lerp(TP[3 * j], TP[3 * j + 3], u), lerp(TP[3 * j + 1], TP[3 * j + 4], u), lerp(TP[3 * j + 2], TP[3 * j + 5], u)));
+      out.push([t, o.x, o.y, o.m]);
+    }
+    return out;
+  }
+  // Gió rồng quét dọc thanh menu: đoạn bay sát thanh menu mà đi ngang xa nhất. Trả về { huong: −1 sang trái / 1 sang phải, tu, den: giây đầu và
+  // cuối, khung: giây gió tới khung tranh, tai(x): giây gió tới hoành độ x }. Phía sau chỗ đoạn đó bắt đầu thì gió toả ngược lại (cất cánh quạt một luồng), phía trước chỗ kết thúc thì gió đi tiếp theo đà.
+  function gioMenu() {
+    const v = vetDau(0.02, T * 0.7), sat = TOP + 0.17 * (V - TOP); let a = 0, b = 1, xa = 0;
+    for (let i = 0; i < v.length; i++) {
+      if (v[i][2] > sat) continue; let j = i; while (j + 1 < v.length && v[j + 1][2] <= sat) j++;
+      const h = v[j][1] < v[i][1] ? -1 : 1; let g = i; for (let q = i; q <= j; q++) if ((v[q][1] - v[g][1]) * h < 0) g = q;   // chỗ ngoặt: từ đó mới tính là lướt
+      const d = Math.abs(v[j][1] - v[g][1]); if (d > xa) { xa = d; a = g; b = j; } i = j;
+    }
+    const huong = v[b][1] < v[a][1] ? -1 : 1, c = Math.max(a, b - 8), da = Math.max(500, Math.abs(v[b][1] - v[c][1]) / Math.max(0.02, v[b][0] - v[c][0]));
+    const tai = (x) => {
+      const q = (x - v[a][1]) * huong; if (q <= 0) return v[a][0] + 0.03 - q / 1700;
+      for (let i = a + 1; i <= b; i++) { const p = (v[i][1] - x) * huong; if (p >= 0) { const w = (v[i][1] - v[i - 1][1]) * huong; return v[i][0] - 0.02 * (w > 0 ? p / w : 0); } }
+      return v[b][0] + (x - v[b][1]) * huong / da;
+    };
+    const kh = khungBox(); return { huong, tai, tu: v[a][0], den: v[b][0], khung: tai(huong < 0 ? kh.r : kh.l) };
+  }
+  // Dựng lớp men sắp vỡ. vo = false (rồng bay thêm vòng, menu đã xanh): chỉ có vệt gió và bụi vàng. Trả về true nếu lần này có mảnh vỡ
+  function dungMen(vo) {
+    const M = window.kimLongMen, h = document.querySelector('[data-kl-header]'); gio = ready ? gioMenu() : null; if (!h || !gio || window.scrollY > 2) return false;
+    const tam = vo && M ? M.san() : null; if (vo && !tam) return false;
+    try {
+      men.build(Object.assign({ tam, res: [W, H], cam: camDist, co: clamp(W / 1477, 0.62, 1.15), cao: h.offsetHeight, y: boxOf(h.getBoundingClientRect(), stageRect()).t, che: vo ? M.che : null, sang: vo ? M.sang : null, xong: vo ? M.xong : null, huong: gio.huong, tai: gio.tai }));
+      return vo;
+    } catch (e) { console.warn('[Kim Long] Không dựng được lớp men:', e); men.clear(); return false; }
+  }
   api.replay = () => {
-    if (reduceMotion || dead || !shown || showAt < 0 || clock < coolUntil) return false;
-    if (clock - showAt < landAt()) return false;                                // còn đang bay
-    if (riteStart >= 0 && clock - riteStart < fireAt() + PLAN.end + 0.3) return false;    // đang tụ khí / phun
-    riteStart = clock; sent.breath = sent.idle = false; coolUntil = clock + 6;
-    say('charge', { replay: true });
+    if (reduceMotion || dead || !shown || showAt < 0 || clock < coolUntil || clock - showAt < landAt() + 0.2) return false;    // chưa diễn, hoặc còn đang bay
+    showAt = clock; coolUntil = clock + landAt() + 0.6; dungMen(false);
+    say('flight', { duration: Math.round(landAt() * 1000), replay: true });
     return true;
   };
   const isUI = (el) => !!(el && el.closest && el.closest('a, button, input, select, textarea, label, [role="button"]'));
@@ -992,7 +905,7 @@ function start() {
     return false;
   }
   window.addEventListener('pointermove', (e) => {
-    const sr = canvasRect();
+    const sr = stageRect();
     pointer = { x: e.clientX - sr.left, y: e.clientY - sr.top }; movedAt = clock;
     if (shown && !reduceMotion && e.target && hero.contains(e.target)) {
       hero.style.cursor = !isUI(e.target) && nearDragon(pointer.x, pointer.y) ? 'pointer' : '';
@@ -1001,7 +914,7 @@ function start() {
   document.documentElement.addEventListener('pointerleave', () => { pointer = null; });
   hero.addEventListener('click', (e) => {
     if (isUI(e.target)) return;
-    const sr = canvasRect();
+    const sr = stageRect();
     if (nearDragon(e.clientX - sr.left, e.clientY - sr.top)) api.replay();
   });
 
@@ -1011,48 +924,39 @@ function start() {
     clearTimeout(rt);
     rt = setTimeout(() => {
       const w = stage.clientWidth, h = stage.clientHeight;
-      if (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 60 && (perchBox() || Math.abs(viewH() - V) < 40)) return;   // thanh địa chỉ điện thoại ẩn/hiện: bỏ qua
+      if (Math.abs(w - lastW) < 2 && Math.abs(h - lastH) < 60 && (misty || Math.abs(viewH() - V) < 40)) return;   // thanh địa chỉ điện thoại ẩn/hiện: bỏ qua
       layout();
-      if (ready && shown && (reduceMotion || paused || !running)) { update(0, false); renderer.render(scene, camera); }
+      if (ready && shown && (reduceMotion || paused || !running)) { update(0, false); draw(); }
     }, 140);
   };
   new ResizeObserver(refit).observe(stage);
   window.addEventListener('resize', refit, { passive: true });
 
   if (DEBUG) {
-    let simAt = -1;
     window.__klDbg = {
-      onStep: null, get fireAt() { return landAt() + 0.12 + fireAt(); },
-      frame, trail, look, scene, camera, renderer, SHOW, REST, FLY, RITE, RISE, PLAN, fx, breath, riteAt, get slowMs() { return slowMs; }, set slowMs(v) { slowMs = v; }, get quality() { return quality; },
+      frame, trail, look, scene, camera, renderer, SHOW, REST, FLY, RISE, GAP, fx, men, gioMenu, tamChe, get slowMs() { return slowMs; }, set slowMs(v) { slowMs = v; }, get quality() { return quality; },
       get clock() { return clock; }, get showAt() { return showAt; }, get fitTrace() { return fitTrace; },
-      info: () => ({ W, H, V, k, Lb, camDist, small, perch: perchBox(), T, s0, s1, loopLen, vCruise,
-        land: landAt(), total: landAt() + 0.12 + riteLen(), anchor: anchor.toArray().map((v) => Math.round(v)) }),
+      info: () => ({ W, H, V, TOP, k, Lb, camDist, small, zone: mistZone(), khung: khungBox(), R0: look.info.R_REF * k, T, s0, s1, loopLen, vCruise, land: landAt(), anchor: anchor.toArray().map((v) => Math.round(v)) }),
       // sec: giây kể từ lúc bắt đầu màn diễn (đã gồm SHOW.pre); dừng đồng hồ, vẽ đúng khung đó
       seek(sec) {
         paused = true;
         if (showAt < 0) showAt = clock;
         clock = showAt + sec;
-        const sl = landAt() + 0.12, fa = sl + fireAt();
-        riteStart = sec >= sl ? showAt + sl : -1;
-        if (sec > fa) {                                        // màn phun có quán tính: chạy lại từ lúc bung miệng, bước 1/60 giây
-          if (!breath.active || simAt < fa || simAt > sec) { breath.stop(); clock = showAt + fa; update(0, false); fireBreath(); simAt = fa; }
-          for (; simAt < sec - 1e-4;) { const h = Math.min(1 / 60, sec - simAt); simAt += h; clock = showAt + simAt; update(h, false); if (this.onStep) this.onStep(api.wave()); }
-        } else { breath.stop(); simAt = -1; }
         update(0, false);
-        renderer.render(scene, camera);
+        draw();
         return { t: sec - SHOW.pre, s: headS(sec - SHOW.pre) };
       },
       play() { paused = false; lastNow = performance.now(); },
       pause() { paused = true; },
-      relayout() { REST_UNIT = null; layout(); update(0, false); renderer.render(scene, camera); return this.info(); },
-      // chỉnh dáng nghỉ trực tiếp: setRest('tall', [[x, y, z], …]) hoặc setRest('wide', {turns: 1, …}); giữ khung đang xem
-      setRest(kind, v) { POSE[kind] = Array.isArray(v) ? v : Object.assign({}, POSE[kind], v); REST_UNIT = null; layout(); this.seek(clock - showAt); return this.info(); },
-      POSE, STANCE, setLong(o) { setLong(Object.assign({}, LONG, o)); trail.stretch = STRETCH; trail.warp = WARP; return STRETCH; }, set force(v) { force = v; }, get force() { return force; },
+      relayout() { REST_UNIT = null; layout(); update(0, false); draw(); return this.info(); }, MIST,
+      // chỉnh dáng nghỉ trực tiếp: setRest([[x, y, z, xoay], …]); giữ khung đang xem
+      setRest(v) { POSE = v; REST_UNIT = null; layout(); this.seek(clock - showAt); return this.info(); },
+      get POSE() { return POSE; }, STANCE, setLong(o) { setLong(Object.assign({}, LONG, o)); trail.stretch = STRETCH; trail.warp = WARP; return STRETCH; }, set force(v) { force = v; }, get force() { return force; },
       restPts: () => restUnit().pts.map((p) => p.toArray().map((v) => +v.toFixed(3))),
       render: () => renderer.render(scene, camera),
       begin() { heroSeen = true; pageReady = true; tryBegin(); },
       // diễn lại từ đầu (thời gian thật)
-      restart() { showAt = clock; riteStart = -1; sent.breath = sent.idle = false; paused = false; lastNow = performance.now(); say('flight', { duration: Math.round(landAt() * 1000) }); },
+      restart() { showAt = clock; paused = false; lastNow = performance.now(); say('flight', { duration: Math.round(landAt() * 1000) }); },
       replay: () => api.replay(),
       // đường đi của đầu trên màn hình (để xem quỹ đạo): mỗi dt giây một điểm
       track(dt = 0.25) {

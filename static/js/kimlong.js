@@ -126,7 +126,7 @@
     }, { rootMargin: '100000px 0px -10% 0px', threshold: 0.01 });
     items.forEach(function (el) {
       var r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight * 0.95) requestAnimationFrame(function () { show(el); });
+      if (r.top < window.innerHeight * 0.95 || el.closest('[data-dragon-hero]')) requestAnimationFrame(function () { show(el); });   // banner: hiện hết ngay, không để mép dưới màn điện thoại trống
       else io.observe(el);
     });
   }
@@ -202,20 +202,16 @@
     }, { threshold: 0.4 });
     counters.forEach(function (el) { co.observe(el); });
   }
-  /* ---------- Chân trang: chữ "Bảo Long" trồi lên, nút nổi lui đi, nút lên đầu trang ---------- */
+  /* ---------- Chân trang: nút nổi lui đi, nút lên đầu trang ---------- */
   var foot = document.querySelector('.kl-footer');
   if (foot) {
-    var word = foot.querySelector('.kl-footer__word');
     var topBtn = foot.querySelector('[data-kl-top]');
-    if (topBtn) topBtn.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }); });
+    if (topBtn) topBtn.addEventListener('click', function (ev) {
+      ev.preventDefault();                                  // không có JavaScript thì liên kết "#" vẫn đưa về đầu trang
+      // trang chủ tự lo cách bay lên qua các tầng trời (js/sky/roi.js); trang khác thì cuộn mượt như thường
+      if (document.dispatchEvent(new CustomEvent('kl:len', { cancelable: true }))) window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+    });
     if ('IntersectionObserver' in window) {
-      if (word && !reduce) {
-        word.classList.add('is-armed');
-        var wo = new IntersectionObserver(function (entries) {
-          entries.forEach(function (en) { if (en.isIntersecting) { word.classList.add('is-in'); wo.disconnect(); } });
-        }, { threshold: 0.25 });
-        wo.observe(word);
-      }
       var fo = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) { document.body.classList.toggle('kl-footer-in', en.isIntersecting); });
       }, { rootMargin: '0px 0px -35% 0px' });
@@ -223,40 +219,23 @@
     }
   }
 
-  /* ---------- Nút gọi/Zalo nổi: không đè lên nút bấm của banner ---------- */
-  // Vùng có [data-kl-quick-clear] (banner trang chủ): khi nút nổi nằm đè lên một nút/liên kết đang hiện trong vùng đó (iPad
-  // dọc: chip "Tài sản doanh nghiệp"; điện thoại 360px: góc nút "Chọn bảo hiểm cho bạn") thì nút nổi mờ đi; cuộn qua là hiện
-  // lại. Vị trí nút nổi tính từ right/bottom + offset* (không tính transform) để trạng thái ẩn không làm lệch phép đo.
-  var quick = document.querySelector('.kl-quick');
-  var clearZones = document.querySelectorAll('[data-kl-quick-clear]');
-  if (quick && clearZones.length) {
-    var guarded = [];
-    [].forEach.call(clearZones, function (z) { guarded = guarded.concat([].slice.call(z.querySelectorAll('a[href], button'))); });
-    var shownNow = function (el) {                         // khối "hiện dần" chưa hiện thì chưa tính
-      var rise = el.closest('[data-kl-rise], [data-kl-card]');
-      return !rise || !root.classList.contains('kl-js') || rise.classList.contains('is-in');
-    };
-    var quickRaf = 0;
-    var checkQuick = function () {
-      quickRaf = 0;
-      var w = quick.offsetWidth, h = quick.offsetHeight;
-      if (!w || !h) return;
-      var cs = window.getComputedStyle(quick);
-      var r = document.documentElement.clientWidth - (parseFloat(cs.right) || 0), b = window.innerHeight - (parseFloat(cs.bottom) || 0);
-      var l = r - w, t = b - h, pad = 8, hit = false;
-      for (var i = 0; i < guarded.length && !hit; i++) {
-        var g = guarded[i].getBoundingClientRect();
-        if (g.width && g.right > l - pad && g.left < r + pad && g.bottom > t - pad && g.top < b + pad && shownNow(guarded[i])) hit = true;
-      }
-      document.body.classList.toggle('kl-quick-clear', hit);
-    };
-    var queueQuick = function () { if (!quickRaf) quickRaf = requestAnimationFrame(checkQuick); };
-    window.addEventListener('scroll', queueQuick, { passive: true });
-    window.addEventListener('resize', queueQuick);
-    window.addEventListener('load', queueQuick);
-    [].forEach.call(clearZones, function (z) { z.addEventListener('transitionend', queueQuick); });   // khối vừa hiện xong
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(queueQuick);
-    queueQuick();
+  /* ---------- Liên hệ nhanh: trang chủ chỉ hiện khi đã lướt qua banner rồng ---------- */
+  var lienhe = document.querySelector('[data-kl-lienhe]'), banner = document.querySelector('[data-dragon-hero]');
+  if (lienhe) {
+    if (banner && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { lienhe.classList.toggle('is-hien', !es[es.length - 1].isIntersecting); }, { rootMargin: '-22% 0px 0px 0px' }).observe(banner);
+    } else lienhe.classList.add('is-hien');
+    // màn hẹp: khối đã có sẵn số gọi / nút tư vấn ([data-kl-nhuong]) nằm dưới các nút này thì chúng lui đi, không che
+    var nhuong = document.querySelectorAll('[data-kl-nhuong]');
+    if (nhuong.length && 'IntersectionObserver' in window && window.matchMedia('(max-width: 760px)').matches) {
+      var dang = [], theo = function (es) {
+        es.forEach(function (e) { dang = dang.filter(function (x) { return x !== e.target; }); if (e.isIntersecting) dang.push(e.target); });
+        lienhe.classList.toggle('is-nhuong', dang.length > 0);
+      };
+      // giá trị "sat": chỉ lui khi nút bấm của khối nằm ngay dưới hàng nút này (cuống vé), còn lại lui từ sớm
+      var sat = new IntersectionObserver(theo, { rootMargin: '-86% 0px 0px 0px' }), som = new IntersectionObserver(theo, { rootMargin: '-66% 0px 0px 0px' });
+      [].forEach.call(nhuong, function (el) { (el.getAttribute('data-kl-nhuong') === 'sat' ? sat : som).observe(el); });
+    }
   }
 
   /* ---------- Nhịp chung của chuyển động trang trí ----------
@@ -264,7 +243,7 @@
      đứng yên mà tốn hơn một nhân CPU và gần hết card đồ hoạ tích hợp. Ở đây dừng đồng hồ riêng của các hoạt ảnh lặp mãi (tên kl-…) rồi
      tự đẩy thời gian: chuyển động chậm 30 lần/giây, vệt sáng đang lướt khoảng 60 lần/giây, khuất khỏi khung nhìn thì đứng lại.
      Hình dáng, đường cong, chu kỳ vẫn khai báo trong CSS. Trình duyệt cũ không có getAnimations: hoạt ảnh chạy như thường. */
-  // true ở khung hình thuộc nhịp 30 lần/giây (now: mốc giờ của requestAnimationFrame). Rồng (engine.js) và kim tuyến (kimlong-bless.js)
+  // true ở khung hình thuộc nhịp 30 lần/giây (now: mốc giờ của requestAnimationFrame). Rồng (engine.js) và kim tuyến (kimlong-men.js)
   // lúc nghỉ cũng hỏi hàm này, để mọi thứ cùng đổi trong một khung hình thay vì mỗi thứ bắt vẽ một khung riêng.
   var beatAt = 0, beatNow = -1, beatHit = false;
   window.kimLongBeat = function (now) {
@@ -273,7 +252,7 @@
   };
   if (!reduce && document.getAnimations && 'IntersectionObserver' in window) {
     // phần đầu mỗi chu kỳ có vệt sáng lướt qua (khớp @keyframes trong CSS); phần còn lại đứng yên nên khỏi vẽ
-    var SWEEP = { 'kl-title-sheen': 0.24, 'kl-lacquer-sheen': 0.26, 'kl-leaf-sheen': 0.09, 'kl-flare': 0.13, 'kl-logo-flare': 0.1 };
+    var SWEEP = { 'kl-lacquer-sheen': 0.26, 'kl-leaf-sheen': 0.09, 'kl-logo-flare': 0.1 };
     var paced = [], paceRaf = 0, paceAt = 0, sweepAt = 0, tidyAt = 0;
     var startPace = function () { if (!paceRaf && paced.length) { paceAt = performance.now(); paceRaf = requestAnimationFrame(pace); } };
     var zone = new IntersectionObserver(function (es) {

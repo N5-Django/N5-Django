@@ -1,5 +1,7 @@
 # Hướng dẫn gộp giao diện "Kim Long" + rồng vàng (BL-7) – cho Kiệt và Hiếu
 
+> File này viết cho vòng 8 và 9 (tháng 12/2026). **Vòng 10 trở đi xem `BL-7_huong-dan-gop-vong-10.md`**; chỗ nào hai file khác nhau thì theo file mới.
+
 Người làm: Đô (BL-7). Ngày: 17/12/2026. Nhánh: `redesign-BL-7-kim-long` → PR vào `feature/products`.
 
 ## 1. PR này có gì

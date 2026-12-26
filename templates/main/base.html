@@ -14,13 +14,15 @@
   {# Kim Long: Noto Serif Display (tiêu đề – serif tương phản cao, nét thanh bắt ánh vàng, có nghiêng thật) + Be Vietnam Pro (chữ thường) – cả hai đủ dấu tiếng Việt #}
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  {# Chỗ cho thứ phải gọi trước cả CSS: script đặt sau CSS thì trình duyệt bắt chờ CSS tải xong mới chạy #}
+  {% block head_som %}{% endblock %}
   {# Google Fonts không trả lời thì trình duyệt để trang trắng tới khi có. Chờ tối đa 2 giây rồi hiện trang bằng font dự phòng; font tới sau thì tự thay vào #}
   <script>setTimeout(function(){var l=document.getElementById('kl-fonts');if(l&&!l.sheet){l.onload=function(){l.media='all'};l.media='print'}},2000)</script>
   <link id="kl-fonts" rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Noto+Serif+Display:ital,wght@0,400..700;1,400..700&display=swap" />
-  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261224g" />
+  <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=14" />
   <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20261211h" />
-  <link rel="stylesheet" href="{% static 'css/kimlong.css' %}?v=20261224c" />
-  {# "Lộc theo bạn": navbar đã được rồng mạ vàng trong phiên này thì giữ ánh vàng ngay từ lúc vẽ trang (kimlong-bless.js) #}
+  <link rel="stylesheet" href="{% static 'css/kimlong.css' %}?v=14" />
+  {# "Lộc theo bạn": gió rồng đã làm vỡ lớp men trong phiên này thì thanh menu giữ màu xanh chữ vàng ngay từ lúc vẽ trang (kimlong-men.js) #}
   <script>try{if(sessionStorage.getItem('kl-blessed')==='1')document.documentElement.classList.add('kl-blessed')}catch(e){}</script>
   {% block extra_css %}{% endblock %}
 </head>
@@ -37,18 +39,12 @@
   </main>
   {% endblock %}
 
-  <nav class="kl-quick" aria-label="{% trans 'Hỗ trợ nhanh' %}" data-dragon-avoid>
-    <a href="tel:{{ site_settings.hotline|default:'1900545517'|cut:' ' }}" class="kl-quick__btn kl-quick__btn--gold">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.6a1 1 0 0 1-.25 1z"/></svg>
-      <span>{{ site_settings.hotline|default:"1900 545517" }}</span>
-    </a>
-    <a href="{{ site_settings.zalo_url|default:'/lien-he/'|localize_url }}" class="kl-quick__btn" {% if site_settings.zalo_url %}target="_blank" rel="noopener"{% endif %}>Zalo</a>
-  </nav>
+  {% include "blocks/lien_he_nhanh.html" %}
 
   {% include "blocks/footer.html" %}
   <script src="{% static 'js/ui3d.js' %}?v=20261217"></script>
-  <script src="{% static 'js/kimlong.js' %}?v=20261224g" defer></script>
-  <script src="{% static 'js/kimlong-bless.js' %}?v=20261224g" defer></script>
+  <script src="{% static 'js/kimlong.js' %}?v=13" defer></script>
+  <script src="{% static 'js/kimlong-men.js' %}?v=14" defer></script>
   {% block extra_js %}{% endblock %}
 </body>
 </html>

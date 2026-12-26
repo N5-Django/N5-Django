@@ -1,12 +1,12 @@
 {% load i18n static localized_links %}
-{# Kim Long – thanh đầu trang: logo · menu chính (lấy từ CMS) · ngôn ngữ · hotline · nút Menu mở bảng đầy đủ #}
+{# Kim Long – thanh đầu trang: logo · menu chính (lấy từ CMS) · ngôn ngữ · nút Menu mở bảng đầy đủ #}
 <header class="kl-header" data-kl-header>
   <div class="kl-header__bar">
     <a href="{% url 'home' %}" class="kl-header__brand" aria-label="{{ site_settings.short_name|default:'Bảo Long' }} – {% trans 'Trang chủ' %}">
       {% if site_settings.logo_white %}
         <img src="{{ site_settings.logo_white.url }}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" width="140" height="40" />
       {% else %}
-        <img src="{% static 'img/logo-vang-kim.png' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" width="140" height="40" />
+        <img src="{% static 'img/logo-vang-kim-420.webp' %}" alt="{{ site_settings.short_name|default:'Bảo Long' }}" width="140" height="40" />
       {% endif %}
     </a>
 
@@ -43,7 +43,6 @@
         <button type="submit" name="language" value="vi" {% if LANGUAGE_CODE == 'vi' %}aria-pressed="true"{% endif %}>VI</button>
         <button type="submit" name="language" value="en" {% if LANGUAGE_CODE == 'en' %}aria-pressed="true"{% endif %}>EN</button>
       </form>
-      <a href="tel:{{ site_settings.hotline|default:'1900545517'|cut:' ' }}" class="kl-btn kl-btn--gold kl-header__hotline">{{ site_settings.hotline|default:"1900 545517" }}</a>
       <button type="button" class="kl-header__menu-btn" aria-expanded="false" aria-controls="kl-menu" data-kl-menu-open>
         <span class="kl-burger" aria-hidden="true"><i></i><i></i></span>
         <span>{% trans "Menu" %}</span>
@@ -87,6 +86,7 @@
       <div class="kl-menu__foot">
         <a href="{% url 'bctn_home_fallback' %}">{% trans "Báo cáo thường niên" %}</a>
         <a href="{% url 'admin:index' %}">{% trans "Quản trị" %}</a>
+        {% include "blocks/phien_ban.html" %}
       </div>
     </div>
   </div>

@@ -1,6 +1,6 @@
 # Kế hoạch: Thiết kế lại toàn bộ web Bảo Long – ngôn ngữ "Kim Long" (rồng vàng 3D)
 
-> Trạng thái: vòng 1 đến 8c **đã duyệt, đã gộp vào `develop`** (PR #17 và #21, 17/12/2026). **Vòng 9 ở cuối file đã duyệt, đã làm xong** (24/12/2026).
+> Trạng thái: vòng 1 đến 8c **đã duyệt, đã gộp vào `develop`** (PR #17 và #21, 17/12/2026). Vòng 9 đã gộp vào `develop` (PR #22 và #23, 25/12/2026). **Vòng 10 ở cuối file đã duyệt, đã làm xong** (26/12/2026).
 > Người đề xuất: Nguyễn Anh Đô (AI hỗ trợ). Viết lần đầu: 11/12/2026.
 > Lý do: thầy nhận xét giao diện hiện tại giống web Bảo Long gốc, thiếu sáng tạo.
 
@@ -625,3 +625,248 @@ Lỗi **có sẵn trên web đang chạy**, gặp khi đồng bộ menu, sửa k
 5. **Kim tuyến xếp chữ "BÌNH AN"** trong nửa giây trước khi dát vàng tiêu đề.
 6. **Ấn triện "Bảo Long"** vàng đóng xuống góc tiêu đề sau khi dát vàng.
 7. **Âm thanh tuỳ chọn** (mặc định tắt): tiếng gió lúc tụ lực, tiếng "vút" khi phun.
+
+## Vòng 10 (25/12/2026) – "Chín tầng trời": từ trời rồng vàng hạ dần xuống mặt đất
+
+> Trạng thái: **ĐÃ DUYỆT, đã làm xong** ngày 26/12/2026. Đô duyệt trang mẫu ngày 25/12, giảng viên duyệt ngày 26/12.
+> Cách làm: dựng trang mẫu chạy thật ở thư mục riêng → góp ý → duyệt → mới đưa vào dự án. "Trang mẫu" trong mục này là bản đó.
+> Nhánh: `products-BL-7-chin-tang-troi`, tạo từ `develop` 8ae5347, PR vào `develop` theo lời nhóm trưởng ngày 25/12.
+> Cách gộp và chạy thử: `BL-7_huong-dan-gop-vong-10.md`. Phiên bản: `docs/PHIEN_BAN.md`.
+
+### Góp ý của giảng viên (25/12/2026) và bản sửa
+
+| Góp ý | Trang mẫu đang làm |
+|---|---|
+| "Cái chỗ trên này bóp vào" (hai vạch đỏ trên ảnh) | Cả banner nằm giữa hai vạch: chừa mỗi bên 7% bề ngang, tức 103 px ở màn 1477 px. Sáng 26/12 Đô yêu cầu làm tiếp cho mọi phần có chữ, xem mục "Bóp mọi phần có chữ vào cùng một cột" |
+| "Chỗ này không dùng chữ", "có thể dùng hình ảnh thay thế", "dạng nhiều ảnh banner lướt qua lại được" | Tiêu đề và đoạn giới thiệu thay bằng khung tranh 8 ảnh lấy từ baolonginsurance.com.vn. Lướt bằng chuột, ngón tay, bàn rê, nút ‹ ›, chấm tròn hoặc phím mũi tên; tự chuyển sau 5,6 giây. Bấm vào ảnh thì mở đúng nhóm sản phẩm |
+| Bỏ phun lửa, animation quá lâu | Đã bỏ hẳn cả đoạn tụ khí lẫn phun lửa. Từ lúc rồng bắt đầu diễn tới lúc đứng yên còn 5,6 giây trên máy tính (bản cũ 13,8 giây), 5,9 giây trên điện thoại |
+
+**Ý tưởng của Đô: gió rồng làm vỡ lớp menu trắng.** Nhận, và làm theo hướng "men rạn": thanh menu trắng là một lớp men sứ mỏng. Rồng cất cánh lướt
+ngang qua, chỉ vàng rạn chạy trước mõm rồng, rồi từng mảnh sứ bật lên theo gió, rơi xuống và tan thành bụi vàng, lộ ra thanh menu xanh chữ vàng
+nằm sẵn bên dưới. Menu xanh hẳn sau khoảng 2,8 giây. Màu đổi đúng lúc rồng đang bay nên khách không phải ngồi chờ.
+
+Tiêu đề "Giữ bình an, như rồng giữ ngọc." vẫn còn trong mã trang cho công cụ tìm kiếm và trình đọc màn hình. Admin tắt hết banner thì tiêu đề chữ
+tự hiện lại.
+
+### Bóp mọi phần có chữ vào cùng một cột (26/12/2026)
+
+Yêu cầu của Đô: "mấy phần tôi gửi bạn nó bị bè sang 2, những phần nào có nội dung chữ thì bóp vô lại nhìn sao cho tinh tế và đẹp mắt".
+
+Từ thanh menu tới chân trang giờ dùng chung một cột, chừa mỗi bên 7% bề ngang như hai vạch thầy vẽ (ở màn 1477 px là từ 103 tới 1374 px). Trời, mây,
+mưa, ruộng bậc thang và thác vẫn tràn cả màn hình nên trang không bị hẹp đi. Thước độ cao đứng giữa lề trái, ba nút liên hệ đứng giữa lề phải, không
+còn đè lên thẻ hay chữ.
+
+| Phần | Đã chỉnh thêm |
+|---|---|
+| Thanh menu và ngăn Menu | Logo thẳng mép trái khung tranh, nút Menu thẳng mép phải. Vẫn đủ 7 mục và nút "Thêm" ở màn 1477 px |
+| Hai tấm vé | Ảnh thật, kín khung, thay ảnh minh hoạ có hai dải mờ hai bên. Đổi ảnh trong Admin, mục Banner trang con, mã trang `san-pham-ca-nhan` và `san-pham-doanh-nghiep` |
+| Sản phẩm nổi bật | Ảnh thật khổ 16:10 trong trường "Ảnh thẻ"; mũi tên đứng giữa ảnh, không che nhãn nhóm; bóng đổ dưới thẻ tan dần, không bị cắt ngang |
+| Bồi thường | Đoạn dẫn đứng thẳng trên bước thứ tư "Nhận tiền bồi thường" |
+| Những con số | "Tìm chi nhánh gần bạn" xuống dòng riêng |
+| Cánh diều | Hai dải lụa mang chữ dừng ngay trong cột, đuôi cắt chữ V, chữ dàn đều nên không còn chữ bị cắt cụt ở mép trái |
+| Tin mới | Dòng ngày tháng đậm hơn cho dễ đọc |
+| Chân trang | Năm cột nằm gọn trong cột chung; màn từ 1240 px trở xuống thì logo lên trên, bốn cột ở dưới |
+| Trang chi tiết của bốn sản phẩm nổi bật | Ảnh rộng trong trường "Ảnh đầu trang", hết dải mờ hai bên |
+
+Điện thoại và máy tính bảng dựng đứng giữ lề và bố cục cũ, chỉ khác ảnh. Các trang con giữ cột 1320 px như trước.
+
+### Tóm tắt để duyệt
+
+| Góp ý | Trang mẫu đang làm |
+|---|---|
+| Ý tưởng bầu trời ở trên, mặt đất ở dưới | **Nhận.** Trang chủ có 8 mục, thêm chân trang là 9, khớp câu "chín tầng trời". Mỗi mục là một tầng có thật ngoài đời, độ cao giảm dần từ 12.000 m về 0 m |
+| Rồng vàng đứng yên ở banner | Đúng vậy. Chỉ góc nhìn của khách hạ xuống, rồng không bay theo |
+| Giữ nền cũ của rồng, chỉ làm nội dung theo chủ đề bầu trời | Nền ngà giữ nguyên. Nút chính thành ô cửa nhìn ra bình minh trên mây, bốn lựa chọn thành bốn đụn mây, vài cụm mây vàng ("cân đẩu vân") đọng lại trên đường rồng bay |
+| Bên phải rồng còn trống | Rồng đứng sát mép phải của banner, khung tranh rộng tới sát râu rồng, một áng mây vàng lấp khoảng giữa hàng nút và đuôi rồng |
+| Bỏ thanh cuộn bên phải | Ẩn ở trang chủ. Thay bằng thước độ cao mảnh trong lề trái, bấm vào viên ngọc nào thì bay tới tầng đó |
+| Bỏ hotline trên thanh menu | Đã bỏ, ở mọi trang |
+| Cụm liên hệ góc phải dưới | Ba nút tròn Messenger, Zalo, hotline. Ẩn suốt banner rồng, tới "Che chở điều bạn quý." mới hiện. Rê chuột vào hotline thì xổ số, rời chuột thì thu lại |
+| Bỏ chữ "Bảo Long" to ở chân trang, làm lại theo đất trời | Thung lũng núi đá vôi, thác nhiều tầng chảy liên tục xuống hồ; logo và liên kết nằm trên mặt hồ |
+| Cảm giác từ trời cao hạ xuống, nhẹ nhàng | Trang trôi thêm một nhịp rồi dừng êm, tiêu đề chùng lại như vật đang lơ lửng, vệt gió theo tốc độ lướt, mây gần trôi nhanh hơn mây xa |
+| Điện thoại: rồng bay một vòng rồi bám vào nội dung ở giữa | **Đã duyệt kiểu 2 "Hiện ra từ sương".** Rồng hiện ra từ sương, bay một vòng làm vỡ lớp men của thanh menu, về đứng dáng chữ S. Khung tranh nằm ở giữa, vắt ngang mình rồng, đúng chỗ tiêu đề trước đây |
+| Số phiên bản cho Kiệt | "Phiên bản 1.10.0" cùng ngày, ở góc trái dưới ngăn Menu; kèm sổ ghi thay đổi `docs/PHIEN_BAN.md` |
+
+### Cần nhóm trưởng chốt khi xem PR
+
+1. **File dùng chung.** Bỏ hotline trên menu, cụm liên hệ mới, chân trang mới và số phiên bản đều nằm trong header, footer, `base.html`,
+   `kimlong.css`, `kimlong.js`. Những file này mọi module đang dùng, chân trang còn dùng cho web báo cáo thường niên. Kiệt và Hiếu soi kỹ
+   trước khi merge.
+2. **Cách đánh số phiên bản.** Đề nghị `1.<vòng nâng cấp>.<lần sửa lỗi>`: vòng này là 1.10.0, sau đó sửa lỗi nhỏ thì 1.10.1.
+
+### Sơ đồ chín tầng
+
+| Tầng | Mục | Độ cao | Cảnh | Điều muốn nói |
+|---|---|---|---|---|
+| 9 | Banner rồng | 12.000 m | Rồng vàng bay quanh khung tranh trên nền ngà, biển mây dâng lên ở đáy khi rồng đáp xong | Rồng vàng cai quản bầu trời |
+| 8 | Che chở điều bạn quý | 10.000 m | Máy bay lượn một vòng quanh tiêu đề, có lúc khuất sau chữ, chậm lại trước mặt khách để đọc được chữ BAO LONG, rồi bay đi để lại vệt khói. Hai thẻ là hai tấm vé máy bay | Phương tiện tiên tiến của con người |
+| 7 | Sản phẩm nổi bật | 4.000 m | Đàn hạc sải cánh theo hình chữ V giữa mây hồng buổi sớm | Hạc: may mắn, trường thọ |
+| 6 | Bồi thường, không vòng vo | 2.000 m | Mây giông, mưa, chớp xa; sợi chỉ vàng dẫn qua từng bước. Tới bước nhận tiền thì mây tan, cầu vồng hiện trên số hotline | Sự cố như cơn giông, có Bảo Long thì trời lại sáng |
+| 5 | Bảo Long qua những con số | 800 m | Bốn khinh khí cầu, số in ngay trên quả cầu | Nhẹ nhàng, vững vàng sau cơn mưa |
+| 4 | Một hợp đồng, trọn vòng che chở | 300 m | Diều sáo Việt Nam kéo hai dải lụa ghi tên các loại bảo hiểm; dây diều buộc vào khóm tre ở tầng dưới | Diều bay cao vì có người giữ dây |
+| 3 | Tin mới từ Bảo Long | 100 m | Chim én ngậm thư bay qua cành tre, tin trình bày như trang báo | Chim én đưa tin |
+| 2 | Câu hỏi thường gặp, tư vấn | 50 m | Ruộng bậc thang mùa lúa chín, sương sớm; mỗi câu hỏi là một bậc ruộng | Gần gũi, có người hướng dẫn |
+| 1 | Chân trang | 0 m | Núi đá vôi, thác nước, mặt hồ, cá chép vàng thỉnh thoảng nhảy lên; khách nhấn vào mặt hồ thì gợn sóng và cá nhảy lên tại chỗ đó | Về tới mặt đất bình an |
+
+Tầng 6 tới tầng 2 là phần bạn giao mình nghĩ tiếp. Thứ tự đi theo độ cao thật và theo một mạch kể: nắng → giông → trời quang sau mưa →
+chiều thả diều → làng quê → mùa gặt → sông núi.
+
+### Ý mình thêm: "cá chép hoá rồng"
+
+Bấm "Lên đầu trang" ở chân trang: con cá chép vàng dưới hồ phóng lên, bơi ngược qua chín tầng trời cùng khách, tới banner thì hoá thành
+ánh vàng nhập vào rồng, rồng bay thêm một vòng. Trang mở đầu bằng rồng, khép lại bằng cá chép. Nút này trước đây chỉ cuộn lên đầu trang.
+
+### Thiết kế mới
+
+**1. Bầu trời.** Một lớp vẽ nằm sau nội dung, từ mép dưới banner tới chân trang. Màu trời gắn theo vị trí từng mục nên chữ lúc nào cũng nằm trên
+nền đã biết trước, đủ tương phản. Mây là ảnh khối dựng sẵn, tô màu lúc chạy: cùng một đám mây có thể trắng ban trưa, hồng lúc sớm, xám lúc
+giông. Máy không vẽ được thì dùng dải màu trời bằng CSS.
+
+**2. Chữ theo từng tầng.** Chữ thân giữ Be Vietnam Pro. Tiêu đề mỗi tầng một phông, đều đủ dấu tiếng Việt:
+
+| Tầng | Phông tiêu đề | Lý do |
+|---|---|---|
+| Banner, chân trang | Noto Serif Display | Phông đã duyệt |
+| Máy bay | Archivo bản rộng | Như chữ sơn trên thân máy bay |
+| Chim hạc | Cormorant | Nét mảnh như cánh chim |
+| Mây giông | Noto Serif Display bản hẹp, đậm | Đặc, dồn nén |
+| Khinh khí cầu | Fraunces | Tròn, mềm |
+| Diều sáo | Playwrite Việt Nam | Chữ viết tay học trò |
+| Chim én | Newsreader | Phông báo in |
+| Ruộng bậc thang | Philosopher | Cuối nét loe như lưỡi liềm |
+
+**3. Cảm giác hạ độ cao** (thư viện Lenis 1.3.32, giấy phép MIT). Chỉ dùng với chuột; điện thoại giữ cách vuốt sẵn có. Khách lăn chuột, chạm
+hoặc bấm phím giữa chừng thì trang trả quyền cuộn lại ngay.
+
+**4. Thước độ cao.** Chín viên ngọc là chín tầng, viên lớn chạy theo chỗ đang xem. Số mét đứng dọc trong lề, chỉ hiện lúc đang lướt, không đè
+lên chữ nào. Màn hẹp hơn 1.100 px không đủ lề thì bỏ thước.
+
+**5. Ba nút liên hệ.** Trên điện thoại xếp thành hàng ngang, chạm hotline là gọi. Tự ẩn ở banner, ở chân trang, khi mở Menu và khi đè lên
+khối đã có sẵn số gọi. Link Messenger và Zalo lấy từ Admin → Cấu hình website; chưa nhập thì mở trang Liên hệ.
+
+**6. Màn diễn của rồng.** Giữ kiểu bay một vòng và dáng đứng của Vòng 9, thay đoạn tụ khí và phun lửa bằng gió làm vỡ lớp men của thanh menu.
+
+- Đường bay trên máy tính: cất cánh bên phải, lướt ngang thanh menu sang trái, vòng xuống ở mép trái, quay mặt ra phía khách, lướt dọc đáy banner rồi
+  vòng lên về dáng đứng. Khúc mình nào bay phía sau khung tranh thì bị khung che, bay phía trước thì đè lên khung.
+- Mảnh men: ảnh chụp chính thanh menu trắng (đủ logo, chữ, nút) được cắt thành mảnh sứ có bề dày, mặt sau dát vàng lá. Mảnh rơi có trọng lực, có gió,
+  bay trước hoặc sau mình rồng. Chữ trên thanh xanh vừa lộ ra thì loé vàng rồi dịu lại, sau đó lấp lánh kim tuyến.
+- Rồng hé miệng gầm nhẹ đúng lúc quét ngang thanh menu, ngậm lại trước khi quay mặt ra.
+- Khách mở bảng menu hoặc cuộn trang khi rồng đang bay thì thanh menu xanh ngay, bấm được ngay.
+- Màn dọc (điện thoại, máy tính bảng dựng đứng): rồng hiện ra từ sương, lướt thanh menu từ trái sang phải, vòng xuống mép phải rồi về đứng sau khung tranh.
+  Đầu và viên ngọc ở trên khung, khúc cuộn và chót đuôi ở dưới. Màn đầu tiên thấy trọn rồng, khung tranh và nút chính.
+
+**7. Giảm chuyển động.** Khách bật chế độ này thì không quán tính, không nhún, máy bay và cá chép không chạy; nội dung và cảnh vẫn đủ.
+
+**8. Ba chỉnh sửa theo góp ý của Đô (25/12/2026).**
+
+- **Máy bay.** Lướt trước tiêu đề trong 2,4 giây thay vì 0,6 (điện thoại 1,9 giây); cả vòng bay 13,4 giây thay vì 8,6. Chữ BAO LONG trên thân lớn
+  hơn một phần ba. Lúc lướt chậm, thân giữ gần thăng bằng và đèn chớp dịu lại để không át chữ. Gió làm chao từng chữ của tiêu đề đúng lúc máy bay
+  đi ngang chữ đó. Vệt khói vẽ lại, hết nét gãy ở hai khúc cua.
+- **Ánh vàng trên hồ.** Mặt hồ là 26 con sóng chồng lên nhau. Chỗ nào mặt sóng nghiêng đúng góc thì hắt nắng vào mắt, nên chớm sáng cong theo gờ
+  sóng, gần thì rõ từng vệt, xa thì mịn dần. Phần nước sẫm nối dài xuống sau các cột liên kết; vị trí logo và liên kết không đổi.
+- **Nhấn hoặc chạm mặt hồ.** Vòng sóng lan ra từ chỗ chạm, khoảng 0,3 giây sau cá chép phóng lên từ đúng chỗ đó rồi rơi xuống, văng nước. Nhiều nhất
+  ba con cá và mười vòng sóng cùng lúc. Bấm liên kết hay bôi đen chữ thì không có cá. Rê chuột qua mặt hồ có gợn rất nhẹ (mình thêm).
+- **Máy yếu.** Dưới 40 khung/giây suốt 2 giây thì hồ tự vẽ bớt nét một nấc. Bớt mà không nhanh hơn, ví dụ điện thoại đang bật tiết kiệm pin, thì trả
+  lại nét cũ.
+
+**9. Khung tranh ở banner.** Ảnh lấy từ mục Banner trong Admin nên nhóm tự đổi ảnh, tên, liên kết và thứ tự, không cần sửa mã. Khung viền vàng, bệ điều khiển
+xanh navy cùng chất liệu với thanh menu. Rồng đang bay thì khung ảnh chờ, đáp xong mới tự chuyển. Tự dừng khi khách rê chuột vào, dùng bàn phím, bấm nút
+dừng hoặc lướt xuống dưới. Ảnh chưa tới lượt thì chưa tải.
+
+### Lỗi tìm thấy và đã sửa trong trang mẫu
+
+| Lỗi | Có từ | Cách sửa |
+|---|---|---|
+| Chân trang của web báo cáo thường niên (`/bctn/`) mất định dạng: cao 5.150 px, trang tràn ngang tới 3.508 px | Trước vòng này | Chân trang tự mang theo CSS của nó |
+| Logo dùng ảnh gốc 3508 × 2481 ở 3 chỗ, chiếm khoảng 100 MB bộ nhớ | Trước vòng này | Hai file WebP vừa cỡ hiển thị, 18 KB và 51 KB |
+| Lớp trời dịch shader ngay lúc mở trang, giành máy với rồng | Vòng này | Dịch ở luồng phụ khi rồng đã cất cánh; ảnh mây đợi rồng diễn xong |
+| Phông của các tầng dưới chặn trang hiện ra; Google Fonts trục trặc là trang trắng | Vòng này | Tải không chặn, bật lên khi trang đã tải xong |
+| Mô hình rồng 3,7 MB chỉ bắt đầu tải sau khi mã lệnh chạy | Trước vòng này | Gọi ngay từ đầu trang, tải song song |
+| WebKit (nhân của Safari) hở một ô ở góc trên trái, tiêu đề hai tầng bị mảnh | Vòng này | Đổi cách đổ bóng khinh khí cầu; mỗi độ đậm một file phông |
+| Lần đầu mở trang trên một máy, lướt tới tầng mới là khựng một nhịp (15 lần, lâu nhất 255 ms) vì trình duyệt phải dịch hiệu ứng đúng lúc đó | Một phần có từ trước (6 lần, lâu nhất 127 ms) | Trang tự vẽ nháp các tầng khi rồng đã đứng yên; thác dịch ở luồng phụ; ánh trời trên thân máy bay tính sẵn thành ảnh |
+| Chữ vàng trên nền trời sáng bị nhạt, mây trôi che chữ ở tầng mây giông, có vạch màu ở ranh giới hai tầng | Vòng này | Vàng đậm hơn trên nền sáng; mây tự mỏng đi quanh chữ; hai tầng kề nhau dùng chung một màu ở chỗ nối |
+| Firefox ngắt dòng tiêu đề trên điện thoại khác Chrome, chữ "an," rơi xuống dòng hai | Vòng này | Bỏ chế độ tự cân dòng cho tiêu đề này; ba trình duyệt ra giống nhau |
+| Số hotline lớn: vệt sáng nhảy một nhịp mỗi 7 giây, viền tối thành khối; ngăn Menu phải cuộn trên laptop | Có từ trước | Dải vàng liền mạch, bóng chữ mềm; xếp gọn lại, vừa một màn hình |
+| Khung tranh: vài lượt chuyển ảnh đầu tiên hở một mảng xanh ở mép phải vì trình duyệt tự cuộn dải ảnh | Bản sửa 26/12 | Tắt việc tự cuộn của dải ảnh |
+| Rồng bay lại thì thanh menu biến mất vì lớp vẽ bầu trời che lên | Bản sửa 26/12 | Lớp bầu trời chừa đúng phần thanh menu |
+| Máy vẽ dưới 20 khung/giây thì cả màn diễn chạy chậm lại theo, kéo dài hơn gấp đôi | Có từ trước | Màn diễn đi theo giờ thật: máy yếu chỉ thấy ít khung hình hơn |
+| Nhảy thẳng từ tầng này sang tầng khác thì chữ dưới khinh khí cầu còn nằm lệch, chạm tiêu đề tầng diều | Có từ trước | Tầng nào vừa khuất cũng được đưa về đúng chỗ |
+| Tắt JavaScript thì chữ trắng nằm trên nền trắng, các mục menu chồng lên logo và nút Menu | Có từ trước | Mỗi tầng tự mang màu trời của mình; menu bớt mục theo bề ngang |
+| Mở menu bằng giọng nói hoặc trình đọc màn hình lúc rồng đang bay thì bảng menu nằm sau rồng | Bản sửa 26/12 | Thanh menu luôn nổi lên trước khi được bấm |
+| Card Intel chỉ vẽ được khoảng 40 khung/giây lúc vỡ men vì phải tô cả những lớp thân rồng đang khuất | Một phần có từ trước | Vẽ trước độ sâu rồi mới tô màu: nhanh hơn, hình giống hệt từng điểm ảnh |
+
+### File
+
+| Nhóm | File |
+|---|---|
+| Sửa, chỉ trang chủ | `templates/main/home.html`, `static/css/main/home-kimlong.css`, `static/js/kimlong-home.js`, `static/js/dragon/`: `engine.js`, `look.js`, `mouth.js`, `fx.js` (lớp sương), `studio.html`, `README.md` |
+| Sửa, **dùng chung** | `templates/main/base.html`, `templates/blocks/header.html`, `footer.html`, `loader.html`, `static/css/tokens.css`, `static/css/kimlong.css`, `static/js/kimlong.js`, `apps/products/templatetags/localized_links.py` (thêm bộ lọc `messenger_url`) |
+| App `core` | Không sửa. Ảnh hai tấm vé lấy qua `apps/products/templatetags/kimlong_images.py`, gọi lại `get_page_banner` của `core` |
+| Mới, giao diện | `static/css/main/home-tranh.css` (bố cục banner, khung tranh), `home-sky.css` (nút và mây ở banner), `home-tang.css` (tầng 8 tới tầng 2), `static/css/kimlong-chan-trang.css`, `templates/blocks/lien_he_nhanh.html`, `phien_ban.html` |
+| Mới, chuyển động | `static/js/sky/`: `sky.js` trời mây, `may-bay.js` và `bay.js` máy bay, `tang.js` hạc, diều, lụa, bóng, én, `roi.js` cảm giác rơi và thước, `hoa-rong.js` cá chép, `van.js` mây vàng, `luot-nhap.js` vẽ nháp trước các tầng, `tranh.js` khung tranh; `static/js/kimlong-men.js` thanh menu men rạn; `static/js/dragon/manh-vo.js` mảnh vỡ; `static/js/kimlong-thac.js` thác và hồ |
+| Mới, ảnh | `static/img/sky/` (2,3 MB, tự dựng bằng mã lệnh, không dùng ảnh của người khác), `static/img/kimlong/vien-vay-men.svg`, hai file logo WebP |
+| Mới, ảnh nội dung | `apps/products/seed_images/` (18 ảnh, 1,7 MB): 8 banner, 2 ảnh vé, 4 ảnh thẻ và 4 ảnh đầu trang của sản phẩm, đều cắt từ banner trên baolonginsurance.com.vn. Nạp bằng lệnh `seed_kimlong_images`, không ghi đè ảnh đã nhập trong Admin |
+| Xoá | `static/js/dragon/breath.js`, `static/js/dragon/lab.html`, `static/js/kimlong-bless.js` (phun lửa, mạ vàng cũ) |
+| Mới, tài liệu | `docs/PHIEN_BAN.md` |
+
+Không đổi model, không có migration, không thêm gói Python.
+
+### Đã kiểm tra trên trang mẫu
+
+| Việc | Kết quả |
+|---|---|
+| Độ mượt khi lướt cả trang, card Intel UHD, 1477 × 826, tỉ lệ 125% | Trung bình 149 khung/giây, khung chậm nhất 36 ms (đo lại 26/12) |
+| Sau khi bóp vào cột chung, cùng máy | Lướt cả trang 123 khung/giây, chậm nhất 36 ms; đo xen kẽ với bản trước thì ngang nhau (153 và 151). Đứng yên ở banner, máy bay, bồi thường, diều, chân trang: 165 |
+| Mép trái và mép phải của từng phần, màn 1477 px, trên Chrome, Firefox và WebKit | Đều nằm trong khoảng 103 tới 1374 px; khinh khí cầu đung đưa nên lệch thêm tối đa 10 px |
+| Máy bay lướt chậm và vệt khói mới, cùng máy | 164 khung/giây suốt vòng bay, khung chậm nhất 30 ms |
+| Mặt hồ, cùng máy | Để yên 165 khung/giây; mười vòng sóng và ba con cá cùng lúc 156 đến 162 |
+| Nhấn mặt hồ: chuột, chạm, chín lần liên tiếp, nhấn sát logo; bấm liên kết; bôi đen chữ | Đúng như thiết kế, không lỗi |
+| Giả lập ba kiểu máy chậm: card yếu, trình duyệt khoá 30 khung/giây, máy bận việc khác | Card yếu thì hồ bớt nét và nhanh lên; hai kiểu còn lại trả về nét cũ sau khoảng 2 giây |
+| Như trên, lần đầu tiên mở trang trên máy (trình duyệt trống) | Còn 4 lần khựng, lâu nhất 79 ms; bản đang chạy 6 lần, lâu nhất 127 ms. Lướt ngay lúc rồng đang bay: 7 lần, lâu nhất 85 ms; bản đang chạy 9 lần, 174 ms |
+| Màn diễn mới, cùng máy | 50 khung/giây lúc vỡ men, 61 lúc bay tiếp, 157 lúc đứng yên. Bản phun lửa cũ: 59 lúc bay, 32 lúc phun. Trên card rời RTX 4050: 154 trở lên |
+| Màn diễn mới, cỡ điện thoại, card Intel UHD | 58 / 69 / 157 khung/giây |
+| Màn diễn trên máy chậm giả lập (8 khung/giây) | Rồng vẫn đáp sau 6,0 giây ở máy tính, 6,4 giây ở điện thoại. Trước khi sửa: 14,4 giây |
+| Khung tranh | Chuột, chạm, bàn rê, nút, chấm, phím mũi tên, bấm dồn, dừng và chạy tiếp, Quay lại, không JavaScript, giảm chuyển động: đúng. Bấm thử cả 8 ảnh, ảnh nào cũng mở đúng trang |
+| Admin tắt hết banner | Tiêu đề chữ tự hiện lại, menu vẫn vỡ men; máy tính, máy tính bảng, điện thoại đều đúng |
+| Khách mở bảng menu, cuộn trang, hoặc bấm cho rồng bay lại | Thanh menu luôn hiện và bấm được |
+| Cỡ điện thoại, giả lập máy yếu (CPU chậm 4 lần) | Trung bình 105 khung/giây, tầng nặng nhất 66 |
+| Lúc rồng cất cánh, bộ nhớ đệm trống | 1,7 giây; bản đang chạy 1,6. Mạng 20 Mbit/giây: 3,0 giây; bản đang chạy 3,2 |
+| Dữ liệu tải khi mở trang, tới lúc rồng đứng yên | Máy tính 5,5 MB, điện thoại 5,3 MB; trong đó mô hình rồng 3,7 MB có từ trước, ảnh các tầng trời 0,8 và 0,6 MB |
+| Khách lướt ngay khi vừa mở trang | Trời hiện liền, mây hiện dần, không chớp trắng |
+| Trình duyệt | Chrome, Firefox và WebKit (nhân của Safari, bản chạy trên Windows): đủ chín tầng, không lỗi. Riêng lúc hồ tự bớt nét thì không xem được trên bản WebKit này: canvas nào đổi cỡ cũng biến mất, kể cả trên trang trống |
+| Cỡ màn hình | 2560, 1920, 1536, 1477, 1366, 1280, 1240, 1101, 1024, 844 (ngang), 768, 390, 320 px: không tràn ngang |
+| Rồng trên màn dọc | 320 × 568, 360 × 740, 375 × 667, 390 × 844, 430 × 932, 768 × 1024, 834 × 1194, 1024 × 1366; tiếng Việt và tiếng Anh; xoay máy lúc rồng đang bay và đang đứng |
+| Không có WebGL; giảm chuyển động; mở thẳng một mục; `/en/`, `/lien-he/`, `/tin-tuc/`, `/bctn/` | Hiển thị đúng |
+
+**Chưa kiểm tra được:** điện thoại thật, Safari trên máy Apple. Có iPhone thì thử thêm: mở chân trang, xoay ngang máy, nhìn xem mặt hồ còn hiện không. Không có WebGL thì bên phải banner trống vì không có rồng (giống bản đang chạy).
+
+**Lưu ý khi trình bày:** thư viện 3D và phông chữ đang tải từ máy chủ ngoài (jsDelivr, Google Fonts). Mở trang lần đầu trên máy hoặc mạng mới thì rồng có thể
+hiện trễ vài giây; mở trước một lần là những lần sau nhanh. Muốn hết phụ thuộc thì chép các file đó vào `static/`, cần Kiệt đồng ý.
+
+### Ghi chú về nội dung mẫu
+
+- Ảnh bìa ba tin mới là ảnh mình dựng để có hình xem thử. Khi chạy thật, ảnh lấy từ Admin.
+- Bốn sản phẩm nổi bật và hai tấm vé dùng ảnh cắt từ banner chính thức. Các sản phẩm khác vẫn dùng ảnh minh hoạ có sẵn trong dữ liệu mẫu của dự án.
+- "Bảo hiểm cháy nổ bắt buộc" chưa có ảnh riêng trên trang chính thức nên đang mượn ảnh của bảo hiểm nhà tư nhân.
+- Tám ảnh trong khung tranh là ảnh sản phẩm trên trang chính thức của Bảo Long, chữ trên ảnh đã in sẵn bằng tiếng Việt nên bản tiếng Anh vẫn thấy chữ Việt.
+
+### Kết quả
+
+**Khác với trang mẫu**
+
+- PR 24 (BL-14) vào `develop` trong lúc chờ duyệt và thay câu "Bạn muốn bảo vệ điều gì?" ở banner bằng link "Hồ sơ năng lực". Giữ cả hai: câu hỏi về
+  chỗ cũ như bản đã duyệt, link lên cạnh "Dành cho doanh nghiệp". Áng mây vàng cạnh đó dời xuống 42 px để không đè lên link.
+- Banner có trong Admin nhưng chưa có ảnh thì bị bỏ qua. Trước đó khung tranh sẽ hiện trống trên máy mới cài.
+- Ảnh trên Cloudinary được xin đúng cỡ khung: một banner từ 1,8 MB còn 188 KB.
+- Thêm lệnh `seed_kimlong_images`, `seed_products` tự gọi ở cuối. Deploy lại không còn đổi ảnh sản phẩm nhập trong Admin về hình vẽ tạm.
+- Đã bỏ bốn ảnh mây và vài luật CSS không còn dùng.
+
+**Đã kiểm tra trên nhánh**
+
+- `check` sạch, `makemigrations --check --dry-run` không có thay đổi, 97/97 test đạt (thêm 6 test mới).
+- Cấu hình production: `check`, `collectstatic` (316 file), mở `/`, `/en/`, `/ho-so-nang-luc/`, `/bctn/` đều 200.
+- Cơ sở dữ liệu trắng, chạy `migrate`, `seed_core_data`, `seed_products` hai lần: lần đầu nạp 18 ảnh, lần sau 0.
+- Chrome: trang chủ ở 1920, 1477, 1280, 1101 và 390 px, tiếng Việt và tiếng Anh; đủ chín tầng ở 1477 và 390 px; sản phẩm, chi tiết sản phẩm, hồ sơ năng
+  lực, liên hệ, báo cáo thường niên, ngăn Menu. Không tràn ngang, console không lỗi.
+- Firefox và WebKit ở 1477 px: các tầng nằm đúng cột 7%, không tràn ngang.
+
+**Chưa kiểm tra:** điện thoại thật và Safari thật.

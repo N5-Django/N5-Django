@@ -8,8 +8,8 @@
   <!--
     Trang thử cho người phát triển, không liên kết từ website. Chạy qua máy chủ tĩnh (ES module không chạy với file://):
       python -m http.server 8091 --directory static/js/dragon   → http://localhost:8091/studio.html
-    Soi cận đầu, há miệng, sức nóng trong khe vảy, mắt sáng, tua từng pha cất cánh – đáp (flight.js). Kéo chuột: xoay · lăn: phóng to.
-    Quả cầu năng lượng, trời tối, luồng phun thuộc fx.js / breath.js: xem ở lab.html.
+    Soi cận đầu, há miệng, gió bạt bờm, tua từng pha cất cánh – đáp (flight.js). Kéo chuột: xoay · lăn: phóng to.
+    Đường bay ở banner, mảnh men của thanh menu, sương màn dọc: xem ngay trên trang chủ, thêm ?kl-debug vào địa chỉ.
   -->
   <script>
     window.__v = Date.now();
@@ -25,7 +25,7 @@
   </script>
   <style>
     html, body { margin: 0; height: 100%; overflow: hidden; font: 13px system-ui, sans-serif; }
-    body { background: #f7f4ec; } body.dark { background: #0a1a33; }
+    body { background: #f7f4ec; }
     canvas { width: 100%; height: 100%; display: block; }
     .bar { position: fixed; top: 12px; left: 12px; display: flex; flex-wrap: wrap; gap: 6px; max-width: 60vw; }
     .bar button { border: 0; background: #c9a04a; color: #0a1a33; padding: 7px 13px; border-radius: 99px; cursor: pointer; font: inherit; font-weight: 600; }
@@ -43,7 +43,6 @@
     <button data-view="body">Toàn thân</button>
     <button data-act="play">Chạy / dừng đồng hồ bay</button>
     <button data-act="mouth">Há / ngậm</button>
-    <button data-act="bg">Nền sáng / tối</button>
   </div>
   <form class="panel" id="panel" onsubmit="return false"></form>
   <p class="hint">Kéo chuột: xoay · Lăn chuột: phóng to · Chuột phải: dời</p>
@@ -67,9 +66,8 @@
     const SEG = 150;
     let loaded = false;
     const look = createDragonLook({ scene, renderer, isSmall: () => false, onReady: () => { loaded = true; view('body'); } });
-    const P = { jaw: 0, glow: 0, charge: 0, pos: 0.5, aura: 0, stream: 0, eyes: 0, inhale: 0, raise: 0, yaw: 1.98, clock: 0, scale: 95 };
-    const ranges = { jaw: [0, 1, .01], glow: [0, 1.5, .01], charge: [0, 1.5, .01], pos: [0, 1.1, .01], eyes: [0, 1, .01], inhale: [0, 1, .01],
-      aura: [0, 1, .01], stream: [0, 1, .01], raise: [0, .8, .01], yaw: [.6, 2.6, .01], clock: [0, duration, .01], scale: [30, 160, 1] };
+    const P = { jaw: 0, wind: 0, raise: 0, yaw: 1.98, clock: 0, scale: 95 };
+    const ranges = { jaw: [0, 1, .01], wind: [0, 1, .01], raise: [0, .8, .01], yaw: [.6, 2.6, .01], clock: [0, duration, .01], scale: [30, 160, 1] };
     const panel = document.getElementById('panel');
     for (const key of Object.keys(P)) {
       const [min, max, step] = ranges[key];
@@ -83,7 +81,7 @@
     const sync = () => [...panel.children].forEach((r) => r.sync());
 
     const frame = { n: SEG, R: 46, L: 1400, time: 0, dt: 0, speed: 0, reduceMotion: false, seek: false,
-      head: { pos: new THREE.Vector3(), fwd: new THREE.Vector3() }, mouth: {}, charge: { drain: -1 }, fx: { night: 0, wind: 0 } };
+      head: { pos: new THREE.Vector3(), fwd: new THREE.Vector3() }, mouth: {}, fx: { wind: 0 } };
     const flight = { live: true };
     let W = 1, H = 1, playing = false, time = 0, last = performance.now();
 
@@ -93,9 +91,7 @@
       flight.live = true;
       flight.raise = P.raise;
       Object.assign(frame, { time, dt, scale: P.scale, perch: flight, speed: flight.air });
-      Object.assign(frame.mouth, { open: P.jaw, glow: P.glow });
-      Object.assign(frame.fx, { eyes: P.eyes, inhale: P.inhale });
-      Object.assign(frame.charge, { level: P.charge, pos: P.pos, aura: P.aura, stream: P.stream });
+      frame.mouth.open = P.jaw; frame.fx.wind = P.wind;
     }
 
     function view(kind) {
@@ -110,7 +106,6 @@
     document.querySelectorAll('[data-view]').forEach((el) => el.onclick = () => view(el.dataset.view));
     document.querySelector('[data-act="play"]').onclick = () => { playing = !playing; };
     document.querySelector('[data-act="mouth"]').onclick = () => { P.jaw = P.jaw > .5 ? 0 : 1; sync(); };
-    document.querySelector('[data-act="bg"]').onclick = () => document.body.classList.toggle('dark');
 
     function resize() {
       W = innerWidth; H = innerHeight;

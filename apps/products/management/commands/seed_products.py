@@ -11,6 +11,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -269,8 +270,12 @@ class Command(BaseCommand):
         for index, (cat_slug, code, name_vi, name_en, slug, summary_vi, featured, online, buy_url,
                     status, order) in enumerate(PRODUCTS):
             motif = cat_slug.removeprefix('bao-hiem-')
-            thumbnail = self._ensure_file(f'{SEED_THUMB_DIR}/{slug}.jpg',
-                                          lambda m=motif, v=index: _placeholder_image(m, v))
+            current = Product.objects.filter(slug=slug).values_list('thumbnail', flat=True).first()
+            if current and SEED_THUMB_DIR not in current:
+                thumbnail = current  # ảnh thật (Admin hoặc seed_kimlong_images): deploy lại không được đổi về ảnh vẽ tạm
+            else:
+                thumbnail = self._ensure_file(f'{SEED_THUMB_DIR}/{slug}.jpg',
+                                              lambda m=motif, v=index: _placeholder_image(m, v))
             products[slug], _ = Product.objects.update_or_create(
                 slug=slug,
                 defaults={'category': categories[cat_slug], 'code': code, 'name_vi': name_vi, 'name_en': name_en,
@@ -293,6 +298,9 @@ class Command(BaseCommand):
                 defaults={'doc_type': doc_type, 'title_en': title_en, 'file': path,
                           'sort_order': order, 'is_active': True},
             )
+
+        if self.make_files:
+            call_command('seed_kimlong_images', stdout=self.stdout, stderr=self.stderr)
 
         media_root = Path(settings.MEDIA_ROOT)
         self.stdout.write(self.style.SUCCESS(

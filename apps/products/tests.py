@@ -2,6 +2,7 @@
 
 import shutil
 import tempfile
+from io import StringIO
 
 from django.contrib.admin.models import CHANGE, LogEntry
 from django.contrib.auth import get_user_model
@@ -16,11 +17,12 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from django.utils import translation
 
-from apps.core.models import MenuItem
+from apps.core.models import Banner, MenuItem, PageBanner
 
 from .models import Product, ProductCategory, ProductDocument, ProductTab
 from .selectors import get_category_counts, get_consult_url, get_featured_products, get_related_products
-from .templatetags.localized_links import localize_url
+from .templatetags.kimlong_images import fit_width
+from .templatetags.localized_links import localize_url, messenger_url
 from .validators import validate_https_url, validate_product_document
 
 User = get_user_model()
@@ -373,6 +375,49 @@ class EnglishInterfaceTests(BaseProductsTestCase):
         self.assertContains(self.client.get('/'), 'href="/gioi-thieu"')
 
 
+class HomeBannerTests(BaseProductsTestCase):
+    """Khung tranh ở banner trang chủ lấy ảnh từ Admin; chưa có ảnh thì hiện lại tiêu đề chữ, không để khung trống."""
+
+    def test_title_returns_when_no_banner_has_image(self):
+        Banner.objects.create(title='Chưa có ảnh', placement=Banner.Placement.HOME_HERO)
+        response = self.client.get('/')
+        self.assertNotContains(response, 'data-kl-tranh-dai')
+        self.assertContains(response, 'class="kl-hero__title"')
+
+    def test_only_banners_with_image_are_shown(self):
+        Banner.objects.create(title='Chưa có ảnh', placement=Banner.Placement.HOME_HERO)
+        Banner.objects.create(title='Quảng bá', placement=Banner.Placement.HOME_PROMO, image='core/banners/a.webp', cta_url='/san-pham/ca-nhan/')
+        response = self.client.get('/')
+        self.assertContains(response, 'class="kl-tranh__o"', count=1)
+        self.assertContains(response, 'data-ten="Quảng bá"')
+        self.assertContains(self.client.get('/en/'), 'href="/en/san-pham/ca-nhan/"')
+
+    def test_ticket_uses_page_banner(self):
+        PageBanner.objects.create(page_key='san-pham-ca-nhan', title='Vé', image='core/page_banners/ve.webp')
+        self.assertContains(self.client.get('/'), 'core/page_banners/ve.webp')
+
+
+class HomeLinkFilterTests(SimpleTestCase):
+    def test_cloudinary_image_is_resized(self):
+        url = 'https://res.cloudinary.com/demo/image/upload/v1/baolong/a'
+        self.assertEqual(fit_width(url, 1920), 'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,c_limit,w_1920/v1/baolong/a')
+        self.assertEqual(fit_width('/media/a.webp', 1920), '/media/a.webp')
+        self.assertEqual(fit_width(None, 1920), '')
+
+    def test_messenger_link_from_facebook_page(self):
+        cases = {
+            'https://www.facebook.com/baohiembaolong/': 'https://m.me/baohiembaolong',
+            'https://www.facebook.com/profile.php?id=123': 'https://m.me/123',
+            'https://m.me/baolong': 'https://m.me/baolong',
+            'https://example.com/baolong': '',
+            '//[hỏng': '',
+            None: '',
+        }
+        for url, expected in cases.items():
+            with self.subTest(url=url):
+                self.assertEqual(messenger_url(url), expected)
+
+
 class LocalizeUrlTests(SimpleTestCase):
     def test_vietnamese_urls_untouched(self):
         with translation.override('vi'):
@@ -404,6 +449,8 @@ class EnglishCatalogTests(SimpleTestCase):
 
     TEMPLATES = (
         'main/home.html',
+        'blocks/lien_he_nhanh.html',
+        'blocks/phien_ban.html',
         'main/products/product_list.html',
         'main/products/product_detail.html',
         'main/products/_stack_card.html',
@@ -483,3 +530,26 @@ class SeedCommandTests(BaseProductsTestCase):
         # 2 danh mục có sẵn trong setUp + 9 danh mục mẫu; 12 sản phẩm, 7 tab, 4 tài liệu.
         self.assertEqual(counts, (11, 12, 7, 4))
         self.assertEqual(Product.objects.visible().filter(category__customer_type='PERSONAL').count(), 6)
+
+    def test_real_images_fill_gaps_and_keep_admin_uploads(self):
+        call_command('seed_products', '--no-files', verbosity=0)
+        empty = Banner.objects.create(title='Bảo hiểm Xe máy', placement=Banner.Placement.HOME_PROMO, cta_url='/san-pham/')
+        uploaded = Banner.objects.create(title='Bảo hiểm Bình An', placement=Banner.Placement.HOME_PROMO, image='core/banners/cua-admin.webp', cta_url='/tin-tuc/')
+        Product.objects.filter(slug='bao-hiem-chay-no-bat-buoc').update(thumbnail='products/thumbs/cua-admin.webp')
+        call_command('seed_kimlong_images', stdout=StringIO())
+        call_command('seed_products', '--no-files', stdout=StringIO())  # deploy lại: ảnh thật không bị đổi về ảnh vẽ tạm
+
+        empty.refresh_from_db()
+        uploaded.refresh_from_db()
+        self.assertIn('banner-xe-may', empty.image.name)
+        self.assertEqual(empty.cta_url, '/san-pham/ca-nhan/?danh-muc=bao-hiem-xe-co-gioi')
+        self.assertEqual((uploaded.image.name, uploaded.cta_url), ('core/banners/cua-admin.webp', '/tin-tuc/'))
+        self.assertIn('the-xe-may', Product.objects.get(slug='bao-hiem-xe-may').thumbnail.name)
+        self.assertIn('dau-trang-xe-may', Product.objects.get(slug='bao-hiem-xe-may').banner.name)
+        self.assertEqual(Product.objects.get(slug='bao-hiem-chay-no-bat-buoc').thumbnail.name, 'products/thumbs/cua-admin.webp')
+        self.assertIn('ve-gia-dinh', PageBanner.objects.get(page_key='san-pham-ca-nhan').image.name)
+
+        name = empty.image.name
+        call_command('seed_kimlong_images', stdout=StringIO())
+        empty.refresh_from_db()
+        self.assertEqual(empty.image.name, name)

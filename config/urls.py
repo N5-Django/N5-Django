@@ -29,6 +29,7 @@ urlpatterns += i18n_patterns(
     path('', include('apps.contact.urls')),
     path('', include('apps.news.urls')),
     path('', include('apps.pages.urls')),
+    path('', include('apps.search.urls')),
     prefix_default_language=False,
 )
 

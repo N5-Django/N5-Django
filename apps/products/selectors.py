@@ -82,6 +82,24 @@ def get_featured_products(limit=8):
     )[:limit]
 
 
+def get_searchable_products():
+    """Mọi sản phẩm hiển thị, kèm danh mục và tab đang bật, cho trang tìm kiếm."""
+    return (
+        Product.objects.visible()
+        .select_related('category')
+        .prefetch_related(
+            Prefetch('tabs', queryset=ProductTab.objects.filter(is_active=True), to_attr='active_tabs')
+        )
+        .order_by('sort_order', 'id')
+    )
+
+
+def get_category_names(limit=6):
+    """Tên các danh mục đang có sản phẩm hiển thị, dùng làm gợi ý từ khóa."""
+    categories = ProductCategory.objects.filter(products__in=Product.objects.visible()).distinct()
+    return [category.name for category in categories.order_by('sort_order', 'id')[:limit]]
+
+
 def get_product_detail(slug):
     """Sản phẩm hiển thị theo slug, kèm tab và tài liệu đang bật; None nếu không hiển thị."""
     return (

@@ -53,8 +53,8 @@
   <div class="kl-menu" id="kl-menu" hidden data-kl-menu>
     <div class="kl-menu__inner">
       <div class="kl-menu__top">
-        <form action="{{ '/san-pham/ca-nhan/'|localize_url }}" method="get" class="kl-search" role="search">
-          <label class="kl-visually-hidden" for="kl-search-q">{% trans "Tìm sản phẩm" %}</label>
+        <form action="{% url 'search:results' %}" method="get" class="kl-search" role="search">
+          <label class="kl-visually-hidden" for="kl-search-q">{% trans "Tìm trên website" %}</label>
           <input id="kl-search-q" type="search" name="q" placeholder="{% trans 'Bạn muốn bảo vệ điều gì?' %}" />
           <button type="submit" class="kl-btn kl-btn--navy">{% trans "Tìm" %}</button>
         </form>

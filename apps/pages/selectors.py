@@ -9,6 +9,10 @@ def get_static_page_by_type(page_type: str):
     return StaticPage.objects.filter(page_type=page_type, is_published=True).order_by('sort_order', 'id').first()
 
 
+def get_published_pages():
+    return StaticPage.objects.filter(is_published=True).order_by('sort_order', 'id')
+
+
 def get_core_values():
     return CoreValue.objects.filter(is_active=True).order_by('sort_order', 'id')
 

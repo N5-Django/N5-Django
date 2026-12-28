@@ -12,5 +12,6 @@ Số phiên bản hiện ở **góc trái dưới ngăn Menu** (nút Menu → cu
 
 | Phiên bản | Ngày | Người làm | Thay đổi |
 |---|---|---|---|
-| **1.10.0** | 26/12/2026 | Đô (BL-7) | Trang chủ "Chín tầng trời": khung tranh 8 ảnh ở banner, gió rồng làm vỡ lớp men của thanh menu (bỏ phun lửa), mỗi mục một tầng trời, chân trang thác nước. Ba nút liên hệ Messenger, Zalo, hotline. Mọi phần có chữ nằm trong một cột, chừa mỗi bên 7%. Bắt đầu hiện số phiên bản |
+| **1.11.0** | 27/12/2026 | Đô (BL-12) | Trang Tìm kiếm `/tim-kiem/`: lọc theo loại, tô từ khóa, ảnh thu nhỏ, gõ không dấu vẫn ra. Ô tìm trong ngăn Menu nay tìm trên toàn website (trước đây gõ gì cũng ra đủ sản phẩm) |
+| 1.10.0 | 26/12/2026 | Đô (BL-7) | Trang chủ "Chín tầng trời": khung tranh 8 ảnh ở banner, gió rồng làm vỡ lớp men của thanh menu (bỏ phun lửa), mỗi mục một tầng trời, chân trang thác nước. Ba nút liên hệ Messenger, Zalo, hotline. Mọi phần có chữ nằm trong một cột, chừa mỗi bên 7%. Bắt đầu hiện số phiên bản |
 | 1.9.0 | 25/12/2026 | Đô (BL-7) | Rồng vòng 9, thanh menu sơn mài, bản tiếng Anh cho trang chủ và trang sản phẩm (PR 22, 23). Chưa hiện số trên trang |

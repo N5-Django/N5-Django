@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 
 from apps.core.validators import validate_image_file
 from .services import sanitize_translated_fields
@@ -46,6 +47,17 @@ class StaticPage(models.Model):
 
     def __str__(self):
         return self.title
+
+    def get_absolute_url(self):
+        """Nội dung của mục Giới thiệu có trang riêng; trang tùy chỉnh mở theo slug."""
+        route = {
+            self.PageType.ABOUT: 'pages:about',
+            self.PageType.VISION_MISSION: 'pages:about',
+            self.PageType.HISTORY: 'pages:history',
+            self.PageType.LEADERSHIP: 'pages:leadership',
+            self.PageType.AWARDS: 'pages:awards',
+        }.get(self.page_type)
+        return reverse(route) if route else reverse('pages:static_detail', args=[self.slug])
 
     def save(self, *args, **kwargs):
         sanitize_translated_fields(self, ('content',))

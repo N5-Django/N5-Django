@@ -39,6 +39,7 @@ INSTALLED_APPS = [
     'apps.contact',
     'apps.news',
     'apps.pages',
+    'apps.search',
 ]
 
 MIDDLEWARE = [

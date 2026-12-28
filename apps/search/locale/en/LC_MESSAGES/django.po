@@ -1,0 +1,87 @@
+# Bản dịch tiếng Anh cho trang tìm kiếm (BL-12).
+# Sửa file này xong phải biên dịch lại django.mo:
+#   python scripts/i18n/compile_po.py apps/search/locale/en/LC_MESSAGES/django.po
+msgid ""
+msgstr ""
+"Project-Id-Version: Bao Long N5\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#, python-format
+msgid "Tìm “%(query)s”"
+msgstr "Search “%(query)s”"
+
+msgid "Tìm kiếm"
+msgstr "Search"
+
+#, python-format
+msgid "Kết quả cho “%(query)s”"
+msgstr "Results for “%(query)s”"
+
+msgid "Bạn đang tìm gì?"
+msgstr "What are you looking for?"
+
+msgid "Từ khóa"
+msgstr "Keywords"
+
+msgid "Ví dụ: xe máy, du lịch, bồi thường"
+msgstr "For example: motorbike, travel, cargo"
+
+msgid "Tìm"
+msgstr "Search"
+
+msgid "Nhập ít nhất 2 ký tự để tìm."
+msgstr "Enter at least 2 characters to search."
+
+msgid "Lọc theo loại kết quả"
+msgstr "Filter by result type"
+
+msgid "Tất cả"
+msgstr "All"
+
+msgid "Sản phẩm"
+msgstr "Products"
+
+msgid "Tin tức"
+msgstr "News"
+
+msgid "Trang thông tin"
+msgstr "Information pages"
+
+msgid "Không có kết quả thuộc loại này."
+msgstr "No results of this type."
+
+msgid "Xem tất cả kết quả"
+msgstr "See all results"
+
+msgid "Phân trang"
+msgstr "Pagination"
+
+msgid "Trang trước"
+msgstr "Previous page"
+
+msgid "Trang sau"
+msgstr "Next page"
+
+#, python-format
+msgid "Trang %(current)s / %(total)s"
+msgstr "Page %(current)s / %(total)s"
+
+msgid "Chưa tìm thấy nội dung phù hợp"
+msgstr "No matching content found"
+
+#, python-format
+msgid "Bạn thử từ ngắn hơn, hoặc gọi %(hotline)s để chuyên viên Bảo Long tư vấn."
+msgstr "Try a shorter word, or call %(hotline)s to speak with a Bao Long adviser."
+
+msgid "Từ khóa gợi ý"
+msgstr "Suggested keywords"
+
+msgid "Sản phẩm nổi bật"
+msgstr "Featured products"
+
+msgid "Tìm trên website"
+msgstr "Search the website"

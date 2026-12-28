@@ -2,6 +2,7 @@
 
 import shutil
 import tempfile
+from datetime import timedelta
 from io import StringIO
 
 from django.contrib.admin.models import CHANGE, LogEntry
@@ -15,11 +16,14 @@ from django.template.loader import get_template
 from django.templatetags.i18n import BlockTranslateNode, TranslateNode
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
-from django.utils import translation
+from django.utils import timezone, translation
 
-from apps.core.models import Banner, MenuItem, PageBanner
+from apps.core.models import Banner, CTABlock, MenuItem, PageBanner
+from apps.news.models import Article, NewsCategory
+from apps.news.selectors import PRODUCT_ANNOUNCEMENT_SLUG
+from apps.pages.models import StaticPage
 
-from .models import Product, ProductCategory, ProductDocument, ProductTab
+from .models import RESERVED_PRODUCT_SLUGS, Product, ProductCategory, ProductDocument, ProductTab
 from .selectors import get_category_counts, get_consult_url, get_featured_products, get_related_products
 from .templatetags.kimlong_images import fit_width
 from .templatetags.localized_links import localize_url, messenger_url
@@ -455,6 +459,10 @@ class EnglishCatalogTests(SimpleTestCase):
         'main/products/product_detail.html',
         'main/products/_stack_card.html',
         'main/products/_theme_switcher.html',
+        'main/products/_group_nav.html',
+        'main/products/_kl_card.html',
+        'main/products/digital_products.html',
+        'main/products/new_announcements.html',
     )
 
     def test_every_string_has_english(self):
@@ -553,3 +561,114 @@ class SeedCommandTests(BaseProductsTestCase):
         call_command('seed_kimlong_images', stdout=StringIO())
         empty.refresh_from_db()
         self.assertEqual(empty.image.name, name)
+
+
+class DigitalProductsPageTests(BaseProductsTestCase):
+    """BL-7: /san-pham/san-pham-tren-moi-truong-mang/."""
+
+    URL = '/san-pham/san-pham-tren-moi-truong-mang/'
+
+    def test_only_visible_online_products(self):
+        online = make_product(self.category, 'online', is_online_sale=True, buy_url='https://mua.example.vn/x')
+        make_product(self.category, 'noi-bat', is_featured=True)
+        make_product(self.category, 'nhap', Product.Status.DRAFT, is_online_sale=True, buy_url='https://mua.example.vn/y')
+        resp = self.client.get(self.URL)
+        self.assertEqual(list(resp.context['online_products']), [online])
+        self.assertContains(resp, 'href="https://mua.example.vn/x" target="_blank" rel="noopener"')
+
+    def test_content_comes_from_admin(self):
+        PageBanner.objects.create(page_key='digital-products', title='Đầu trang ABC', title_en='Header ABC')
+        block = CTABlock.objects.create(
+            block_key='digital_terms', title='Trụ cột ABC', title_en='Pillar ABC', primary_label='Đọc', primary_label_en='Read', primary_url='/lien-he/'
+        )
+        resp = self.client.get(self.URL)
+        self.assertContains(resp, 'Đầu trang ABC')
+        self.assertContains(resp, 'Trụ cột ABC')
+        resp = self.client.get(f'/en{self.URL}')
+        for text in ('Header ABC', 'Pillar ABC', 'Products you can buy online', 'href="/en/lien-he/">Read'):
+            self.assertContains(resp, text)
+        CTABlock.objects.filter(pk=block.pk).update(is_active=False)
+        self.assertNotContains(self.client.get(self.URL), 'Trụ cột ABC')
+
+    def test_empty_page_still_works(self):
+        self.assertContains(self.client.get(self.URL), 'Hiện chưa có sản phẩm bán online.')
+
+
+class NewAnnouncementsPageTests(BaseProductsTestCase):
+    """BL-7: /san-pham/cong-bo-san-pham-moi/."""
+
+    URL = '/san-pham/cong-bo-san-pham-moi/'
+
+    def setUp(self):
+        super().setUp()
+        self.news = NewsCategory.objects.create(name='Công bố', slug=PRODUCT_ANNOUNCEMENT_SLUG)
+
+    def make_article(self, slug, days_ago=1, **extra):
+        data = {'category': self.news, 'title': f'Tin {slug}', 'title_en': f'News {slug}', 'slug': slug,
+                'published_at': timezone.now() - timedelta(days=days_ago)}
+        return Article.objects.create(**{**data, **extra})
+
+    def test_newest_first_and_only_published_announcements(self):
+        old = self.make_article('cu', 30)
+        new = self.make_article('moi', 2)
+        self.make_article('ban-nhap', is_published=False)
+        self.make_article('hen-gio', -3)
+        self.make_article('tin-khac', category=NewsCategory.objects.create(name='Khác', slug='khac'))
+        resp = self.client.get(self.URL)
+        self.assertEqual((resp.context['lead_article'], resp.context['articles']), (new, [old]))
+        self.assertContains(resp, timezone.localtime(new.published_at).strftime('<b>%d/%m</b> <span>%Y</span>'))
+        for hidden in ('Tin ban-nhap', 'Tin hen-gio', 'Tin tin-khac'):
+            self.assertNotContains(resp, hidden)
+        self.assertContains(self.client.get(f'/en{self.URL}'), 'News moi')
+
+    def test_pagination(self):
+        for index in range(11):
+            self.make_article(f'so-{index}', index + 1)
+        first = self.client.get(self.URL)
+        self.assertEqual(len(first.context['articles']), 8)
+        second = self.client.get(self.URL, {'page': 2})
+        self.assertIsNone(second.context['lead_article'])
+        self.assertEqual([item.slug for item in second.context['articles']], ['so-9', 'so-10'])
+        self.assertEqual(self.client.get(self.URL, {'page': 'abc'}).status_code, 200)
+
+    def test_empty_page_still_works(self):
+        self.assertContains(self.client.get(self.URL), 'Chưa có tin công bố nào.')
+
+
+class ProductGroupNavTests(BaseProductsTestCase):
+    def test_every_group_page_links_to_the_others(self):
+        paths = ('/san-pham/ca-nhan/', '/san-pham/doanh-nghiep/', DigitalProductsPageTests.URL, NewAnnouncementsPageTests.URL)
+        for page in paths:
+            resp = self.client.get(page)
+            for target in paths:
+                with self.subTest(page=page, target=target):
+                    self.assertContains(resp, f'href="{target}"')
+
+    def test_fixed_urls_cannot_be_product_slugs(self):
+        for slug in RESERVED_PRODUCT_SLUGS:
+            with self.subTest(slug=slug), self.assertRaises(ValidationError):
+                Product(category=self.category, name='X', slug=slug).clean()
+
+
+class Bl7SeedTests(BaseProductsTestCase):
+    def test_seed_twice_keeps_admin_edits(self):
+        def seed():
+            for command in ('seed_core_data', 'seed_news', 'seed_pages'):
+                call_command(command, stdout=StringIO())
+
+        seed()
+        announcements = Article.objects.filter(category__slug=PRODUCT_ANNOUNCEMENT_SLUG)
+        self.assertEqual(announcements.count(), 8)
+        CTABlock.objects.filter(block_key='digital_supply').update(title_vi='Trụ cột đã sửa')
+        PageBanner.objects.filter(page_key='new-products').update(title_vi='Đầu trang đã sửa')
+        StaticPage.objects.filter(slug='cung-cap-san-pham-online').update(summary_vi='Tóm tắt đã sửa')
+        announcements.filter(slug='cong-bo-bao-hiem-buu-kien').update(title_vi='Tin đã sửa')
+        seed()
+        self.assertEqual(announcements.count(), 8)
+        self.assertContains(self.client.get(DigitalProductsPageTests.URL), 'Trụ cột đã sửa')
+        resp = self.client.get(NewAnnouncementsPageTests.URL)
+        self.assertContains(resp, 'Đầu trang đã sửa')
+        self.assertContains(resp, 'Tin đã sửa')
+        self.assertContains(self.client.get('/trang/cung-cap-san-pham-online/'), 'Tóm tắt đã sửa')
+        for block in CTABlock.objects.filter(block_key__startswith='digital_'):
+            self.assertEqual(self.client.get(block.primary_url).status_code, 200, block.primary_url)

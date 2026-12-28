@@ -196,7 +196,61 @@ class Command(BaseCommand):
                 'https://thanhtoan.baolonginsurance.com.vn',
             ),
         ]
-        for key, title_vi, title_en, desc_vi, desc_en, label_vi, label_en, url in lookup_cards:
+        # Trang Sản phẩm trên môi trường mạng, Công bố sản phẩm mới (BL-7): chỉ tạo khi chưa có
+        product_banners = [
+            (
+                'digital-products',
+                'Sản phẩm trên môi trường mạng',
+                'Insurance products online',
+                'Chọn gói bảo hiểm, giao dịch điện tử và xem điều khoản ngay trên website Bảo Long.',
+                'Choose a plan, complete the transaction and read the terms on the Bao Long website.',
+            ),
+            (
+                'new-products',
+                'Công bố sản phẩm mới',
+                'New product announcements',
+                'Các sản phẩm, quy tắc và điều khoản bảo hiểm Bảo Long vừa công bố.',
+                'Insurance products, rules and terms recently announced by Bao Long.',
+            ),
+        ]
+        for key, title_vi, title_en, sub_vi, sub_en in product_banners:
+            PageBanner.objects.get_or_create(
+                page_key=key,
+                defaults={'title': title_vi, 'title_en': title_en, 'subtitle': sub_vi, 'subtitle_en': sub_en},
+            )
+        digital_pillars = [
+            (
+                'digital_supply',
+                'Cung cấp sản phẩm online & đối tác TMĐT',
+                'Online products and e-commerce partners',
+                'Phân phối trực tuyến các gói bảo hiểm qua website Bảo Long và các đối tác thương mại điện tử.',
+                'Insurance plans sold online through the Bao Long website and e-commerce partners.',
+                'Xem kênh cung cấp',
+                'See where to buy',
+                '/trang/cung-cap-san-pham-online/',
+            ),
+            (
+                'digital_process',
+                'Quy trình kinh doanh trên môi trường mạng',
+                'How buying online works',
+                'Chọn gói bảo hiểm, kê khai thông tin, thanh toán trực tuyến và nhận giấy chứng nhận bảo hiểm điện tử.',
+                'Choose a plan, enter your details, pay online and receive an electronic insurance certificate.',
+                'Xem quy trình',
+                'See the steps',
+                '/trang/quy-trinh-kinh-doanh-tren-moi-truong-mang/',
+            ),
+            (
+                'digital_terms',
+                'Điều khoản cung cấp sản phẩm online',
+                'Terms for online products',
+                'Quyền và trách nhiệm của hai bên khi giao dịch điện tử, cách bảo mật thông tin và hỗ trợ khách hàng.',
+                'Rights and responsibilities in electronic transactions, data protection and customer support.',
+                'Đọc điều khoản',
+                'Read the terms',
+                '/trang/dieu-khoan-cung-cap-san-pham-online/',
+            ),
+        ]
+        for key, title_vi, title_en, desc_vi, desc_en, label_vi, label_en, url in lookup_cards + digital_pillars:
             CTABlock.objects.get_or_create(
                 block_key=key,
                 defaults={

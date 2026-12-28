@@ -708,3 +708,55 @@ msgstr "Message us on Zalo"
 #: templates/blocks/phien_ban.html
 msgid "Phiên bản"
 msgstr "Version"
+
+#: templates/main/products (BL-7)
+msgid "Sản phẩm trên môi trường mạng"
+msgstr "Insurance products online"
+
+#: templates/main/products (BL-7)
+msgid "Công bố sản phẩm mới"
+msgstr "New product announcements"
+
+#: templates/main/products (BL-7)
+msgid "Nhóm sản phẩm"
+msgstr "Product groups"
+
+#: templates/main/products (BL-7)
+msgid "Trên môi trường mạng"
+msgstr "Online"
+
+#: templates/main/products (BL-7)
+msgid "Công bố mới"
+msgstr "New products"
+
+#: templates/main/products (BL-7)
+msgid "Sản phẩm bán online"
+msgstr "Products you can buy online"
+
+#: templates/main/products (BL-7)
+msgid "Hiện chưa có sản phẩm bán online."
+msgstr "No products are sold online yet."
+
+#: templates/main/products (BL-7)
+msgid "Bảo Long cung cấp sản phẩm số thế nào"
+msgstr "How Bao Long provides digital products"
+
+#: templates/main/products (BL-7)
+msgid "Tin công bố gần đây"
+msgstr "Recent announcements"
+
+#: templates/main/products (BL-7)
+msgid "Đọc công bố"
+msgstr "Read the announcement"
+
+#: templates/main/products (BL-7)
+msgid "Chưa có tin công bố nào."
+msgstr "No announcements yet."
+
+#: templates/main/products (BL-7)
+msgid "Sản phẩm bảo hiểm mới cập nhật"
+msgstr "Recently added insurance products"
+
+#: templates/main/products (BL-7)
+msgid "mở ở thẻ mới"
+msgstr "opens in a new tab"

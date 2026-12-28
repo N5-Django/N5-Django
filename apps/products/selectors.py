@@ -82,6 +82,18 @@ def get_featured_products(limit=8):
     )[:limit]
 
 
+def get_online_products():
+    """Sản phẩm hiển thị đang bật "Bán online"."""
+    return Product.objects.visible().filter(is_online_sale=True).select_related('category').order_by(
+        'category__sort_order', 'sort_order', 'id'
+    )
+
+
+def get_latest_products(limit=6):
+    """Sản phẩm hiển thị mới thêm vào website."""
+    return Product.objects.visible().select_related('category').order_by('-created_at', '-id')[:limit]
+
+
 def get_searchable_products():
     """Mọi sản phẩm hiển thị, kèm danh mục và tab đang bật, cho trang tìm kiếm."""
     return (

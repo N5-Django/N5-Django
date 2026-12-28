@@ -1,43 +1,62 @@
 {% extends "pages/_layout.html" %}
-{% load i18n localized_links %}
+{% load i18n kimlong_images %}
+{# BL-7. Nội dung sửa trong admin: Banner trang con "new-products"; Bài viết thuộc chuyên mục "cong-bo-san-pham-moi" #}
 
 {% block title %}{% trans "Công bố sản phẩm mới" %} — {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
-{% block hero_title %}{% trans "Công bố sản phẩm mới" %}{% endblock %}
-{% block hero_lead %}{% trans "Cập nhật các sản phẩm bảo hiểm mới ra mắt, quy tắc điều khoản và chương trình ưu đãi từ Bảo Long." %}{% endblock %}
-{% block subnav %}{% endblock %}
+{% block hero_class %} kl-sub-hero--gon{% endblock %}
+{% block hero_title %}{% if page_banner %}{{ page_banner.title }}{% else %}{% trans "Công bố sản phẩm mới" %}{% endif %}{% endblock %}
+{% block hero_lead_wrap %}{% if page_banner.subtitle %}<p class="kl-sub-hero__lead" data-kl-rise>{{ page_banner.subtitle }}</p>{% endif %}{% endblock %}
+{% block subnav %}{% include "main/products/_group_nav.html" %}{% endblock %}
 
 {% block body %}
-<section class="kl-band">
-  {% if latest_products %}
-    <div class="kl-band__head" data-kl-rise>
-      <p class="kl-eyebrow">{% trans "Danh mục mới" %}</p>
-      <h2>{% trans "Sản phẩm bảo hiểm mới cập nhật" %}</h2>
+<section class="kl-band kl-band--sat">
+  <div class="kl-band__head" data-kl-rise>
+    <h2>{% trans "Tin công bố gần đây" %}</h2>
+  </div>
+  {% if lead_article %}
+  <article class="kl-tin-dau{% if lead_article.thumbnail %} kl-tin-dau--anh{% endif %}" data-kl-rise>
+    <time class="kl-tin-dau__ngay" datetime="{{ lead_article.published_at|date:'Y-m-d' }}"><b>{{ lead_article.published_at|date:"d/m" }}</b> <span>{{ lead_article.published_at|date:"Y" }}</span></time>
+    <div class="kl-tin-dau__chu">
+      <h3><a href="{% url 'news:article_detail' slug=lead_article.slug %}">{{ lead_article.title }}</a></h3>
+      {% if lead_article.summary %}<p>{{ lead_article.summary|truncatewords:40 }}</p>{% endif %}
+      <span class="kl-btn kl-btn--gold" aria-hidden="true">{% trans "Đọc công bố" %}</span>
     </div>
-    <div class="kl-cards" style="margin-bottom: 40px;" data-kl-rise>
-      {% for product in latest_products %}
-        <article class="kl-card">
-          <p class="kl-eyebrow">{{ product.category.name }}</p>
-          <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
-          <p>{{ product.summary|truncatewords:24 }}</p>
-        </article>
-      {% endfor %}
-    </div>
+    {% if lead_article.thumbnail %}<img src="{{ lead_article.thumbnail.url|fit_width:1100 }}" alt="" loading="lazy" decoding="async" />{% endif %}
+  </article>
   {% endif %}
-
   {% if articles %}
-    <div class="kl-band__head" data-kl-rise>
-      <p class="kl-eyebrow">{% trans "Thông tin công bố" %}</p>
-      <h2>{% trans "Tin tức & thông báo sản phẩm" %}</h2>
-    </div>
-    <div class="kl-cards" data-kl-rise>
-      {% for article in articles %}
-        <article class="kl-card">
-          <p class="kl-eyebrow">{{ article.category.name|default:"Tin tức" }}</p>
-          <h3><a href="{% url 'news:article_detail' slug=article.slug %}">{{ article.title }}</a></h3>
-          <p>{{ article.summary|truncatewords:24 }}</p>
-        </article>
-      {% endfor %}
-    </div>
+  <ul class="kl-tin" data-kl-rise>
+    {% for article in articles %}
+    <li class="kl-tin__dong">
+      <time datetime="{{ article.published_at|date:'Y-m-d' }}">{{ article.published_at|date:"d/m/Y" }}</time>
+      <div>
+        <h3><a href="{% url 'news:article_detail' slug=article.slug %}">{{ article.title }}</a></h3>
+        {% if article.summary %}<p>{{ article.summary|truncatewords:30 }}</p>{% endif %}
+      </div>
+      {% if article.thumbnail %}<img src="{{ article.thumbnail.url|fit_width:400 }}" alt="" loading="lazy" decoding="async" />{% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% elif not lead_article %}
+  <p class="kl-trong">{% trans "Chưa có tin công bố nào." %} <a href="{% url 'news:article_list' %}">{% trans "Xem tất cả tin" %}</a></p>
+  {% endif %}
+  {% if page_obj.has_other_pages %}
+  <nav class="kl-trang" aria-label="{% trans 'Phân trang' %}">
+    {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" rel="prev">{% trans "Trang trước" %}</a>{% endif %}
+    <span aria-current="page">{% blocktrans with current=page_obj.number total=page_obj.paginator.num_pages %}Trang {{ current }} / {{ total }}{% endblocktrans %}</span>
+    {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" rel="next">{% trans "Trang sau" %}</a>{% endif %}
+  </nav>
   {% endif %}
 </section>
+
+{% if latest_products %}
+<section class="kl-band">
+  <div class="kl-band__head" data-kl-rise>
+    <h2>{% trans "Sản phẩm bảo hiểm mới cập nhật" %}</h2>
+  </div>
+  <div class="kl-cards kl-cards--ba" data-kl-rise>
+    {% for product in latest_products %}{% include "main/products/_kl_card.html" %}{% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

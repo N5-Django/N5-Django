@@ -46,9 +46,11 @@
 
   {# Bến đỗ nổi: chọn nhóm khách hàng + điều muốn bảo vệ (lọc tức thì, không tải lại trang) #}
   <div class="pd-dock">
-    <nav class="pd-segment" aria-label="{% trans 'Nhóm khách hàng' %}">
+    <nav class="pd-segment" aria-label="{% trans 'Nhóm sản phẩm' %}">
       <a class="pd-segment__item{% if customer_path == 'ca-nhan' %} is-active{% endif %}" href="{% url 'products:list' customer_path='ca-nhan' %}"{% if customer_path == 'ca-nhan' %} aria-current="page"{% endif %}>{% trans "Cá nhân" %}</a>
       <a class="pd-segment__item{% if customer_path == 'doanh-nghiep' %} is-active{% endif %}" href="{% url 'products:list' customer_path='doanh-nghiep' %}"{% if customer_path == 'doanh-nghiep' %} aria-current="page"{% endif %}>{% trans "Doanh nghiệp" %}</a>
+      <a class="pd-segment__item" href="{% url 'products:digital_products' %}">{% trans "Trên môi trường mạng" %}</a>
+      <a class="pd-segment__item" href="{% url 'products:new_announcements' %}">{% trans "Công bố mới" %}</a>
     </nav>
     <nav class="pd-chooser" aria-labelledby="pd-chooser-q" data-pd-chooser>
       <h2 class="pd-chooser__question" id="pd-chooser-q">{% trans "Bạn muốn bảo vệ điều gì?" %}</h2>

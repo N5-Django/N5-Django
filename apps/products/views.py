@@ -1,15 +1,17 @@
 """Trang công khai của app products (SDS v1.1: API-003, API-004)."""
 
+from django.core.paginator import Paginator
 from django.http import Http404
 from django.shortcuts import redirect, render
 from django.views.generic import DetailView, ListView
 
-from apps.core.selectors import get_page_banner
+from apps.core.selectors import get_cta_block, get_cta_blocks, get_page_banner
+from apps.news.selectors import get_product_announcements
 
 from . import selectors
-from .models import Product
 
 PRODUCTS_PER_PAGE = 12
+ANNOUNCEMENTS_PER_PAGE = 9
 
 
 def product_root(request):
@@ -100,28 +102,26 @@ class ProductDetailView(DetailView):
 
 def digital_products_page(request):
     """Trang Sản phẩm trên môi trường mạng (/san-pham/san-pham-tren-moi-truong-mang/)."""
-    from apps.core.selectors import get_cta_block, get_page_banner
-
-    online_products = selectors.get_featured_products(limit=6)
     context = {
-        'page_banner': get_page_banner('digital-products') or get_page_banner('about'),
-        'online_products': online_products,
+        'page_banner': get_page_banner('digital-products'),
+        'pillars': get_cta_blocks('digital_supply', 'digital_process', 'digital_terms'),
+        'online_products': selectors.get_online_products(),
         'cta_block': get_cta_block('home_consult'),
     }
     return render(request, 'main/products/digital_products.html', context)
 
 
 def new_product_announcements(request):
-    """Trang Công bố sản phẩm mới (/san-pham/cong-bo-san-pham-moi/)."""
-    from apps.core.selectors import get_cta_block, get_page_banner
-    from apps.news.selectors import get_published_articles
-
-    latest_products = Product.objects.visible().select_related('category').order_by('-id')[:6]
-    articles = get_published_articles()[:6]
+    """Trang Công bố sản phẩm mới (/san-pham/cong-bo-san-pham-moi/?page=): tin mới nhất đứng đầu, trình bày lớn."""
+    page_obj = Paginator(get_product_announcements(), ANNOUNCEMENTS_PER_PAGE).get_page(request.GET.get('page'))
+    articles = list(page_obj)
+    first_page = page_obj.number == 1
     context = {
-        'page_banner': get_page_banner('new-products') or get_page_banner('about'),
-        'latest_products': latest_products,
-        'articles': articles,
+        'page_banner': get_page_banner('new-products'),
+        'page_obj': page_obj,
+        'lead_article': articles[0] if articles and first_page else None,
+        'articles': articles[1:] if first_page else articles,
+        'latest_products': selectors.get_latest_products() if first_page else [],
         'cta_block': get_cta_block('home_consult'),
     }
     return render(request, 'main/products/new_announcements.html', context)

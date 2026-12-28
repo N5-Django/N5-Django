@@ -1,35 +1,44 @@
 {% extends "pages/_layout.html" %}
 {% load i18n localized_links %}
+{# Cổng tra cứu (BL-6). Nội dung sửa trong admin: Banner trang con "lookup", Khối CTA "lookup_info" và "lookup_payment", Trang tĩnh "huong-dan-tra-cuu" #}
 
 {% block title %}{% trans "Cổng tra cứu trực tuyến" %} — {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
-{% block hero_title %}{% trans "Cổng tra cứu Bảo Long" %}{% endblock %}
-{% block hero_lead %}{% trans "Truy cập nhanh cổng tra cứu Giấy chứng nhận bảo hiểm điện tử và cổng thanh toán hợp đồng bảo hiểm trực tuyến." %}{% endblock %}
+{% block hero_class %} kl-sub-hero--thap{% endblock %}
+{% block hero_title %}{% if page_banner %}{{ page_banner.title }}{% else %}{% trans "Cổng tra cứu Bảo Long" %}{% endif %}{% endblock %}
+{% block hero_lead_wrap %}{% if page_banner.subtitle %}<p class="kl-sub-hero__lead" data-kl-rise>{{ page_banner.subtitle }}</p>{% endif %}{% endblock %}
 {% block subnav %}{% endblock %}
 
 {% block body %}
-<section class="kl-band">
-  <div class="kl-cards" data-kl-rise>
-    <article class="kl-card">
-      <p class="kl-eyebrow">tracuu.baolonginsurance.com.vn</p>
-      <h3>{% trans "Tra cứu thông tin GCNBH" %}</h3>
-      <p>{% trans "Tra cứu Giấy chứng nhận bảo hiểm xe cơ giới (biển kiểm soát, số khung, số máy) và bảo hiểm con người (tên NĐBH, số định danh)." %}</p>
-      <div style="margin-top: 18px;">
-        <a href="https://tracuu.baolonginsurance.com.vn" target="_blank" rel="noopener" class="kl-btn kl-btn--navy">
-          {% trans "Mở cổng tra cứu thông tin" %} →
-        </a>
+{% with hotline=site_settings.hotline|default:"1900 545517" %}
+{% if lookup_cards %}
+<section class="kl-band kl-band--goi-dau" aria-label="{% trans 'Chọn cổng cần mở' %}">
+  <div class="kl-cards kl-cards--doi">
+    {% for card in lookup_cards %}
+    <article class="kl-card kl-card--cong" data-kl-rise>
+      {% include "pages/_lookup_art.html" with key=card.block.block_key %}
+      <div class="kl-card__body">
+        <h2 data-kl-plain>{{ card.block.title }}</h2>
+        <p>{{ card.block.description }}</p>
+        {% if card.block.primary_label and card.block.primary_url %}
+        <div class="kl-card__di">
+          <a class="kl-btn kl-btn--navy kl-btn--lg" href="{{ card.block.primary_url|localize_url }}"{% if card.host %} target="_blank" rel="noopener"{% endif %}>{{ card.block.primary_label }}{% if card.host %}<svg class="kl-card__ngoai" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h9v9M18 6 6.5 17.5"/></svg><span class="kl-visually-hidden"> ({% trans "mở ở thẻ mới" %})</span>{% endif %}</a>
+          {% if card.host %}<small>{{ card.host }}</small>{% endif %}
+        </div>
+        {% endif %}
       </div>
     </article>
-
-    <article class="kl-card">
-      <p class="kl-eyebrow">thanhtoan.baolonginsurance.com.vn</p>
-      <h3>{% trans "Tra cứu & thanh toán hợp đồng" %}</h3>
-      <p>{% trans "Tra cứu thông tin kỳ phí và thanh toán hợp đồng bảo hiểm trực tuyến bằng số hợp đồng và mã số tra cứu." %}</p>
-      <div style="margin-top: 18px;">
-        <a href="https://thanhtoan.baolonginsurance.com.vn" target="_blank" rel="noopener" class="kl-btn kl-btn--gold">
-          {% trans "Mở cổng thanh toán" %} →
-        </a>
-      </div>
-    </article>
+    {% endfor %}
   </div>
 </section>
+{% endif %}
+
+<section class="kl-huong-dan">
+  <div class="kl-huong-dan__dau" data-kl-rise>
+    <h2>{% if guide %}{{ guide.title }}{% else %}{% trans "Cần hỗ trợ tra cứu?" %}{% endif %}</h2>
+    {% if guide.summary %}<p>{{ guide.summary }}</p>{% endif %}
+    <p class="kl-huong-dan__goi">{% trans "Không tra được? Gọi" %} <a href="tel:{{ hotline|cut:' ' }}">{{ hotline }}</a></p>
+  </div>
+  {% if guide.content %}<div class="kl-huong-dan__buoc kl-prose" data-kl-rise>{{ guide.content|safe }}</div>{% endif %}
+</section>
+{% endwith %}
 {% endblock %}

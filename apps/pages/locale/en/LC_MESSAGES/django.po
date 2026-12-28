@@ -1,0 +1,29 @@
+# Bản dịch tiếng Anh cho các trang của app pages (BL-6: Cổng tra cứu).
+# Sửa file này xong phải biên dịch lại django.mo:
+#   python scripts/i18n/compile_po.py apps/pages/locale/en/LC_MESSAGES/django.po
+msgid ""
+msgstr ""
+"Project-Id-Version: Bao Long N5\n"
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "Cổng tra cứu trực tuyến"
+msgstr "Online lookup portal"
+
+msgid "Cổng tra cứu Bảo Long"
+msgstr "Bao Long Lookup Portal"
+
+msgid "Chọn cổng cần mở"
+msgstr "Choose a portal"
+
+msgid "mở ở thẻ mới"
+msgstr "opens in a new tab"
+
+msgid "Cần hỗ trợ tra cứu?"
+msgstr "Need help with a lookup?"
+
+msgid "Không tra được? Gọi"
+msgstr "Can’t find it? Call"

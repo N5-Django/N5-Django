@@ -1,7 +1,9 @@
+from urllib.parse import urlsplit
+
 from django.http import Http404
 from django.shortcuts import render
 
-from apps.core.selectors import get_cta_block, get_page_banner
+from apps.core.selectors import get_cta_block, get_cta_blocks, get_page_banner
 from .models import Leader, StaticPage
 from .selectors import (
     get_awards,
@@ -119,10 +121,23 @@ def policy_page(request):
     return render(request, 'pages/policy.html', context)
 
 
+def _external_host(url):
+    """Tên miền của link ngoài (để báo trước cho khách); link nội bộ hoặc link gõ hỏng trả về chuỗi rỗng."""
+    try:
+        return urlsplit(url).hostname or ''
+    except ValueError:
+        return ''
+
+
 def lookup_portal_page(request):
-    """Trang Cổng tra cứu thông tin GCNBH & thanh toán HĐBH (/tra-cuu/)."""
+    """Trang Cổng tra cứu (/tra-cuu/). Nội dung sửa trong admin: Banner trang con, Khối CTA, Trang tĩnh."""
     context = {
-        'page_banner': get_page_banner('lookup') or get_page_banner('about'),
+        'page_banner': get_page_banner('lookup'),
+        'lookup_cards': [
+            {'block': block, 'host': _external_host(block.primary_url)}
+            for block in get_cta_blocks('lookup_info', 'lookup_payment')
+        ],
+        'guide': get_static_page_by_slug('huong-dan-tra-cuu'),
         'cta_block': get_cta_block('about_cta'),
     }
     return render(request, 'pages/lookup_portal.html', context)

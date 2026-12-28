@@ -1,6 +1,9 @@
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 from django.utils import translation
+
+from apps.core.models import CTABlock, PageBanner
 
 from .models import Award, CoreValue, HistoryMilestone, Leader, StaticPage
 from .selectors import (
@@ -110,3 +113,85 @@ class PagesViewAndI18nTest(TestCase):
         self.assertContains(resp_en, 'About Bao Long')
         self.assertContains(resp_en, 'Integrity')
 
+
+class LookupPortalTest(TestCase):
+    """Trang Cổng tra cứu (BL-6): mọi nội dung lấy từ admin."""
+
+    def setUp(self):
+        translation.activate('vi')
+        self.addCleanup(translation.activate, 'vi')
+        self.banner = PageBanner.objects.create(
+            page_key='lookup', title='Tra cứu ABC', title_en='Lookup ABC', subtitle='Câu dẫn', subtitle_en='Lead'
+        )
+        self.info = CTABlock.objects.create(
+            block_key='lookup_info',
+            title='Thẻ thông tin',
+            title_en='Info card',
+            description='Mô tả thẻ',
+            primary_label='Mở cổng',
+            primary_label_en='Open',
+            primary_url='https://tracuu.example.vn/xe',
+        )
+        self.payment = CTABlock.objects.create(
+            block_key='lookup_payment', title='Thẻ thanh toán', primary_label='Liên hệ', primary_url='/lien-he/'
+        )
+        self.guide = StaticPage.objects.create(
+            title='Các bước', title_en='Steps', slug='huong-dan-tra-cuu', content='<ol><li>Bước một</li></ol>'
+        )
+
+    def test_content_comes_from_admin_and_follows_edits(self):
+        resp = self.client.get('/tra-cuu/')
+        for text in ('Tra cứu ABC', 'Câu dẫn', 'Thẻ thông tin', 'Mô tả thẻ', 'Thẻ thanh toán', '<li>Bước một</li>'):
+            self.assertContains(resp, text)
+        self.assertLess(resp.content.index('Thẻ thông tin'.encode()), resp.content.index('Thẻ thanh toán'.encode()))
+
+        CTABlock.objects.filter(pk=self.info.pk).update(title_vi='Tên vừa sửa')
+        self.assertContains(self.client.get('/tra-cuu/'), 'Tên vừa sửa')
+
+    def test_only_external_links_open_new_tab(self):
+        cards = self.client.get('/tra-cuu/').context['lookup_cards']
+        self.assertEqual([card['host'] for card in cards], ['tracuu.example.vn', ''])
+        resp = self.client.get('/tra-cuu/')
+        self.assertContains(resp, 'href="https://tracuu.example.vn/xe" target="_blank" rel="noopener"')
+        self.assertContains(resp, 'href="/lien-he/">Liên hệ')
+
+    def test_malformed_link_does_not_break_page(self):
+        CTABlock.objects.filter(pk=self.info.pk).update(primary_url='//[abc')
+        self.assertEqual(self.client.get('/tra-cuu/').status_code, 200)
+
+    def test_hidden_blocks_disappear(self):
+        CTABlock.objects.filter(pk=self.info.pk).update(is_active=False)
+        resp = self.client.get('/tra-cuu/')
+        self.assertNotContains(resp, 'Thẻ thông tin')
+        self.assertContains(resp, 'Thẻ thanh toán')
+
+        CTABlock.objects.update(is_active=False)
+        PageBanner.objects.update(is_active=False)
+        StaticPage.objects.update(is_published=False)
+        resp = self.client.get('/tra-cuu/')
+        self.assertContains(resp, 'Cổng tra cứu Bảo Long')
+        self.assertContains(resp, 'Cần hỗ trợ tra cứu?')
+        self.assertNotContains(resp, 'Các bước')
+
+    def test_english_page(self):
+        resp = self.client.get('/en/tra-cuu/')
+        for text in ('Online lookup portal', 'Lookup ABC', 'Info card', 'opens in a new tab', 'Steps'):
+            self.assertContains(resp, text)
+        self.assertContains(resp, 'href="/en/lien-he/"')
+
+    def test_seed_does_not_overwrite_admin_edits(self):
+        CTABlock.objects.all().delete()
+        PageBanner.objects.all().delete()
+        StaticPage.objects.all().delete()
+        for _ in range(2):
+            call_command('seed_core_data', verbosity=0)
+            call_command('seed_pages', verbosity=0)
+            self.assertEqual(CTABlock.objects.filter(block_key__startswith='lookup_').count(), 2)
+            CTABlock.objects.filter(block_key='lookup_info').update(title_vi='Biên tập viên đã sửa')
+            StaticPage.objects.filter(slug='huong-dan-tra-cuu').update(content_vi='<p>Bản đã sửa</p>')
+            PageBanner.objects.filter(page_key='lookup').update(title_vi='Đầu trang đã sửa')
+        call_command('seed_core_data', verbosity=0)
+        call_command('seed_pages', verbosity=0)
+        resp = self.client.get('/tra-cuu/')
+        for text in ('Biên tập viên đã sửa', 'Bản đã sửa', 'Đầu trang đã sửa'):
+            self.assertContains(resp, text)

@@ -11,7 +11,7 @@
     <link rel="icon" href="{% static 'img/favicon.ico' %}" />
   {% endif %}
   <link rel="stylesheet" href="{% static 'css/tokens.css' %}?v=20261205" />
-  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20261205" />
+  <link rel="stylesheet" href="{% static 'css/base.css' %}?v=20261227b" />
   {% block extra_css %}{% endblock %}
 </head>
 <body>
@@ -54,9 +54,10 @@
               </li>
             {% endfor %}
           {% else %}
-            <li class="bl-nav__item"><a href="#con-so-noi-bat" class="bl-nav__link">Con số nổi bật</a></li>
-            <li class="bl-nav__item"><a href="#thong-diep" class="bl-nav__link">Thông điệp Chủ tịch HĐQT</a></li>
-            <li class="bl-nav__item"><a href="#noi-dung-chinh" class="bl-nav__link">Nội dung báo cáo (01–04)</a></li>
+            <li class="bl-nav__item"><a href="{% url 'bctn_section_year' year=bctn_year|default:2025 section_slug='cac-con-so-noi-bat-nam-2025' %}" class="bl-nav__link">Con số nổi bật</a></li>
+            <li class="bl-nav__item"><a href="{% url 'bctn_section_year' year=bctn_year|default:2025 section_slug='thong-diep-cua-chu-tich-hdqt' %}" class="bl-nav__link">Thông điệp Chủ tịch HĐQT</a></li>
+            <li class="bl-nav__item"><a href="{% url 'bctn_section_year' year=bctn_year|default:2025 section_slug='gioi-thieu-tong-cong-ty' %}" class="bl-nav__link">Chương 01–04</a></li>
+            <li class="bl-nav__item"><a href="{% url 'bctn_section_year' year=bctn_year|default:2025 section_slug='mang-luoi-hoat-dong' %}" class="bl-nav__link">Mạng lưới</a></li>
           {% endif %}
         </ul>
       </nav>

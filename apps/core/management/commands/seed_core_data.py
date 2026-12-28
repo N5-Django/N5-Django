@@ -58,12 +58,12 @@ class Command(BaseCommand):
             ('Trang chủ', 'Home', '/', 1, []),
             ('Giới thiệu', 'About Us', '/gioi-thieu', 2, []),
             ('Sản phẩm', 'Products', '/san-pham', 3, [
-                ('Sản phẩm doanh nghiệp', 'Corporate Products', '/san-pham/san-pham-doanh-nghiep', 1),
-                ('Sản phẩm cá nhân', 'Personal Products', '/san-pham/san-pham-ca-nhan', 2),
-                ('Sản phẩm trên môi trường mạng', 'Digital Products', '/san-pham/san-pham-tren-moi-truong-mang', 3),
-                ('Công bố sản phẩm mới', 'New Product Announcements', '/san-pham/cong-bo-san-pham-moi', 4),
+                ('Sản phẩm doanh nghiệp', 'Corporate Products', '/san-pham/doanh-nghiep/', 1),
+                ('Sản phẩm cá nhân', 'Personal Products', '/san-pham/ca-nhan/', 2),
+                ('Sản phẩm trên môi trường mạng', 'Digital Products', '/san-pham/san-pham-tren-moi-truong-mang/', 3),
+                ('Công bố sản phẩm mới', 'New Product Announcements', '/san-pham/cong-bo-san-pham-moi/', 4),
             ]),
-            ('Nhà đầu tư', 'Investors', '/nha-dau-tu', 4, []),
+            ('Nhà đầu tư', 'Investors', '/quan-he-co-dong/', 4, []),
             ('Bồi thường', 'Claims', '/boi-thuong', 5, [
                 ('Bảo hiểm Sức khỏe, Du lịch', 'Health & Travel Insurance', '/boi-thuong/suc-khoe-du-lich', 1),
                 ('Bảo hiểm Xe cơ giới', 'Motor Insurance', '/boi-thuong/xe-co-gioi', 2),
@@ -75,33 +75,43 @@ class Command(BaseCommand):
                 ('Tuyển dụng', 'Careers', '/tuyen-dung-dai-ly/tuyen-dung', 1),
                 ('Đại lý', 'Agents', '/tuyen-dung-dai-ly/dai-ly', 2),
             ]),
-            ('Mạng lưới', 'Network', '/mang-luoi', 7, []),
-            ('Tin tức - Sự kiện', 'News & Events', '/tin-tuc', 8, [
-                ('Tin nổi bật', 'Featured News', '/tin-tuc/tin-noi-bat', 1),
-                ('Tin hoạt động', 'Activities', '/tin-tuc/tin-hoat-dong', 2),
-                ('Tin công ty', 'Company News', '/tin-tuc/tin-cong-ty', 3),
-                ('Tin tức cổ đông', 'Shareholder News', '/tin-tuc/tin-tuc-co-dong', 4),
+            ('Tin tức - Sự kiện', 'News & Events', '/tin-tuc', 7, [
+                ('Tin nổi bật', 'Featured News', '/tin-tuc/', 1),
+                ('Tin hoạt động', 'Activities', '/tin-tuc/?chuyen_muc=su-kien-cong-dong', 2),
+                ('Tin công ty', 'Company News', '/tin-tuc/?chuyen_muc=tin-bao-long', 3),
+                ('Tin tức cổ đông', 'Shareholder News', '/quan-he-co-dong/', 4),
             ]),
-            ('Liên hệ', 'Contact', '/lien-he', 9, []),
-            ('Cổng tra cứu', 'Lookup Portal', '/tra-cuu', 10, [
-                ('Tra cứu thông tin', 'Policy Lookup', '/tra-cuu/thong-tin', 1),
-                ('Tra cứu thanh toán', 'Payment Lookup', '/tra-cuu/thanh-toan', 2),
+            ('Cổng tra cứu', 'Lookup Portal', '/tra-cuu/', 8, [
+                ('Tra cứu thông tin', 'Policy Lookup', 'https://tracuu.baolonginsurance.com.vn', 1),
+                ('Tra cứu thanh toán', 'Payment Lookup', 'https://thanhtoan.baolonginsurance.com.vn', 2),
             ]),
-            ('Chính sách', 'Policies', '/chinh-sach', 11, []),
+            ('Mạng lưới', 'Network', '/mang-luoi', 9, []),
+            ('Liên hệ', 'Contact', '/lien-he', 10, []),
+            ('Chính sách', 'Policies', '/chinh-sach/', 11, []),
         ]
         for title_vi, title_en, url, order, children in header_specs:
             parent_item, _ = MenuItem.objects.update_or_create(
                 title=title_vi,
                 position=MenuItem.Position.HEADER,
                 parent=None,
-                defaults={'title_en': title_en, 'url': url, 'sort_order': order},
+                defaults={
+                    'title_en': title_en,
+                    'url': url,
+                    'sort_order': order,
+                    'open_in_new_tab': url.startswith('http'),
+                },
             )
             for c_vi, c_en, c_url, c_order in children:
                 MenuItem.objects.update_or_create(
                     title=c_vi,
                     position=MenuItem.Position.HEADER,
                     parent=parent_item,
-                    defaults={'title_en': c_en, 'url': c_url, 'sort_order': c_order},
+                    defaults={
+                        'title_en': c_en,
+                        'url': c_url,
+                        'sort_order': c_order,
+                        'open_in_new_tab': c_url.startswith('http'),
+                    },
                 )
 
         # FAQ song ngữ

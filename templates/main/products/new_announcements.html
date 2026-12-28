@@ -1,0 +1,43 @@
+{% extends "pages/_layout.html" %}
+{% load i18n localized_links %}
+
+{% block title %}{% trans "Công bố sản phẩm mới" %} — {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block hero_title %}{% trans "Công bố sản phẩm mới" %}{% endblock %}
+{% block hero_lead %}{% trans "Cập nhật các sản phẩm bảo hiểm mới ra mắt, quy tắc điều khoản và chương trình ưu đãi từ Bảo Long." %}{% endblock %}
+{% block subnav %}{% endblock %}
+
+{% block body %}
+<section class="kl-band">
+  {% if latest_products %}
+    <div class="kl-band__head" data-kl-rise>
+      <p class="kl-eyebrow">{% trans "Danh mục mới" %}</p>
+      <h2>{% trans "Sản phẩm bảo hiểm mới cập nhật" %}</h2>
+    </div>
+    <div class="kl-cards" style="margin-bottom: 40px;" data-kl-rise>
+      {% for product in latest_products %}
+        <article class="kl-card">
+          <p class="kl-eyebrow">{{ product.category.name }}</p>
+          <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+          <p>{{ product.summary|truncatewords:24 }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  {% if articles %}
+    <div class="kl-band__head" data-kl-rise>
+      <p class="kl-eyebrow">{% trans "Thông tin công bố" %}</p>
+      <h2>{% trans "Tin tức & thông báo sản phẩm" %}</h2>
+    </div>
+    <div class="kl-cards" data-kl-rise>
+      {% for article in articles %}
+        <article class="kl-card">
+          <p class="kl-eyebrow">{{ article.category.name|default:"Tin tức" }}</p>
+          <h3><a href="{% url 'news:article_detail' slug=article.slug %}">{{ article.title }}</a></h3>
+          <p>{{ article.summary|truncatewords:24 }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

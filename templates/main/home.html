@@ -73,7 +73,6 @@
         <button type="button" class="kl-tranh__nut" data-lui aria-label="{% trans 'Ảnh trước' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
         <div class="kl-tranh__cham" data-cham></div>
         <button type="button" class="kl-tranh__nut" data-toi aria-label="{% trans 'Ảnh sau' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>
-        <button type="button" class="kl-tranh__nut kl-tranh__nut--dung" data-dung aria-label="{% trans 'Dừng tự chuyển ảnh' %}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="kl-tranh__hai" d="M9 6.5v11M15 6.5v11"/><path class="kl-tranh__mot" d="M9 6.2v11.6l9-5.8z"/></svg></button>
       </div>
     </div>
     {% else %}
@@ -84,9 +83,9 @@
     </div>
     {% endif %}
     <div class="kl-hero__actions" data-kl-rise>
-      <a class="kl-btn kl-btn--navy kl-btn--lg" href="{{ personal_url }}">{% trans "Chọn bảo hiểm cho bạn" %}</a>
       <a class="kl-link" href="{{ business_url }}">{% trans "Dành cho doanh nghiệp" %}</a>
       <a class="kl-link" href="{{ '/ho-so-nang-luc/'|localize_url }}">{% trans "Hồ sơ năng lực" %}</a>
+      <a class="kl-link" href="{{ '/bctn/'|localize_url }}">{% trans "Báo cáo thường niên" %}</a>
     </div>
     <nav class="kl-chooser" aria-label="{% trans 'Bạn muốn bảo vệ điều gì?' %}" data-kl-rise>
       <p class="kl-chooser__q">{% trans "Bạn muốn bảo vệ điều gì?" %}</p>
@@ -340,7 +339,7 @@
                    "{% static 'js/dragon/manh-vo.js' %}": "{% static 'js/dragon/manh-vo.js' %}?v=13" } }
   </script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.3.32/dist/lenis.min.js" defer></script>
-  <script src="{% static 'js/sky/tranh.js' %}?v=14" defer></script>
+  <script src="{% static 'js/sky/tranh.js' %}?v=15" defer></script>
   <script src="{% static 'js/sky/van.js' %}?v=13" defer></script>
   <script src="{% static 'js/sky/sky.js' %}?v=13" defer></script>
   <script src="{% static 'js/sky/tang.js' %}?v=15" defer></script>

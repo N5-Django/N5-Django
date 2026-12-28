@@ -101,3 +101,29 @@ def brochure_page(request):
     }
     return render(request, 'pages/brochure.html', context)
 
+
+def policy_page(request):
+    """Trang Chính sách bảo vệ và xử lý dữ liệu cá nhân (/chinh-sach/)."""
+    from apps.news.models import InvestorDocument
+
+    policy_doc = (
+        InvestorDocument.objects.filter(is_published=True, title__icontains='dữ liệu cá nhân').first()
+        or InvestorDocument.objects.filter(is_published=True, title__icontains='chính sách').first()
+    )
+    context = {
+        'page_banner': get_page_banner('policy') or get_page_banner('about'),
+        'static_page': get_static_page_by_slug('chinh-sach'),
+        'policy_doc': policy_doc,
+        'cta_block': get_cta_block('about_cta'),
+    }
+    return render(request, 'pages/policy.html', context)
+
+
+def lookup_portal_page(request):
+    """Trang Cổng tra cứu thông tin GCNBH & thanh toán HĐBH (/tra-cuu/)."""
+    context = {
+        'page_banner': get_page_banner('lookup') or get_page_banner('about'),
+        'cta_block': get_cta_block('about_cta'),
+    }
+    return render(request, 'pages/lookup_portal.html', context)
+

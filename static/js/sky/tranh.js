@@ -81,14 +81,14 @@
 
   /* ------------------------------------------------------------ nút, phím, lúc nào thì dừng */
   be.querySelector('[data-lui]').addEventListener('click', () => toi(dich - 1)); be.querySelector('[data-toi]').addEventListener('click', () => toi(dich + 1));
-  nutDung.addEventListener('click', () => { tam = !tam; nutDung.setAttribute('aria-pressed', String(tam)); nutDung.setAttribute('aria-label', tam ? root.dataset.tenChay : root.dataset.tenDung); xong = true; dongHo(); });
+  if (nutDung) nutDung.addEventListener('click', () => { tam = !tam; nutDung.setAttribute('aria-pressed', String(tam)); nutDung.setAttribute('aria-label', tam ? root.dataset.tenChay : root.dataset.tenDung); xong = true; dongHo(); });
   root.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); toi(dich + (e.key === 'ArrowRight' ? 1 : -1)); } });
   root.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') { re = true; dongHo(); } }); root.addEventListener('pointerleave', () => { re = false; dongHo(); });
   root.addEventListener('focusin', (e) => { let f = true; try { f = e.target.matches(':focus-visible'); } catch (x) { /* trình duyệt cũ */ } ngoi = f; dongHo(); }); root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) { ngoi = false; dongHo(); } });
   document.addEventListener('visibilitychange', dongHo);
   if (window.IntersectionObserver) new IntersectionObserver((es) => { khuat = !es[es.length - 1].isIntersecting; dongHo(); }, { threshold: .35 }).observe(dai);
   const do_ = () => { W = dai.clientWidth || 1; ve(); }; if (window.ResizeObserver) new ResizeObserver(do_).observe(dai); else addEventListener('resize', do_);
-  if (reduce) nutDung.hidden = true;
+  if (reduce && nutDung) nutDung.hidden = true;
 
   // gió rồng quét ngang thanh menu (engine.js): một vệt sáng lướt trên mặt kính của khung, cùng chiều gió
   document.addEventListener('kl:gio', (e) => { root.style.setProperty('--chieu', e.detail.huong > 0 ? -1 : 1); root.classList.remove('is-gio'); void root.offsetWidth; root.classList.add('is-gio'); });

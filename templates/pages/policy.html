@@ -1,0 +1,50 @@
+{% extends "pages/_layout.html" %}
+{% load i18n localized_links %}
+
+{% block title %}{% trans "Chính sách bảo vệ dữ liệu cá nhân" %} — {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block hero_title %}{% trans "Bảo vệ và xử lý dữ liệu cá nhân" %}{% endblock %}
+{% block hero_lead %}{% trans "Cam kết minh bạch, an toàn và tuân thủ pháp luật trong thu thập, lưu trữ và xử lý dữ liệu cá nhân của Tổng công ty Cổ phần Bảo hiểm Bảo Long." %}{% endblock %}
+{% block subnav %}{% endblock %}
+
+{% block body %}
+<section class="kl-band">
+  <div class="kl-band__head" data-kl-rise>
+    <p class="kl-eyebrow">{% trans "Chính sách" %}</p>
+    <h2>{% trans "Nguyên tắc bảo vệ dữ liệu cá nhân" %}</h2>
+  </div>
+
+  {% if static_page and static_page.content %}
+    <div class="kl-prose" data-kl-rise>
+      {{ static_page.content|safe }}
+    </div>
+  {% else %}
+    <div class="kl-cards" data-kl-rise>
+      <article class="kl-card">
+        <h3>1. {% trans "Mục đích xử lý dữ liệu" %}</h3>
+        <p>{% trans "Phục vụ thẩm định, giao kết, thực hiện hợp đồng bảo hiểm, giải quyết quyền lợi bồi thường và chăm sóc khách hàng theo quy định pháp luật." %}</p>
+      </article>
+      <article class="kl-card">
+        <h3>2. {% trans "Phạm vi & bảo mật lưu trữ" %}</h3>
+        <p>{% trans "Dữ liệu được mã hóa, phân quyền truy cập nghiêm ngặt và tự động xóa/ẩn danh hóa khi hết thời hạn lưu trữ theo quy định." %}</p>
+      </article>
+      <article class="kl-card">
+        <h3>3. {% trans "Quyền của chủ thể dữ liệu" %}</h3>
+        <p>{% trans "Quý khách có quyền được biết, đồng ý, truy cập, chỉnh sửa, rút lại sự đồng ý hoặc yêu cầu xóa dữ liệu cá nhân của mình." %}</p>
+      </article>
+      <article class="kl-card">
+        <h3>4. {% trans "Đầu mối tiếp nhận yêu cầu" %}</h3>
+        <p>{% trans "Mọi yêu cầu liên quan đến dữ liệu cá nhân vui lòng liên hệ Hotline 1900 545517 hoặc email info@baohiembaolong.vn." %}</p>
+      </article>
+    </div>
+  {% endif %}
+
+  <div class="kl-band__actions" style="margin-top: 28px; display: flex; flex-wrap: wrap; gap: 14px;" data-kl-rise>
+    {% if policy_doc and policy_doc.file %}
+      <a href="{{ policy_doc.file.url }}" target="_blank" rel="noopener" class="kl-btn kl-btn--gold">
+        {% trans "Tải tài liệu Chính sách (PDF song ngữ)" %}
+      </a>
+    {% endif %}
+    <a href="{{ '/lien-he/'|localize_url }}" class="kl-btn kl-btn--navy">{% trans "Gửi yêu cầu hỗ trợ" %}</a>
+  </div>
+</section>
+{% endblock %}

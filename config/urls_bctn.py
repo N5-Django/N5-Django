@@ -13,6 +13,8 @@ urlpatterns = [
 urlpatterns += i18n_patterns(
     path('', core_views.bctn_home, name='bctn_home'),
     path('<int:year>/', core_views.bctn_home, name='bctn_home_year'),
+    path('<int:year>/<slug:section_slug>/', core_views.bctn_section, name='bctn_section_year'),
+    path('<slug:section_slug>/', core_views.bctn_section, name='bctn_section'),
     prefix_default_language=False,
 )
 

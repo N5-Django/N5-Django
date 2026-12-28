@@ -8,6 +8,7 @@ from apps.core import views as core_views
 
 urlpatterns = [
     path('healthz/', core_views.healthz, name='healthz'),
+    path('sitemap.xml', core_views.sitemap_xml, name='sitemap_xml'),
     path('i18n/', include('django.conf.urls.i18n')),
     path('ckeditor5/', include('django_ckeditor_5.urls')),
     path('private/<path:file_path>', core_views.private_file, name='private_file'),
@@ -24,6 +25,8 @@ urlpatterns += i18n_patterns(
     path('san-pham/', include('apps.products.urls')),
     path('bctn/', core_views.bctn_home, name='bctn_home_fallback'),
     path('bctn/<int:year>/', core_views.bctn_home, name='bctn_home_year_fallback'),
+    path('bctn/<int:year>/<slug:section_slug>/', core_views.bctn_section, name='bctn_section_year'),
+    path('bctn/<slug:section_slug>/', core_views.bctn_section, name='bctn_section'),
     path('', include('apps.network.urls')),
     path('', include('apps.careers.urls')),
     path('', include('apps.contact.urls')),

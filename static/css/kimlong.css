@@ -85,9 +85,7 @@ body.kl img { max-width: 100%; display: block; }
   display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 11px 14px; border-radius: 12px;
   color: var(--kl-navy); text-decoration: none; font-size: .95rem; white-space: nowrap; transition: background-color .2s, color .2s, padding .3s var(--kl-ease);
 }
-.kl-nav__panel a::after { content: "→"; color: var(--kl-gold-ink); opacity: 0; transform: translateX(-6px); transition: opacity .2s, transform .3s var(--kl-ease); }
 .kl-nav__panel a:hover, .kl-nav__panel a:focus-visible { background: var(--kl-ivory); color: var(--kl-gold-ink); }
-.kl-nav__panel a:hover::after, .kl-nav__panel a:focus-visible::after { opacity: 1; transform: none; }
 /* "Thêm": các mục tràn, mỗi mục kèm mục con, chia cột. Neo vào cả thanh menu (không neo vào nút "Thêm") và canh giữa trang:
    màn hình 901–1250px nút nằm lệch trái, neo theo nút thì cột đầu của bảng rơi ra ngoài mép trái màn hình */
 .kl-nav__more { position: static; }

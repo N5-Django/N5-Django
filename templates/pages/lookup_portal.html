@@ -1,0 +1,35 @@
+{% extends "pages/_layout.html" %}
+{% load i18n localized_links %}
+
+{% block title %}{% trans "Cổng tra cứu trực tuyến" %} — {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block hero_title %}{% trans "Cổng tra cứu Bảo Long" %}{% endblock %}
+{% block hero_lead %}{% trans "Truy cập nhanh cổng tra cứu Giấy chứng nhận bảo hiểm điện tử và cổng thanh toán hợp đồng bảo hiểm trực tuyến." %}{% endblock %}
+{% block subnav %}{% endblock %}
+
+{% block body %}
+<section class="kl-band">
+  <div class="kl-cards" data-kl-rise>
+    <article class="kl-card">
+      <p class="kl-eyebrow">tracuu.baolonginsurance.com.vn</p>
+      <h3>{% trans "Tra cứu thông tin GCNBH" %}</h3>
+      <p>{% trans "Tra cứu Giấy chứng nhận bảo hiểm xe cơ giới (biển kiểm soát, số khung, số máy) và bảo hiểm con người (tên NĐBH, số định danh)." %}</p>
+      <div style="margin-top: 18px;">
+        <a href="https://tracuu.baolonginsurance.com.vn" target="_blank" rel="noopener" class="kl-btn kl-btn--navy">
+          {% trans "Mở cổng tra cứu thông tin" %} →
+        </a>
+      </div>
+    </article>
+
+    <article class="kl-card">
+      <p class="kl-eyebrow">thanhtoan.baolonginsurance.com.vn</p>
+      <h3>{% trans "Tra cứu & thanh toán hợp đồng" %}</h3>
+      <p>{% trans "Tra cứu thông tin kỳ phí và thanh toán hợp đồng bảo hiểm trực tuyến bằng số hợp đồng và mã số tra cứu." %}</p>
+      <div style="margin-top: 18px;">
+        <a href="https://thanhtoan.baolonginsurance.com.vn" target="_blank" rel="noopener" class="kl-btn kl-btn--gold">
+          {% trans "Mở cổng thanh toán" %} →
+        </a>
+      </div>
+    </article>
+  </div>
+</section>
+{% endblock %}

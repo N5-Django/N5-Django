@@ -20,7 +20,7 @@
         <p>Cam kết đổi mới công nghệ, nâng cao trải nghiệm khách hàng và tối ưu hiệu quả kinh doanh năm {{ bctn_year }}.</p>
       </div>
       <div class="bl-cta-box__actions">
-        <a href="#noi-dung-chinh" class="bl-btn bl-btn--primary">Xem thêm →</a>
+        <a href="{% url 'bctn_section_year' year=bctn_year section_slug='thong-diep-cua-chu-tich-hdqt' %}" class="bl-btn bl-btn--primary">Xem thêm →</a>
       </div>
     </div>
   </section>
@@ -37,28 +37,28 @@
       <article class="bl-card-3d bl-bctn-chapter">
         <div class="bl-card-3d__body">
           <div class="bl-bctn-chapter__num">01</div>
-          <h3 class="bl-card-3d__title">Giới thiệu Tổng công ty Cổ phần Bảo hiểm Bảo Long</h3>
+          <h3 class="bl-card-3d__title"><a href="{% url 'bctn_section_year' year=bctn_year section_slug='gioi-thieu-tong-cong-ty' %}">Giới thiệu Tổng công ty Cổ phần Bảo hiểm Bảo Long</a></h3>
           <p class="bl-card-3d__text">Thông tin chung, tầm nhìn sứ mệnh, lịch sử hình thành và cơ cấu tổ chức.</p>
         </div>
       </article>
       <article class="bl-card-3d bl-bctn-chapter">
         <div class="bl-card-3d__body">
           <div class="bl-bctn-chapter__num">02</div>
-          <h3 class="bl-card-3d__title">Báo cáo Kết quả kinh doanh {{ bctn_year }} &amp; Kế hoạch hoạt động</h3>
+          <h3 class="bl-card-3d__title"><a href="{% url 'bctn_section_year' year=bctn_year section_slug='bao-cao-ket-qua-kinh-doanh' %}">Báo cáo Kết quả kinh doanh {{ bctn_year }} &amp; Kế hoạch hoạt động</a></h3>
           <p class="bl-card-3d__text">Các con số nổi bật, doanh thu phí bảo hiểm và định hướng tăng trưởng năm tiếp theo.</p>
         </div>
       </article>
       <article class="bl-card-3d bl-bctn-chapter">
         <div class="bl-card-3d__body">
           <div class="bl-bctn-chapter__num">03</div>
-          <h3 class="bl-card-3d__title">Báo cáo Phát triển bền vững</h3>
+          <h3 class="bl-card-3d__title"><a href="{% url 'bctn_section_year' year=bctn_year section_slug='bao-cao-phat-trien-ben-vung' %}">Báo cáo Phát triển bền vững</a></h3>
           <p class="bl-card-3d__text">Quản trị rủi ro, trách nhiệm xã hội và phát triển nguồn nhân lực.</p>
         </div>
       </article>
       <article class="bl-card-3d bl-bctn-chapter">
         <div class="bl-card-3d__body">
           <div class="bl-bctn-chapter__num">04</div>
-          <h3 class="bl-card-3d__title">Báo cáo Tài chính năm {{ bctn_year }}</h3>
+          <h3 class="bl-card-3d__title"><a href="{% url 'bctn_section_year' year=bctn_year section_slug='bao-cao-tai-chinh' %}">Báo cáo Tài chính năm {{ bctn_year }}</a></h3>
           <p class="bl-card-3d__text">Báo cáo tài chính đã kiểm toán, bảng cân đối kế toán và lưu chuyển tiền tệ.</p>
         </div>
       </article>

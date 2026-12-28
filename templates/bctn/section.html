@@ -1,0 +1,69 @@
+{% extends "bctn/base.html" %}
+
+{% block title %}{{ section.title }} — Báo cáo thường niên {{ bctn_year }}{% endblock %}
+
+{% block content %}
+  <section class="bl-hero-stage" style="min-height: 260px;">
+    <div class="bl-hero-slide is-active" style="min-height: 260px;">
+      <div class="bl-hero__glass-card">
+        <span class="bl-hero__eyebrow">{{ section.eyebrow }} • {{ bctn_year }}</span>
+        <h1 class="bl-hero__title">{{ section.title }}</h1>
+        <p class="bl-hero__subtitle">{{ section.lead }}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="bl-section">
+    <div style="display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px;">
+      <a href="{% if site_mode == 'bctn' %}{% url 'bctn_home_year' year=bctn_year %}{% else %}{% url 'bctn_home_year_fallback' year=bctn_year %}{% endif %}" class="bl-btn bl-btn--outline">← Tổng quan BCTN {{ bctn_year }}</a>
+      {% for slug, item in sections_nav.items %}
+        <a href="{% url 'bctn_section_year' year=bctn_year section_slug=slug %}" class="bl-btn {% if slug == section_slug %}bl-btn--primary{% else %}bl-btn--outline{% endif %}">
+          {{ item.title }}
+        </a>
+      {% endfor %}
+    </div>
+
+    {% if section.highlights %}
+      <div class="bl-promo-grid" style="margin-bottom: 28px;">
+        {% for val, label in section.highlights %}
+          <article class="bl-card-3d">
+            <div class="bl-card-3d__body">
+              <h3 class="bl-card-3d__title" style="font-size: 1.6rem;">{{ val }}</h3>
+              <p class="bl-card-3d__text">{{ label }}</p>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="bl-cta-box" style="margin-bottom: 28px;">
+      <div>
+        <h2>{{ section.title }}</h2>
+        <p>{{ section.body }}</p>
+      </div>
+      <div class="bl-cta-box__actions">
+        <a href="{% url 'news:investor_list' %}" class="bl-btn bl-btn--primary">Tài liệu Cổ đông &amp; BCTC →</a>
+      </div>
+    </div>
+
+    {% if branches %}
+      <div class="bl-section__head">
+        <div>
+          <h2 class="bl-section__title">Danh sách đơn vị hoạt động ({{ branches|length }})</h2>
+        </div>
+      </div>
+      <div class="bl-promo-grid">
+        {% for b in branches %}
+          <article class="bl-card-3d">
+            <div class="bl-card-3d__body">
+              <span class="bl-hero__eyebrow">{{ b.province.name|default:"Toàn quốc" }}</span>
+              <h3 class="bl-card-3d__title">{{ b.name }}</h3>
+              <p class="bl-card-3d__text">{{ b.address }}</p>
+              {% if b.phone %}<p class="bl-card-3d__text">ĐT: {{ b.phone }}</p>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

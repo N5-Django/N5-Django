@@ -72,11 +72,17 @@ class NetworkModelsAndViewsTests(TestCase):
         self.assertEqual(self.hanoi_member.display_no(), '2')
         self.assertEqual(self.hanoi_office.display_no(), '2.1')
         self.assertIn('10.788650,106.697450', self.hq.maps_url())
+        self.assertIn('output=embed', self.hq.maps_embed_url())
 
     def test_branch_list_and_json_api(self):
         res = self.client.get(reverse('network:branch_list'))
         self.assertEqual(res.status_code, 200)
         self.assertContains(res, 'Trụ sở chính Bảo Long')
+        self.assertContains(res, 'kl-bl9-stats')
+        self.assertContains(res, 'kl-bl9-branch-card')
+        self.assertContains(res, 'kl-bl9-map-frame')
+        self.assertEqual(res.context['network_stats']['total'], 3)
+        self.assertEqual(res.context['network_stats']['provinces'], 2)
 
         json_res = self.client.get(reverse('network:branch_json'), {'vung': 'NORTH'})
         self.assertEqual(json_res.status_code, 200)

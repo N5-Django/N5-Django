@@ -44,12 +44,29 @@ class CareersTests(TestCase):
 
     def test_job_list_and_detail_views(self):
         self.assertEqual(self.client.get(reverse('careers:careers_hub')).status_code, 200)
+        soon_job = JobPosting.objects.create(
+            title='Chuyên viên Pháp chế',
+            slug='chuyen-vien-phap-che',
+            department='Pháp chế',
+            province=self.province,
+            quantity=1,
+            deadline=timezone.localdate() + timedelta(days=3),
+            description='Gấp',
+            status=JobPosting.Status.OPEN,
+        )
+        self.assertTrue(soon_job.is_closing_soon)
+        self.assertFalse(self.open_job.is_closing_soon)
+
         list_res = self.client.get(reverse('careers:job_list'))
         self.assertEqual(list_res.status_code, 200)
         self.assertContains(list_res, 'Chuyên viên Bồi thường')
+        self.assertContains(list_res, 'bl-bl9-badge--soon')
+        self.assertContains(list_res, 'bl-bl9-badge--open')
+        self.assertContains(list_res, 'bl-bl9-badge--expired')
 
         detail_res = self.client.get(reverse('careers:job_detail', args=[self.open_job.slug]))
         self.assertEqual(detail_res.status_code, 200)
+        self.assertContains(detail_res, 'kl-bl9-form-card')
 
     def test_apply_saves_private_cv_prevents_duplicate_and_blocks_expired(self):
         with TemporaryDirectory() as tmp_dir:

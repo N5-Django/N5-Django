@@ -2,23 +2,31 @@
 {% load i18n static %}
 
 {% block title %}{{ job.title }} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block body_class %}kl-sub{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}?v=20261228" />
 {% endblock %}
 
-{% block content %}
-  <section class="bl-page-banner">
-    <div class="bl-bl9-job-meta" style="margin-bottom: 10px;">
-      <span class="bl-bl9-badge">{{ job.province.name }}</span>
-      <span class="bl-bl9-badge">{{ job.department }}</span>
-      {% if job.is_expired or job.status == 'CLOSED' %}
-        <span class="bl-bl9-badge bl-bl9-badge--expired">{% if LANGUAGE_CODE == 'en' %}Expired / Closed{% else %}Hết hạn / Đã đóng{% endif %}</span>
-      {% endif %}
+{% block main %}
+<main id="noi-dung" class="kl-bl9-main">
+  <header class="kl-bl9-hero">
+    <div class="kl-bl9-hero__inner">
+      <div class="bl-bl9-job-meta">
+        <span class="bl-bl9-badge bl-bl9-badge--gold">{{ job.province.name }}</span>
+        <span class="bl-bl9-badge">{{ job.department }}</span>
+        {% if job.is_expired or job.status == 'CLOSED' %}
+          <span class="bl-bl9-badge bl-bl9-badge--expired">{% if LANGUAGE_CODE == 'en' %}Expired / Closed{% else %}Hết hạn / Đã đóng{% endif %}</span>
+        {% elif job.is_closing_soon %}
+          <span class="bl-bl9-badge bl-bl9-badge--soon">{% if LANGUAGE_CODE == 'en' %}Closing soon ({{ job.days_left }}d left){% else %}Sắp hết hạn · còn {{ job.days_left }} ngày{% endif %}</span>
+        {% else %}
+          <span class="bl-bl9-badge bl-bl9-badge--open">{% if LANGUAGE_CODE == 'en' %}Open · Deadline {{ job.deadline|date:"d/m/Y" }}{% else %}Đang nhận hồ sơ · Hạn {{ job.deadline|date:"d/m/Y" }}{% endif %}</span>
+        {% endif %}
+      </div>
+      <h1 class="kl-bl9-hero__title">{{ job.title }}</h1>
+      <p class="kl-bl9-hero__lead">{% if LANGUAGE_CODE == 'en' %}Quantity:{% else %}Số lượng:{% endif %} {{ job.quantity }} · {% if LANGUAGE_CODE == 'en' %}Salary:{% else %}Mức lương:{% endif %} {{ job.salary_text }} · {% if LANGUAGE_CODE == 'en' %}Deadline:{% else %}Hạn nộp:{% endif %} {{ job.deadline|date:"d/m/Y" }}</p>
     </div>
-    <h1 class="bl-section__title">{{ job.title }}</h1>
-    <p>{% if LANGUAGE_CODE == 'en' %}Quantity:{% else %}Số lượng:{% endif %} {{ job.quantity }} · {% if LANGUAGE_CODE == 'en' %}Salary:{% else %}Mức lương:{% endif %} {{ job.salary_text }} · {% if LANGUAGE_CODE == 'en' %}Deadline:{% else %}Hạn nộp:{% endif %} {{ job.deadline|date:"d/m/Y" }}</p>
-  </section>
+  </header>
 
   {% if messages or submitted %}
     <div class="bl-bl9-alert bl-bl9-alert--success">
@@ -27,24 +35,27 @@
     </div>
   {% endif %}
 
-  <div class="bl-bl9-split">
-    <section class="bl-bl9-panel">
-      <h2>{% if LANGUAGE_CODE == 'en' %}Job Description{% else %}Mô tả công việc{% endif %}</h2>
-      <div class="bl-bl9-richtext">{{ job.description|linebreaks }}</div>
+  <div class="kl-bl9-split">
+    <section class="kl-bl9-panel">
+      <h2 class="kl-bl9-panel__title">{% if LANGUAGE_CODE == 'en' %}Job Description{% else %}Mô tả công việc{% endif %}</h2>
+      <div class="kl-bl9-richtext">{{ job.description|linebreaks }}</div>
 
       {% if job.requirements %}
-        <h2>{% if LANGUAGE_CODE == 'en' %}Requirements{% else %}Yêu cầu ứng viên{% endif %}</h2>
-        <div class="bl-bl9-richtext">{{ job.requirements|linebreaks }}</div>
+        <h2 class="kl-bl9-panel__title">{% if LANGUAGE_CODE == 'en' %}Requirements{% else %}Yêu cầu ứng viên{% endif %}</h2>
+        <div class="kl-bl9-richtext">{{ job.requirements|linebreaks }}</div>
       {% endif %}
 
       {% if job.benefits %}
-        <h2>{% if LANGUAGE_CODE == 'en' %}Benefits{% else %}Quyền lợi{% endif %}</h2>
-        <div class="bl-bl9-richtext">{{ job.benefits|linebreaks }}</div>
+        <h2 class="kl-bl9-panel__title">{% if LANGUAGE_CODE == 'en' %}Benefits{% else %}Quyền lợi{% endif %}</h2>
+        <div class="kl-bl9-richtext">{{ job.benefits|linebreaks }}</div>
       {% endif %}
     </section>
 
-    <aside class="bl-bl9-panel">
-      <h2>{% if LANGUAGE_CODE == 'en' %}Apply Online{% else %}Nộp hồ sơ ứng tuyển{% endif %}</h2>
+    <aside class="kl-bl9-form-card">
+      <div class="kl-bl9-form-card__head">
+        <span class="bl-bl9-badge bl-bl9-badge--gold" style="margin-bottom: 10px;">{% if LANGUAGE_CODE == 'en' %}Confidential CV{% else %}Bảo mật hồ sơ{% endif %}</span>
+        <h2>{% if LANGUAGE_CODE == 'en' %}Apply Online{% else %}Nộp hồ sơ ứng tuyển{% endif %}</h2>
+      </div>
       {% if job.accepting_applications %}
         <form action="{% url 'careers:job_apply' job.slug %}" method="post" enctype="multipart/form-data" class="bl-bl9-form">
           {% csrf_token %}
@@ -62,7 +73,7 @@
               {% if field.errors %}<div class="bl-bl9-error">{{ field.errors }}</div>{% endif %}
             </div>
           {% endfor %}
-          <button type="submit" class="bl-btn bl-btn--primary">{% if LANGUAGE_CODE == 'en' %}Submit Application{% else %}Gửi hồ sơ ứng tuyển{% endif %}</button>
+          <button type="submit" class="kl-btn kl-btn--gold kl-btn--lg">{% if LANGUAGE_CODE == 'en' %}Submit Application →{% else %}Gửi hồ sơ ứng tuyển →{% endif %}</button>
         </form>
       {% else %}
         <div class="bl-bl9-alert bl-bl9-alert--warning">
@@ -71,4 +82,9 @@
       {% endif %}
     </aside>
   </div>
+
+  {% if cta_block %}
+    <div class="kl-bl9-cta-wrap">{% include "blocks/cta_block.html" %}</div>
+  {% endif %}
+</main>
 {% endblock %}

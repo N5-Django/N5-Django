@@ -1,163 +1,585 @@
-/* CSS dùng chung cho Network, Careers, Claims & Contact (BL-9) */
+/* Kim Long UI/UX cho các trang nghiệp vụ BL-9: Mạng lưới, Tuyển dụng - Đại lý, Bồi thường & Liên hệ.
+   Đọc biến màu, font và bán kính từ tokens.css để đồng bộ hoàn toàn với hệ giao diện Kim Long. */
+
+.kl-bl9-main {
+  position: relative;
+  padding: 0 var(--kl-gutter) clamp(64px, 8vw, 112px);
+  overflow-x: clip;
+}
+
+.kl-bl9-main > * {
+  max-width: var(--kl-max);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ---------- Hero tràn màn hình phong cách Kim Long ---------- */
+.kl-bl9-main > .kl-bl9-hero {
+  max-width: none;
+  width: 100vw;
+  margin: 0 calc(50% - 50vw) clamp(36px, 5vw, 64px);
+  background: radial-gradient(circle at 88% 18%, rgba(201, 160, 74, .18), transparent 42%), var(--kl-navy);
+  color: var(--kl-ivory);
+  padding: clamp(56px, 8vw, 108px) var(--kl-gutter) clamp(48px, 6vw, 80px);
+  border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px);
+}
+
+.kl-bl9-hero__inner {
+  max-width: var(--kl-max);
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+}
+
+.kl-bl9-hero__eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(241, 213, 143, .14);
+  border: 1px solid rgba(241, 213, 143, .36);
+  color: var(--kl-gold-bright);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.kl-bl9-hero__title {
+  font-family: var(--kl-font-display);
+  font-weight: 600;
+  font-size: clamp(2.1rem, 4.6vw, 4rem);
+  line-height: 1.06;
+  color: var(--kl-ivory);
+  max-width: 22ch;
+}
+
+.kl-bl9-hero__lead {
+  max-width: 60ch;
+  font-size: clamp(1rem, 1.2vw, 1.15rem);
+  color: #dfe4ec;
+  line-height: 1.65;
+}
+
+/* ---------- Thẻ thống kê Mạng lưới ---------- */
+.kl-bl9-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 1.6vw, 20px);
+  margin-bottom: clamp(24px, 3vw, 36px);
+}
+
+.kl-bl9-stat {
+  background: var(--kl-paper);
+  border: 1px solid var(--kl-border);
+  border-radius: var(--kl-radius-sm);
+  padding: 20px 22px;
+  display: grid;
+  gap: 6px;
+}
+
+.kl-bl9-stat--accent {
+  background: var(--kl-navy);
+  color: var(--kl-ivory);
+  border-color: transparent;
+}
+
+.kl-bl9-stat__num {
+  font-family: var(--kl-font-display);
+  font-weight: 700;
+  font-size: clamp(1.9rem, 3vw, 2.75rem);
+  line-height: 1;
+  color: var(--kl-navy);
+}
+
+.kl-bl9-stat--accent .kl-bl9-stat__num {
+  color: var(--kl-gold-bright);
+}
+
+.kl-bl9-stat__label {
+  font-size: .88rem;
+  font-weight: 600;
+  color: var(--kl-ink-soft);
+}
+
+.kl-bl9-stat--accent .kl-bl9-stat__label {
+  color: #dfe4ec;
+}
+
+/* ---------- Thẻ / Panel chung ---------- */
+.kl-bl9-panel,
 .bl-bl9-panel {
-  background: var(--bl-surface);
-  border: 1px solid var(--bl-border);
-  border-radius: var(--bl-radius-md);
-  padding: 24px;
-  box-shadow: var(--bl-shadow-sm);
+  background: var(--kl-paper);
+  border: 1px solid var(--kl-border);
+  border-radius: var(--kl-radius);
+  padding: clamp(22px, 3vw, 34px);
   margin-bottom: 24px;
+}
+
+.kl-bl9-panel__title {
+  font-family: var(--kl-font-display);
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  color: var(--kl-navy);
+  margin-bottom: 16px;
+}
+
+/* ---------- Bộ lọc Kim Long ---------- */
+.kl-bl9-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
 }
 
 .bl-bl9-filters {
   display: grid;
-  grid-template-columns: 1fr 1fr 1.6fr auto;
+  grid-template-columns: 1fr 1fr 1.5fr auto;
   gap: 12px;
-  margin-bottom: 20px;
+  width: 100%;
+}
+
+.bl-bl9-filters--2 {
+  grid-template-columns: 1fr 1fr auto;
 }
 
 .bl-bl9-filters select,
 .bl-bl9-filters input,
 .bl-bl9-form input[type="text"],
 .bl-bl9-form input[type="email"],
+.bl-bl9-form input[type="tel"],
 .bl-bl9-form input[type="file"],
 .bl-bl9-form select,
 .bl-bl9-form textarea {
   width: 100%;
-  padding: 10px 12px;
-  border: 1px solid #cbd5e1;
-  border-radius: var(--bl-radius-sm);
-  font-family: inherit;
-  font-size: 0.95rem;
+  padding: 12px 14px;
+  border: 1.5px solid rgba(10, 26, 51, .16);
+  border-radius: var(--kl-radius-sm);
+  font-family: var(--kl-font-text);
+  font-size: .96rem;
   background: #fff;
-  color: var(--bl-text);
+  color: var(--kl-navy);
+  transition: border-color .2s ease, box-shadow .2s ease;
 }
 
+.bl-bl9-filters select:focus,
+.bl-bl9-filters input:focus,
+.bl-bl9-form input:focus,
+.bl-bl9-form select:focus,
+.bl-bl9-form textarea:focus {
+  outline: none;
+  border-color: var(--kl-gold-deep);
+  box-shadow: 0 0 0 3px rgba(201, 160, 74, .22);
+}
+
+.kl-bl9-view-switch {
+  display: inline-flex;
+  background: var(--kl-ivory-2);
+  padding: 4px;
+  border-radius: 999px;
+  gap: 4px;
+}
+
+.kl-bl9-view-btn {
+  border: 0;
+  background: transparent;
+  color: var(--kl-ink-soft);
+  font: 600 .86rem/1 var(--kl-font-text);
+  padding: 10px 16px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color .2s ease, color .2s ease;
+}
+
+.kl-bl9-view-btn[aria-pressed="true"] {
+  background: var(--kl-navy);
+  color: var(--kl-gold-bright);
+}
+
+/* ---------- Bố cục Mạng lưới: Thẻ chi nhánh + Bản đồ trực quan ---------- */
+.kl-bl9-network-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(18px, 2.4vw, 28px);
+  align-items: start;
+}
+
+.kl-bl9-branch-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 16px;
+}
+
+.kl-bl9-branch-card {
+  background: var(--kl-paper);
+  border: 1.5px solid var(--kl-border);
+  border-radius: calc(var(--kl-radius-sm) + 4px);
+  padding: 20px;
+  display: grid;
+  gap: 12px;
+  align-content: space-between;
+  transition: transform .35s var(--kl-ease), border-color .25s ease, box-shadow .35s var(--kl-ease);
+}
+
+.kl-bl9-branch-card:hover,
+.kl-bl9-branch-card.is-selected {
+  transform: translateY(-3px);
+  border-color: var(--kl-gold);
+  box-shadow: 0 18px 40px rgba(10, 26, 51, .1);
+}
+
+.kl-bl9-branch-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.kl-bl9-branch-card__no {
+  font-family: var(--kl-font-display);
+  font-weight: 700;
+  font-size: 1rem;
+  color: var(--kl-gold-ink);
+}
+
+.kl-bl9-branch-card__name {
+  font-family: var(--kl-font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  line-height: 1.25;
+  color: var(--kl-navy);
+}
+
+.kl-bl9-branch-card__meta {
+  display: grid;
+  gap: 6px;
+  font-size: .92rem;
+  color: var(--kl-ink-soft);
+}
+
+.kl-bl9-branch-card__meta a {
+  color: var(--kl-navy);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.kl-bl9-branch-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding-top: 8px;
+  border-top: 1px solid var(--kl-ivory-2);
+}
+
+.kl-bl9-map-card {
+  position: sticky;
+  top: 96px;
+  background: var(--kl-paper);
+  border: 1px solid var(--kl-border);
+  border-radius: var(--kl-radius);
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(10, 26, 51, .1);
+  display: grid;
+  gap: 14px;
+}
+
+.kl-bl9-map-frame {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border: 0;
+  border-radius: var(--kl-radius-sm);
+  background: var(--kl-ivory-2);
+}
+
+.kl-bl9-map-card__info {
+  display: grid;
+  gap: 6px;
+}
+
+.kl-bl9-map-card__title {
+  font-family: var(--kl-font-display);
+  font-size: 1.3rem;
+  color: var(--kl-navy);
+}
+
+/* ---------- Bảng fallback (khi bật chế độ bảng) ---------- */
 .bl-bl9-table-wrap {
   overflow-x: auto;
+  background: var(--kl-paper);
+  border: 1px solid var(--kl-border);
+  border-radius: var(--kl-radius-sm);
+}
+
+.bl-bl9-table-wrap[hidden] {
+  display: none;
 }
 
 .bl-bl9-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.92rem;
+  font-size: .92rem;
 }
 
 .bl-bl9-table th,
 .bl-bl9-table td {
-  padding: 11px 12px;
-  border-bottom: 1px solid #e2e8f0;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--kl-ivory-2);
   text-align: left;
   vertical-align: top;
 }
 
 .bl-bl9-table th {
-  background: var(--bl-primary-soft);
-  color: var(--bl-primary-deep);
+  background: var(--kl-navy);
+  color: var(--kl-gold-bright);
   font-weight: 700;
 }
 
+/* ---------- Badge Kim Long ---------- */
 .bl-bl9-badge {
-  display: inline-block;
-  padding: 3px 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
   border-radius: 999px;
-  background: var(--bl-primary-soft);
-  color: var(--bl-primary-dark);
-  font-size: 0.8rem;
-  font-weight: 600;
+  background: var(--kl-ivory-2);
+  color: var(--kl-navy);
+  font-size: .8rem;
+  font-weight: 700;
   text-decoration: none;
+}
+
+.bl-bl9-badge--gold {
+  background: rgba(201, 160, 74, .2);
+  color: var(--kl-gold-ink);
+  border: 1px solid rgba(184, 134, 44, .35);
+}
+
+.bl-bl9-badge--open {
+  background: #ecfdf5;
+  color: #065f46;
+  border: 1px solid rgba(5, 150, 105, .28);
+}
+
+.bl-bl9-badge--soon {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid rgba(217, 119, 6, .4);
 }
 
 .bl-bl9-badge--expired {
   background: #fee2e2;
   color: #b91c1c;
+  border: 1px solid rgba(185, 28, 28, .25);
 }
 
 .bl-bl9-muted {
-  color: var(--bl-muted);
-  font-size: 0.88rem;
+  color: var(--kl-ink-soft);
+  font-size: .9rem;
 }
 
-.bl-bl9-job-list {
+/* ---------- Bố cục 2 cột Bồi thường & Liên hệ (Trái: Quy trình + Hotline | Phải: Form thẻ nổi) ---------- */
+.kl-bl9-split {
   display: grid;
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(20px, 3vw, 36px);
+  align-items: start;
+  margin-bottom: clamp(32px, 4vw, 56px);
 }
 
-.bl-bl9-job-card {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  padding: 18px 20px;
-  border: 1px solid var(--bl-border);
-  border-radius: var(--bl-radius-md);
-  background: #fff;
-  flex-wrap: wrap;
+.kl-bl9-guide {
+  display: grid;
+  gap: 20px;
 }
 
-.bl-bl9-job-card.is-expired {
-  opacity: 0.72;
+.kl-bl9-hotline {
+  background: radial-gradient(circle at 90% 15%, rgba(201, 160, 74, .22), transparent 45%), var(--kl-navy);
+  color: var(--kl-ivory);
+  border-radius: var(--kl-radius);
+  padding: clamp(24px, 3vw, 34px);
+  display: grid;
+  gap: 12px;
 }
 
-.bl-bl9-job-meta {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 6px;
+.kl-bl9-hotline__eyebrow {
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--kl-gold-bright);
 }
 
-.bl-bl9-job-title {
-  margin: 4px 0;
-  font-size: 1.15rem;
-  color: var(--bl-primary-deep);
+.kl-bl9-hotline__phone {
+  font-family: var(--kl-font-display);
+  font-weight: 700;
+  font-size: clamp(2rem, 3.6vw, 2.9rem);
+  line-height: 1.05;
+  color: var(--kl-gold-bright);
+  text-decoration: none;
+  width: fit-content;
 }
 
-.bl-bl9-job-title a {
+.kl-bl9-hotline__meta {
+  display: grid;
+  gap: 6px;
+  font-size: .94rem;
+  color: #dfe4ec;
+}
+
+.kl-bl9-hotline__meta a {
+  color: var(--kl-gold-bright);
   text-decoration: none;
 }
 
-.bl-bl9-split {
+.kl-bl9-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
   display: grid;
-  grid-template-columns: 1.45fr 1fr;
-  gap: 24px;
+  gap: 14px;
+}
+
+.kl-bl9-step {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  gap: 14px;
   align-items: start;
+  padding: 14px 16px;
+  border-radius: var(--kl-radius-sm);
+  background: var(--kl-ivory);
+}
+
+.kl-bl9-step__num {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--kl-navy);
+  color: var(--kl-gold-bright);
+  font-family: var(--kl-font-display);
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.kl-bl9-step__title {
+  font-weight: 700;
+  color: var(--kl-navy);
+  margin-bottom: 3px;
+}
+
+.kl-bl9-step__desc {
+  font-size: .9rem;
+  color: var(--kl-ink-soft);
+  line-height: 1.5;
+}
+
+.kl-bl9-form-card {
+  position: relative;
+  background: var(--kl-paper);
+  border: 1px solid rgba(10, 26, 51, .08);
+  border-top: 5px solid var(--kl-gold);
+  border-radius: var(--kl-radius);
+  padding: clamp(26px, 3.4vw, 42px);
+  box-shadow: 0 28px 68px rgba(10, 26, 51, .14);
+}
+
+.kl-bl9-form-card__head {
+  margin-bottom: 20px;
+}
+
+.kl-bl9-form-card__head h2 {
+  font-family: var(--kl-font-display);
+  font-size: clamp(1.5rem, 2.4vw, 2.1rem);
+  color: var(--kl-navy);
+  margin-bottom: 6px;
 }
 
 .bl-bl9-form {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 .bl-bl9-field label {
   display: block;
   font-weight: 600;
   margin-bottom: 6px;
-  font-size: 0.92rem;
+  font-size: .92rem;
+  color: var(--kl-navy);
 }
 
 .bl-bl9-field--checkbox label {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 10px;
   font-weight: 500;
+  line-height: 1.5;
+}
+
+.bl-bl9-field--checkbox input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 3px;
+  flex: none;
+  accent-color: var(--kl-navy);
 }
 
 .bl-bl9-error {
   color: #b91c1c;
-  font-size: 0.85rem;
-  margin-top: 4px;
+  font-size: .85rem;
+  margin-top: 5px;
+  font-weight: 600;
 }
 
+/* ---------- Pills nghiệp vụ Bồi thường ---------- */
+.bl-bl9-pills {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 22px;
+}
+
+.bl-bl9-pill {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--kl-paper);
+  border: 1.5px solid var(--kl-border);
+  text-decoration: none;
+  font-size: .9rem;
+  font-weight: 600;
+  color: var(--kl-navy);
+  transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+}
+
+.bl-bl9-pill:hover {
+  border-color: var(--kl-gold);
+  background: var(--kl-ivory-2);
+}
+
+.bl-bl9-pill.is-active {
+  background: var(--kl-navy);
+  color: var(--kl-gold-bright);
+  border-color: var(--kl-navy);
+}
+
+/* ---------- Cảnh báo & Thông báo ---------- */
 .bl-bl9-alert {
-  padding: 14px 18px;
-  border-radius: var(--bl-radius-sm);
-  margin: 16px 0;
+  padding: 16px 20px;
+  border-radius: var(--kl-radius-sm);
+  margin-bottom: 20px;
   border-left: 4px solid;
+  font-size: .94rem;
+  line-height: 1.55;
 }
 
 .bl-bl9-alert--warning {
   background: #fffbeb;
-  border-color: #d97706;
-  color: #92400e;
+  border-color: var(--kl-gold-deep);
+  color: #78350f;
 }
 
 .bl-bl9-alert--success {
@@ -172,39 +594,122 @@
   color: #991b1b;
 }
 
-.bl-bl9-pills {
+/* ---------- Hub Tuyển dụng - Đại lý & Danh sách việc làm ---------- */
+.kl-bl9-hub-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(18px, 2.4vw, 28px);
+  margin-bottom: clamp(36px, 5vw, 64px);
+}
+
+.kl-bl9-hub-card {
+  background: var(--kl-paper);
+  border: 1px solid var(--kl-border);
+  border-radius: var(--kl-radius);
+  padding: clamp(28px, 3.6vw, 44px);
+  display: grid;
+  gap: 18px;
+  align-content: space-between;
+  transition: transform .45s var(--kl-ease), box-shadow .45s var(--kl-ease);
+}
+
+.kl-bl9-hub-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 26px 60px rgba(10, 26, 51, .12);
+}
+
+.kl-bl9-hub-card--navy {
+  background: radial-gradient(circle at 85% 15%, rgba(201, 160, 74, .22), transparent 45%), var(--kl-navy);
+  color: var(--kl-ivory);
+  border-color: transparent;
+}
+
+.kl-bl9-hub-card__title {
+  font-family: var(--kl-font-display);
+  font-size: clamp(1.6rem, 2.6vw, 2.3rem);
+  line-height: 1.12;
+  color: var(--kl-navy);
+}
+
+.kl-bl9-hub-card--navy .kl-bl9-hub-card__title {
+  color: var(--kl-ivory);
+}
+
+.kl-bl9-hub-card__list {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 8px;
+  color: var(--kl-ink-soft);
+  font-size: .95rem;
+}
+
+.kl-bl9-hub-card--navy .kl-bl9-hub-card__list {
+  color: #dfe4ec;
+}
+
+.bl-bl9-job-list {
+  display: grid;
+  gap: 16px;
+}
+
+.bl-bl9-job-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  padding: clamp(20px, 2.5vw, 28px);
+  border: 1.5px solid var(--kl-border);
+  border-left: 5px solid var(--kl-gold);
+  border-radius: calc(var(--kl-radius-sm) + 6px);
+  background: var(--kl-paper);
+  flex-wrap: wrap;
+  transition: transform .35s var(--kl-ease), box-shadow .35s var(--kl-ease);
+}
+
+.bl-bl9-job-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 18px 40px rgba(10, 26, 51, .08);
+}
+
+.bl-bl9-job-card.is-expired {
+  opacity: .72;
+  border-left-color: #cbd5e1;
+}
+
+.bl-bl9-job-meta {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-  margin: 16px 0;
+  margin-bottom: 10px;
 }
 
-.bl-bl9-pill {
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: #fff;
-  border: 1px solid var(--bl-border);
+.bl-bl9-job-title {
+  margin: 0 0 8px;
+  font-family: var(--kl-font-display);
+  font-size: clamp(1.25rem, 2vw, 1.55rem);
+  color: var(--kl-navy);
+}
+
+.bl-bl9-job-title a {
+  color: inherit;
   text-decoration: none;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--bl-primary-dark);
 }
 
-.bl-bl9-pill.is-active {
-  background: var(--bl-primary);
-  color: #fff;
+.bl-bl9-job-title a:hover {
+  color: var(--kl-gold-ink);
 }
 
 .bl-bl9-pagination {
   display: flex;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 24px;
 }
 
 .bl-bl9-sep {
   border: none;
-  border-top: 1px solid #e2e8f0;
-  margin: 16px 0;
+  border-top: 1px solid var(--kl-ivory-2);
+  margin: 14px 0;
 }
 
 .bl-bl9-quicklinks {
@@ -216,14 +721,37 @@
 }
 
 .bl-bl9-quicklinks a {
-  color: var(--bl-primary);
+  color: var(--kl-navy);
   text-decoration: none;
   font-weight: 600;
 }
 
-@media (max-width: 900px) {
+.bl-bl9-quicklinks a:hover {
+  color: var(--kl-gold-ink);
+}
+
+.kl-bl9-richtext {
+  color: var(--kl-navy);
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+.kl-bl9-cta-wrap {
+  margin-top: clamp(32px, 4vw, 56px);
+}
+
+@media (max-width: 980px) {
+  .kl-bl9-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .kl-bl9-network-grid,
+  .kl-bl9-split,
+  .kl-bl9-hub-grid,
   .bl-bl9-filters,
-  .bl-bl9-split {
+  .bl-bl9-filters--2 {
     grid-template-columns: 1fr;
+  }
+  .kl-bl9-map-card {
+    position: static;
   }
 }

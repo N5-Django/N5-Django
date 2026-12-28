@@ -2,27 +2,46 @@
 {% load i18n static %}
 
 {% block title %}{% trans "Đã tiếp nhận yêu cầu" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block body_class %}kl-sub{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}?v=20261228" />
 {% endblock %}
 
-{% block content %}
-  <section class="bl-section">
-    <div class="bl-bl9-panel" style="max-width: 720px; margin: 24px auto; text-align: center;">
-      <span class="bl-bl9-badge" style="margin-bottom: 12px;">{% if LANGUAGE_CODE == 'en' %}Submission Confirmed{% else %}Đã ghi nhận thành công{% endif %}</span>
-      <h1 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}Thank you for contacting Bao Long Insurance{% else %}Cảm ơn quý khách đã gửi yêu cầu tới Bảo hiểm Bảo Long{% endif %}</h1>
-      <p class="bl-bl9-muted" style="margin: 14px 0 24px;">
+{% block main %}
+<main id="noi-dung" class="kl-bl9-main">
+  <header class="kl-bl9-hero">
+    <div class="kl-bl9-hero__inner">
+      <span class="kl-bl9-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Submission Confirmed{% else %}Đã ghi nhận thành công{% endif %}</span>
+      <h1 class="kl-bl9-hero__title">{% if LANGUAGE_CODE == 'en' %}Thank you for contacting Bao Long Insurance{% else %}Cảm ơn quý khách đã gửi yêu cầu{% endif %}</h1>
+      <p class="kl-bl9-hero__lead">
         {% if LANGUAGE_CODE == 'en' %}
           Our specialists have received your information and will contact you shortly.
         {% else %}
-          Bộ phận phụ trách đã tiếp nhận thông tin và sẽ liên hệ lại với quý khách trong thời gian sớm nhất.
+          Bộ phận phụ trách của Bảo hiểm Bảo Long đã tiếp nhận thông tin và sẽ liên hệ lại với quý khách trong thời gian sớm nhất.
         {% endif %}
       </p>
-      <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
-        <a href="{% url 'home' %}" class="bl-btn bl-btn--primary">{% if LANGUAGE_CODE == 'en' %}Back to Home{% else %}Về trang chủ{% endif %}</a>
-        <a href="{% url 'network:branch_list' %}" class="bl-switch-pill" style="padding:12px 18px;">{% if LANGUAGE_CODE == 'en' %}Find Branches{% else %}Tra cứu mạng lưới{% endif %}</a>
-      </div>
+    </div>
+  </header>
+
+  <section class="kl-bl9-form-card" style="max-width: 720px; margin: 0 auto 36px; text-align: center;">
+    <span class="bl-bl9-badge bl-bl9-badge--open" style="margin-bottom: 14px;">
+      {% if LANGUAGE_CODE == 'en' %}Ticket Recorded{% else %}Hồ sơ đã lưu hệ thống{% endif %}
+    </span>
+    <h2 style="font-family: var(--kl-font-display); font-size: 1.7rem; margin-bottom: 10px;">
+      {% if LANGUAGE_CODE == 'en' %}Need immediate support?{% else %}Cần hỗ trợ khẩn cấp?{% endif %}
+    </h2>
+    <p class="bl-bl9-muted" style="margin-bottom: 24px;">
+      {% if LANGUAGE_CODE == 'en' %}Call our 24/7 hotline {{ site_settings.hotline|default:"1900 545517" }} or explore our nationwide branch network.{% else %}Liên hệ tổng đài 24/7 {{ site_settings.hotline|default:"1900 545517" }} hoặc tra cứu điểm giao dịch gần nhất.{% endif %}
+    </p>
+    <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+      <a href="{% url 'home' %}" class="kl-btn kl-btn--navy">{% if LANGUAGE_CODE == 'en' %}Back to Home{% else %}Về trang chủ{% endif %}</a>
+      <a href="{% url 'network:branch_list' %}" class="kl-btn kl-btn--gold">{% if LANGUAGE_CODE == 'en' %}Find Branches →{% else %}Tra cứu mạng lưới →{% endif %}</a>
     </div>
   </section>
+
+  {% if cta_block %}
+    <div class="kl-bl9-cta-wrap">{% include "blocks/cta_block.html" %}</div>
+  {% endif %}
+</main>
 {% endblock %}

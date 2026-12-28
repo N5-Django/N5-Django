@@ -22,9 +22,16 @@ class ContactModelsAndViewsTests(TestCase):
         self.hcm = Province.objects.create(code='HCM', name='TP. Hồ Chí Minh', region=Province.Region.SOUTH)
 
     def test_contact_claim_and_agent_forms_render_and_submit(self):
-        self.assertEqual(self.client.get(reverse('contact:contact_form')).status_code, 200)
+        contact_page = self.client.get(reverse('contact:contact_form'))
+        self.assertEqual(contact_page.status_code, 200)
+        self.assertContains(contact_page, 'kl-bl9-guide')
+        self.assertContains(contact_page, 'kl-bl9-hotline')
+        self.assertContains(contact_page, 'kl-bl9-form-card')
+
         claim_page = self.client.get(reverse('contact:claims_hub'))
         self.assertEqual(claim_page.status_code, 200)
+        self.assertContains(claim_page, 'kl-bl9-guide')
+        self.assertContains(claim_page, 'kl-bl9-form-card')
         self.assertContains(claim_page, 'không thay thế hồ sơ yêu cầu bồi thường chính thức')
         self.assertContains(claim_page, 'data-digits-only="1"')
         self.assertContains(claim_page, 'inputmode="numeric"')

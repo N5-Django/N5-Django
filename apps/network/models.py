@@ -160,3 +160,10 @@ class Branch(models.Model):
             return f'https://maps.google.com/?q={self.latitude},{self.longitude}'
         query = f'{self.name}, {self.address}'
         return f'https://maps.google.com/?q={quote_plus(query)}'
+
+    def maps_embed_url(self):
+        """URL nhúng Google Maps trực quan không cần API key."""
+        if self.latitude is not None and self.longitude is not None:
+            return f'https://maps.google.com/maps?q={self.latitude},{self.longitude}&z=15&output=embed'
+        query = f'{self.name}, {self.address}'
+        return f'https://maps.google.com/maps?q={quote_plus(query)}&z=15&output=embed'

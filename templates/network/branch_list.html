@@ -2,22 +2,54 @@
 {% load i18n static %}
 
 {% block title %}{% trans "Mạng lưới điểm giao dịch" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block body_class %}kl-sub{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}?v=20261228" />
 {% endblock %}
 
-{% block content %}
-  {% if page_banner %}
-    {% include "blocks/page_banner.html" %}
-  {% else %}
-    <section class="bl-page-banner">
-      <h1 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}Nationwide Network{% else %}Mạng lưới hoạt động Bảo Long{% endif %}</h1>
-      <p>{% if LANGUAGE_CODE == 'en' %}Find head office, member companies, sales offices and service points across Vietnam.{% else %}Tra cứu trụ sở chính, công ty thành viên, văn phòng kinh doanh và điểm giao dịch trên toàn quốc.{% endif %}</p>
-    </section>
-  {% endif %}
+{% block main %}
+<main id="noi-dung" class="kl-bl9-main">
+  <header class="kl-bl9-hero">
+    <div class="kl-bl9-hero__inner">
+      <span class="kl-bl9-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Nationwide Presence{% else %}Hệ thống toàn quốc{% endif %}</span>
+      <h1 class="kl-bl9-hero__title">
+        {% if page_banner %}{{ page_banner.title }}{% elif LANGUAGE_CODE == 'en' %}Nationwide Network{% else %}Mạng lưới hoạt động Bảo Long{% endif %}
+      </h1>
+      <p class="kl-bl9-hero__lead">
+        {% if page_banner and page_banner.subtitle %}{{ page_banner.subtitle }}{% elif LANGUAGE_CODE == 'en' %}Find our head office, member companies, sales offices and service points across Vietnam with interactive map lookup.{% else %}Tra cứu trụ sở chính, công ty thành viên, văn phòng kinh doanh và điểm giao dịch trên toàn quốc cùng bản đồ chỉ đường trực quan.{% endif %}
+      </p>
+    </div>
+  </header>
 
-  <section class="bl-section bl-bl9-panel">
+  <section class="kl-bl9-stats" aria-label="{% if LANGUAGE_CODE == 'en' %}Network statistics{% else %}Thống kê mạng lưới{% endif %}">
+    <article class="kl-bl9-stat kl-bl9-stat--accent">
+      <span class="kl-bl9-stat__num">{{ network_stats.total }}</span>
+      <span class="kl-bl9-stat__label">{% if LANGUAGE_CODE == 'en' %}Total service points{% else %}Tổng đơn vị hiển thị{% endif %}</span>
+    </article>
+    <article class="kl-bl9-stat">
+      <span class="kl-bl9-stat__num">{{ network_stats.members }}</span>
+      <span class="kl-bl9-stat__label">{% if LANGUAGE_CODE == 'en' %}Head Office &amp; Member Cos.{% else %}Trụ sở &amp; Công ty thành viên{% endif %}</span>
+    </article>
+    <article class="kl-bl9-stat">
+      <span class="kl-bl9-stat__num">{{ network_stats.offices }}</span>
+      <span class="kl-bl9-stat__label">{% if LANGUAGE_CODE == 'en' %}Sales Offices &amp; Points{% else %}VPKD &amp; Điểm giao dịch{% endif %}</span>
+    </article>
+    <article class="kl-bl9-stat">
+      <span class="kl-bl9-stat__num">{{ network_stats.provinces }}</span>
+      <span class="kl-bl9-stat__label">{% if LANGUAGE_CODE == 'en' %}Provinces / Cities covered{% else %}Tỉnh / Thành phố{% endif %}</span>
+    </article>
+  </section>
+
+  <section class="kl-bl9-panel">
+    <div class="kl-bl9-toolbar">
+      <h2 class="kl-bl9-panel__title" style="margin-bottom: 0;">{% if LANGUAGE_CODE == 'en' %}Find Nearest Branch{% else %}Tìm đơn vị gần bạn{% endif %}</h2>
+      <div class="kl-bl9-view-switch" role="group" aria-label="{% if LANGUAGE_CODE == 'en' %}View mode{% else %}Chế độ hiển thị{% endif %}">
+        <button type="button" class="kl-bl9-view-btn" data-view-target="cards" aria-pressed="true">{% if LANGUAGE_CODE == 'en' %}Cards &amp; Map{% else %}Thẻ &amp; Bản đồ{% endif %}</button>
+        <button type="button" class="kl-bl9-view-btn" data-view-target="table" aria-pressed="false">{% if LANGUAGE_CODE == 'en' %}Table View{% else %}Dạng bảng{% endif %}</button>
+      </div>
+    </div>
+
     <form method="get" class="bl-bl9-filters" id="network-filter-form">
       <select name="vung" aria-label="{% trans 'Chọn miền' %}">
         <option value="">{% if LANGUAGE_CODE == 'en' %}All Regions{% else %}Tất cả các miền{% endif %}</option>
@@ -34,51 +66,172 @@
       </select>
 
       <input type="text" name="q" value="{{ query }}" placeholder="{% if LANGUAGE_CODE == 'en' %}Search by branch name, address or phone...{% else %}Nhập tên đơn vị, địa chỉ hoặc số điện thoại...{% endif %}" />
-      <button type="submit" class="bl-btn bl-btn--primary">{% if LANGUAGE_CODE == 'en' %}Search{% else %}Tìm kiếm{% endif %}</button>
+      <button type="submit" class="kl-btn kl-btn--navy">{% if LANGUAGE_CODE == 'en' %}Search{% else %}Tìm kiếm{% endif %}</button>
     </form>
-
-    <div class="bl-bl9-table-wrap">
-      <table class="bl-bl9-table">
-        <thead>
-          <tr>
-            <th>STT</th>
-            <th>{% if LANGUAGE_CODE == 'en' %}Branch / Office{% else %}Tên đơn vị{% endif %}</th>
-            <th>{% if LANGUAGE_CODE == 'en' %}Type{% else %}Loại{% endif %}</th>
-            <th>{% if LANGUAGE_CODE == 'en' %}Province{% else %}Tỉnh/Thành{% endif %}</th>
-            <th>{% if LANGUAGE_CODE == 'en' %}Address{% else %}Địa chỉ{% endif %}</th>
-            <th>{% if LANGUAGE_CODE == 'en' %}Phone / Fax{% else %}Điện thoại / Fax{% endif %}</th>
-            <th>{% if LANGUAGE_CODE == 'en' %}Map{% else %}Bản đồ{% endif %}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for row in branch_rows %}
-            <tr>
-              <td><strong>{{ row.no }}</strong></td>
-              <td><strong>{{ row.branch.name }}</strong></td>
-              <td><span class="bl-bl9-badge">{{ row.branch.get_branch_type_display }}</span></td>
-              <td>{{ row.branch.province.name }}</td>
-              <td>{{ row.branch.address }}</td>
-              <td>
-                {% if row.branch.phone %}<div>{{ row.branch.phone }}</div>{% endif %}
-                {% if row.branch.fax %}<div class="bl-bl9-muted">Fax: {{ row.branch.fax }}</div>{% endif %}
-              </td>
-              <td>
-                <a href="{{ row.branch.maps_url }}" target="_blank" rel="noopener" class="bl-card-3d__link">
-                  {% if LANGUAGE_CODE == 'en' %}Directions →{% else %}Chỉ đường →{% endif %}
-                </a>
-              </td>
-            </tr>
-          {% empty %}
-            <tr>
-              <td colspan="7" style="text-align:center; padding: 24px;">
-                {% if LANGUAGE_CODE == 'en' %}No matching branches or offices found.{% else %}Không tìm thấy điểm giao dịch phù hợp.{% endif %}
-              </td>
-            </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
   </section>
 
-  {% include "blocks/cta_block.html" %}
+  <section class="kl-bl9-network-grid" id="network-cards-view">
+    <div class="kl-bl9-branch-grid">
+      {% for row in branch_rows %}
+        <article class="kl-bl9-branch-card {% if featured_branch and row.branch.pk == featured_branch.pk %}is-selected{% endif %}"
+                 data-branch-id="{{ row.branch.pk }}">
+          <div>
+            <div class="kl-bl9-branch-card__head">
+              <span class="kl-bl9-branch-card__no">#{{ row.no }}</span>
+              <span class="bl-bl9-badge bl-bl9-badge--gold">{{ row.branch.get_branch_type_display }}</span>
+            </div>
+            <h3 class="kl-bl9-branch-card__name" style="margin: 10px 0 8px;">{{ row.branch.name }}</h3>
+            <div class="kl-bl9-branch-card__meta">
+              <div><strong>{% if LANGUAGE_CODE == 'en' %}Province:{% else %}Tỉnh/Thành:{% endif %}</strong> {{ row.branch.province.name }}</div>
+              <div>{{ row.branch.address }}</div>
+              {% if row.branch.phone %}
+                <div><strong>{% if LANGUAGE_CODE == 'en' %}Phone:{% else %}ĐT:{% endif %}</strong> <a href="tel:{{ row.branch.phone|cut:' ' }}">{{ row.branch.phone }}</a></div>
+              {% endif %}
+              {% if row.branch.fax %}<div class="bl-bl9-muted">Fax: {{ row.branch.fax }}</div>{% endif %}
+            </div>
+          </div>
+
+          <div class="kl-bl9-branch-card__actions">
+            <button type="button"
+                    class="kl-btn kl-btn--navy js-map-select"
+                    style="min-height: 38px; padding: 0 16px; font-size: .86rem;"
+                    data-title="{{ row.branch.name }}"
+                    data-address="{{ row.branch.address }}"
+                    data-phone="{{ row.branch.phone }}"
+                    data-embed="{{ row.branch.maps_embed_url }}"
+                    data-maps="{{ row.branch.maps_url }}">
+              {% if LANGUAGE_CODE == 'en' %}Preview on Map{% else %}Xem bản đồ{% endif %}
+            </button>
+            <a href="{{ row.branch.maps_url }}" target="_blank" rel="noopener" class="kl-link">
+              {% if LANGUAGE_CODE == 'en' %}Directions →{% else %}Chỉ đường →{% endif %}
+            </a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="kl-bl9-panel" style="grid-column: 1 / -1; text-align: center;">
+          {% if LANGUAGE_CODE == 'en' %}No matching branches or offices found.{% else %}Không tìm thấy điểm giao dịch phù hợp.{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+
+    <aside class="kl-bl9-map-card" aria-label="{% if LANGUAGE_CODE == 'en' %}Branch location map{% else %}Bản đồ chi nhánh{% endif %}">
+      <div class="kl-bl9-map-card__info">
+        <span class="bl-bl9-badge bl-bl9-badge--gold">{% if LANGUAGE_CODE == 'en' %}Interactive Map{% else %}Bản đồ trực quan{% endif %}</span>
+        <h3 class="kl-bl9-map-card__title" id="kl-map-title">
+          {% if featured_branch %}{{ featured_branch.name }}{% else %}{{ site_settings.company_name|default:"Bảo hiểm Bảo Long" }}{% endif %}
+        </h3>
+        <p class="bl-bl9-muted" id="kl-map-address">
+          {% if featured_branch %}{{ featured_branch.address }}{% else %}{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}{% endif %}
+        </p>
+        <p class="bl-bl9-muted" id="kl-map-phone">
+          {% if featured_branch and featured_branch.phone %}{{ featured_branch.phone }}{% else %}{{ site_settings.hotline|default:"1900 545517" }}{% endif %}
+        </p>
+      </div>
+
+      <iframe
+        id="kl-map-iframe"
+        class="kl-bl9-map-frame"
+        title="{% if LANGUAGE_CODE == 'en' %}Bao Long branch map{% else %}Bản đồ điểm giao dịch Bảo Long{% endif %}"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        src="{% if featured_branch %}{{ featured_branch.maps_embed_url }}{% else %}https://maps.google.com/maps?q=185+%C4%90i%E1%BB%87n+Bi%C3%AAn+Ph%E1%BB%A7,+TP+H%E1%BB%93+Ch%C3%AD+Minh&z=15&output=embed{% endif %}">
+      </iframe>
+
+      <a id="kl-map-link"
+         href="{% if featured_branch %}{{ featured_branch.maps_url }}{% else %}https://maps.google.com/?q=185+%C4%90i%E1%BB%87n+Bi%C3%AAn+Ph%E1%BB%A7,+TP+H%E1%BB%93+Ch%C3%AD+Minh{% endif %}"
+         target="_blank"
+         rel="noopener"
+         class="kl-btn kl-btn--gold">
+        {% if LANGUAGE_CODE == 'en' %}Open in Google Maps →{% else %}Mở trên Google Maps →{% endif %}
+      </a>
+    </aside>
+  </section>
+
+  <div class="bl-bl9-table-wrap" id="network-table-view" hidden>
+    <table class="bl-bl9-table">
+      <thead>
+        <tr>
+          <th>STT</th>
+          <th>{% if LANGUAGE_CODE == 'en' %}Branch / Office{% else %}Tên đơn vị{% endif %}</th>
+          <th>{% if LANGUAGE_CODE == 'en' %}Type{% else %}Loại{% endif %}</th>
+          <th>{% if LANGUAGE_CODE == 'en' %}Province{% else %}Tỉnh/Thành{% endif %}</th>
+          <th>{% if LANGUAGE_CODE == 'en' %}Address{% else %}Địa chỉ{% endif %}</th>
+          <th>{% if LANGUAGE_CODE == 'en' %}Phone / Fax{% else %}Điện thoại / Fax{% endif %}</th>
+          <th>{% if LANGUAGE_CODE == 'en' %}Map{% else %}Bản đồ{% endif %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in branch_rows %}
+          <tr>
+            <td><strong>{{ row.no }}</strong></td>
+            <td><strong>{{ row.branch.name }}</strong></td>
+            <td><span class="bl-bl9-badge">{{ row.branch.get_branch_type_display }}</span></td>
+            <td>{{ row.branch.province.name }}</td>
+            <td>{{ row.branch.address }}</td>
+            <td>
+              {% if row.branch.phone %}<div>{{ row.branch.phone }}</div>{% endif %}
+              {% if row.branch.fax %}<div class="bl-bl9-muted">Fax: {{ row.branch.fax }}</div>{% endif %}
+            </td>
+            <td>
+              <a href="{{ row.branch.maps_url }}" target="_blank" rel="noopener" class="kl-link">
+                {% if LANGUAGE_CODE == 'en' %}Directions →{% else %}Chỉ đường →{% endif %}
+              </a>
+            </td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="7" style="text-align:center; padding: 24px;">
+              {% if LANGUAGE_CODE == 'en' %}No matching branches or offices found.{% else %}Không tìm thấy điểm giao dịch phù hợp.{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% if cta_block %}
+    <div class="kl-bl9-cta-wrap">{% include "blocks/cta_block.html" %}</div>
+  {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  (function () {
+    var viewButtons = document.querySelectorAll('.kl-bl9-view-btn');
+    var cardsView = document.getElementById('network-cards-view');
+    var tableView = document.getElementById('network-table-view');
+    viewButtons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var mode = btn.getAttribute('data-view-target');
+        viewButtons.forEach(function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); });
+        if (mode === 'table') {
+          cardsView.hidden = true;
+          tableView.hidden = false;
+        } else {
+          cardsView.hidden = false;
+          tableView.hidden = true;
+        }
+      });
+    });
+
+    var mapTitle = document.getElementById('kl-map-title');
+    var mapAddress = document.getElementById('kl-map-address');
+    var mapPhone = document.getElementById('kl-map-phone');
+    var mapIframe = document.getElementById('kl-map-iframe');
+    var mapLink = document.getElementById('kl-map-link');
+    document.querySelectorAll('.js-map-select').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        document.querySelectorAll('.kl-bl9-branch-card').forEach(function (c) { c.classList.remove('is-selected'); });
+        var card = btn.closest('.kl-bl9-branch-card');
+        if (card) card.classList.add('is-selected');
+        if (mapTitle) mapTitle.textContent = btn.getAttribute('data-title') || '';
+        if (mapAddress) mapAddress.textContent = btn.getAttribute('data-address') || '';
+        if (mapPhone) mapPhone.textContent = btn.getAttribute('data-phone') || '';
+        if (mapIframe && btn.getAttribute('data-embed')) mapIframe.src = btn.getAttribute('data-embed');
+        if (mapLink && btn.getAttribute('data-maps')) mapLink.href = btn.getAttribute('data-maps');
+      });
+    });
+  })();
+</script>
 {% endblock %}

@@ -1,6 +1,6 @@
 {% load i18n %}
 {# Một tấm thẻ trong bộ thẻ xếp chồng (danh sách sản phẩm). tone: field | paper | gold #}
-<article class="pd-scard pd-scard--{{ tone }}" data-pd-scard>
+<article class="pd-scard pd-scard--{{ tone }}" data-pd-scard data-pd-cat="{{ product.category.slug }}"{% if product.category.parent_id %} data-pd-parent-cat="{{ product.category.parent.slug }}"{% endif %}>
   <div class="pd-scard__inner">
     <div class="pd-scard__body">
       <p class="pd-card__category">{{ product.category.name }}{% if featured %}<span class="pd-scard__flag">{% trans "Nổi bật" %}</span>{% endif %}</p>

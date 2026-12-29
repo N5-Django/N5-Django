@@ -1,25 +1,16 @@
 {% load static %}
 {# Phần <head> dùng chung cho 2 trang sản phẩm (font Kim Long nạp ở base.html): CSS, áp dụng phong cách đã lưu trước khi vẽ trang (không nháy màu). #}
-<link rel="stylesheet" href="{% static 'css/main/products.css' %}?v=20261228c" />
+<link rel="stylesheet" href="{% static 'css/main/products.css' %}?v=20261228g" />
 <script>
   (function () {
     var root = document.documentElement;
-    var themes = ['light', 'dark', 'royal', 'contrast'];
-    var theme = 'light';
-    var motion = '';
+    root.setAttribute('data-bl-theme', 'light');
+    root.removeAttribute('data-bl-motion');
     try {
-      theme = localStorage.getItem('bl-theme') || 'light';
-      motion = localStorage.getItem('bl-motion') || '';
+      localStorage.removeItem('bl-theme');
+      localStorage.removeItem('bl-motion');
     } catch (e) {}
-    if (theme === 'system') {
-      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    }
-    if (themes.indexOf(theme) < 0) theme = 'light';
-    root.setAttribute('data-bl-theme', theme);
-    if (motion === 'reduce') root.setAttribute('data-bl-motion', 'reduce');
-    var reduce = motion === 'reduce' || theme === 'contrast' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (!reduce) {
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       root.classList.add('pd-motion');
       // Nếu products.js không chạy được, bỏ trạng thái ẩn để nội dung luôn hiện.
       setTimeout(function () { if (!window.pdReady) root.classList.remove('pd-motion'); }, 2500);

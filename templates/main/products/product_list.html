@@ -16,8 +16,6 @@
     <div class="pd-hero__inner">
       <div class="pd-hero__text">
         <h1 class="pd-display" id="pd-hero-title" data-pd-split>{% if page_banner.title %}{{ page_banner.title }}{% elif customer_path == 'doanh-nghiep' %}{% trans "Doanh nghiệp vững vàng." %}{% else %}{% trans "Bảo vệ điều bạn quý nhất." %}{% endif %}</h1>
-        <p class="pd-lead" data-pd-reveal style="--pd-i:2">{% if page_banner.subtitle %}{{ page_banner.subtitle }}{% elif customer_path == 'doanh-nghiep' %}{% trans "Giải pháp bảo hiểm cho tài sản, hàng hóa và hoạt động của doanh nghiệp, tư vấn theo nhu cầu từng đơn vị." %}{% else %}{% trans "Chọn điều bạn muốn bảo vệ, xem quyền lợi và tài liệu, rồi mua online hoặc để chuyên viên Bảo Long tư vấn." %}{% endif %}</p>
-        <a class="pd-btn pd-btn--field pd-btn--lg pd-hero__cta" href="#pd-results-title" data-pd-reveal style="--pd-i:3">{% trans "Xem các gói bảo hiểm" %}</a>
       </div>
       {% if hero_products %}
         {# Bộ thẻ 3D xếp tầng: mỗi thẻ là trọn banner sản phẩm; nghiêng theo chuột, xoè ra khi cuộn, rê vào thẻ nào thẻ đó nổi lên #}
@@ -63,7 +61,7 @@
             {% for child in category.active_children %}
               {% if child.product_count %}
                 <li>
-                  <a class="pd-chooser__link{% if current_category == child %} is-active{% endif %}" data-pd-filter href="{% url 'products:list' customer_path=customer_path %}?danh-muc={{ child.slug }}"{% if current_category == child %} aria-current="page"{% endif %}>
+                  <a class="pd-chooser__link{% if current_category == child %} is-active{% endif %}" data-pd-filter data-pd-cat-slug="{{ child.slug }}" data-pd-cat-name="{{ child.name }}" href="{% url 'products:list' customer_path=customer_path %}?danh-muc={{ child.slug }}"{% if current_category == child %} aria-current="page"{% endif %}>
                     {{ child.name }}<span class="pd-chooser__count" aria-label="{% blocktrans count n=child.product_count %}{{ n }} sản phẩm{% plural %}{{ n }} sản phẩm{% endblocktrans %}">{{ child.product_count }}</span>
                   </a>
                 </li>
@@ -71,7 +69,7 @@
             {% endfor %}
           {% elif category.product_count %}
             <li>
-              <a class="pd-chooser__link{% if current_category == category %} is-active{% endif %}" data-pd-filter href="{% url 'products:list' customer_path=customer_path %}?danh-muc={{ category.slug }}"{% if current_category == category %} aria-current="page"{% endif %}>
+              <a class="pd-chooser__link{% if current_category == category %} is-active{% endif %}" data-pd-filter data-pd-cat-slug="{{ category.slug }}" data-pd-cat-name="{{ category.name }}" href="{% url 'products:list' customer_path=customer_path %}?danh-muc={{ category.slug }}"{% if current_category == category %} aria-current="page"{% endif %}>
                 {{ category.name }}<span class="pd-chooser__count" aria-label="{% blocktrans count n=category.product_count %}{{ n }} sản phẩm{% plural %}{{ n }} sản phẩm{% endblocktrans %}">{{ category.product_count }}</span>
               </a>
             </li>
@@ -81,7 +79,7 @@
     </nav>
   </div>
 
-  <div data-pd-catalog>
+  <div data-pd-catalog data-pd-has-all="{% if not is_paginated and not current_category %}1{% else %}0{% endif %}">
     <section class="pd-results" data-pd-results aria-live="polite" aria-labelledby="pd-results-title">
       <div class="pd-results__head">
         <h2 class="pd-results__summary" id="pd-results-title">{% if current_category %}{{ current_category.name }}: {% endif %}{% blocktrans count n=total_products %}{{ n }} sản phẩm{% plural %}{{ n }} sản phẩm{% endblocktrans %}</h2>
@@ -126,8 +124,6 @@
     <p class="pd-close__text" data-pd-reveal style="--pd-i:1">{% trans "Gọi đường dây nóng, chuyên viên Bảo Long sẽ hỏi vài câu và gợi ý đúng gói cho bạn." %}</p>
     <a class="pd-close__phone" data-pd-magnet href="tel:{{ site_settings.hotline|default:'1900545517'|cut:' ' }}" data-pd-reveal style="--pd-i:2">{{ site_settings.hotline|default:"1900 545517" }}</a>
   </section>
-
-  {% include "main/products/_theme_switcher.html" %}
 </main>
 {% endblock %}
 

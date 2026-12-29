@@ -1,0 +1,50 @@
+{# Hình minh họa hai thẻ tra cứu, vẽ bằng màu Kim Long; chỉ để trang trí nên ẩn với trình đọc màn hình #}
+<div class="kl-ve" aria-hidden="true">
+{% if key == 'lookup_info' %}
+<svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice">
+  <g transform="rotate(-5 300 200)">
+    <rect class="ve-bong" x="172" y="58" width="270" height="330" rx="16"/>
+    <rect class="ve-giay" x="160" y="46" width="270" height="330" rx="16"/>
+    <path class="ve-vang" d="M160 62a16 16 0 0 1 16-16h238a16 16 0 0 1 16 16v26H160z"/>
+    <rect class="ve-navy" x="184" y="112" width="132" height="13" rx="6.5"/>
+    <rect class="ve-nhat" x="184" y="138" width="96" height="9" rx="4.5"/>
+    <rect class="ve-vien" x="184" y="168" width="222" height="68" rx="10"/>
+    <text class="ve-bien" x="268" y="212" text-anchor="middle">51A 123.45</text>
+    <rect class="ve-nhat" x="184" y="258" width="222" height="9" rx="4.5"/>
+    <rect class="ve-nhat" x="184" y="280" width="170" height="9" rx="4.5"/>
+    <circle class="ve-vang" cx="378" cy="128" r="20"/>
+    <path class="ve-net-giay" d="m369 128 6 7 12-14"/>
+  </g>
+  <g class="ve-kinh">
+    <path class="ve-can" d="m512 262 50 50"/>
+    <circle class="ve-trong" cx="470" cy="220" r="58"/>
+    <circle class="ve-vong" cx="470" cy="220" r="58"/>
+    <path class="ve-loe" d="M434 204a40 40 0 0 1 25-22"/>
+  </g>
+</svg>
+{% else %}
+<svg viewBox="0 0 640 320" preserveAspectRatio="xMidYMid slice">
+  <g transform="rotate(4 300 200)">
+    <rect class="ve-bong" x="142" y="58" width="250" height="330" rx="16"/>
+    <rect class="ve-giay" x="130" y="46" width="250" height="330" rx="16"/>
+    <rect class="ve-navy" x="156" y="80" width="140" height="13" rx="6.5"/>
+    <rect class="ve-nhat" x="156" y="108" width="198" height="9" rx="4.5"/>
+    <rect class="ve-nhat" x="156" y="130" width="176" height="9" rx="4.5"/>
+    <rect class="ve-nhat" x="156" y="152" width="198" height="9" rx="4.5"/>
+    <rect class="ve-nhat" x="156" y="174" width="110" height="9" rx="4.5"/>
+    <path class="ve-ky" d="M158 236c14-26 24-26 22-6s12 14 20-2 14-10 14 2 14 6 26-4"/>
+  </g>
+  <g class="ve-the">
+    <g transform="rotate(-9 430 214)">
+      <rect class="ve-vang" x="306" y="138" width="250" height="152" rx="18"/>
+      <rect class="ve-navy" x="306" y="166" width="250" height="26"/>
+      <rect class="ve-giay" x="330" y="214" width="42" height="30" rx="6"/>
+      <rect class="ve-dam" x="330" y="258" width="112" height="9" rx="4.5"/>
+      <rect class="ve-dam" x="454" y="258" width="44" height="9" rx="4.5"/>
+    </g>
+  </g>
+  <circle class="ve-navy ve-vien-sang" cx="532" cy="116" r="32"/>
+  <path class="ve-net-vang" d="m517 117 10 11 20-23"/>
+</svg>
+{% endif %}
+</div>

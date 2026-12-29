@@ -45,3 +45,9 @@ def get_page_banner(page_key):
 
 def get_cta_block(block_key):
     return CTABlock.objects.filter(block_key=block_key, is_active=True).first()
+
+
+def get_cta_blocks(*block_keys):
+    """Các khối CTA đang bật, theo đúng thứ tự khóa truyền vào."""
+    blocks = {block.block_key: block for block in CTABlock.objects.filter(block_key__in=block_keys, is_active=True)}
+    return [blocks[key] for key in block_keys if key in blocks]

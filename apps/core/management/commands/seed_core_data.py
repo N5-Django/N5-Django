@@ -164,6 +164,52 @@ class Command(BaseCommand):
             },
         )
 
+        # Trang Cổng tra cứu (BL-6): chỉ tạo khi chưa có, để deploy không ghi đè nội dung đã sửa trong admin
+        PageBanner.objects.get_or_create(
+            page_key='lookup',
+            defaults={
+                'title': 'Cổng tra cứu Bảo Long',
+                'title_en': 'Bao Long Lookup Portal',
+                'subtitle': 'Tra cứu giấy chứng nhận bảo hiểm và thanh toán hợp đồng bảo hiểm trực tuyến.',
+                'subtitle_en': 'Look up your insurance certificate and pay your insurance contract online.',
+            },
+        )
+        lookup_cards = [
+            (
+                'lookup_info',
+                'Tra cứu giấy chứng nhận bảo hiểm',
+                'Look up an insurance certificate',
+                'Dành cho bảo hiểm xe cơ giới và bảo hiểm con người. Bạn cần số giấy chứng nhận bảo hiểm (GCNBH) và một thông tin của xe hoặc người được bảo hiểm.',
+                'For motor and personal insurance. You need the certificate number and one detail of the vehicle or the insured person.',
+                'Mở cổng tra cứu',
+                'Open the lookup portal',
+                'https://tracuu.baolonginsurance.com.vn',
+            ),
+            (
+                'lookup_payment',
+                'Thanh toán hợp đồng bảo hiểm',
+                'Pay an insurance contract',
+                'Tìm hợp đồng và thanh toán phí bảo hiểm trực tuyến. Bạn cần số hợp đồng và mã số tra cứu.',
+                'Find your contract and pay the premium online. You need the contract number and the lookup code.',
+                'Mở cổng thanh toán',
+                'Open the payment portal',
+                'https://thanhtoan.baolonginsurance.com.vn',
+            ),
+        ]
+        for key, title_vi, title_en, desc_vi, desc_en, label_vi, label_en, url in lookup_cards:
+            CTABlock.objects.get_or_create(
+                block_key=key,
+                defaults={
+                    'title': title_vi,
+                    'title_en': title_en,
+                    'description': desc_vi,
+                    'description_en': desc_en,
+                    'primary_label': label_vi,
+                    'primary_label_en': label_en,
+                    'primary_url': url,
+                },
+            )
+
         # Cập nhật bản dịch tiếng Anh cho các Banner hiện có
         banner_en_map = {
             'Bảo hiểm Nhà tư nhân': ('Homeowners Insurance', 'Protect your home against fire and natural disasters.'),

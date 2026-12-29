@@ -27,6 +27,43 @@ def _make_placeholder_png(color=(13, 43, 82)):
     return buf.getvalue()
 
 
+LOOKUP_GUIDE_VI = """
+<h3>Tra cứu giấy chứng nhận bảo hiểm</h3>
+<ol>
+<li>Chọn loại tra cứu: <strong>Xe cơ giới</strong> hoặc <strong>Con người</strong>.</li>
+<li>Nhập <strong>số GCNBH</strong> in trên giấy chứng nhận bảo hiểm. Đây là thông tin bắt buộc.</li>
+<li>Nhập thêm một thông tin. Với xe cơ giới: tên chủ xe, biển kiểm soát, số khung hoặc số máy. Với con người: tên người được bảo hiểm hoặc số định danh.</li>
+<li>Bấm <strong>Tra cứu</strong>.</li>
+</ol>
+<h3>Thanh toán hợp đồng bảo hiểm</h3>
+<ol>
+<li>Nhập <strong>số hợp đồng</strong>.</li>
+<li>Nhập <strong>mã số tra cứu</strong>.</li>
+<li>Bấm <strong>Tra cứu</strong>, kiểm tra lại thông tin hợp đồng rồi làm theo hướng dẫn trên cổng.</li>
+</ol>
+<h3>Trước khi nhập thông tin</h3>
+<p>Kiểm tra địa chỉ trang có đuôi <strong>baolonginsurance.com.vn</strong>. Nếu hệ thống báo không tìm thấy, hãy so lại từng ký tự với giấy chứng nhận hoặc hợp đồng.</p>
+"""
+
+LOOKUP_GUIDE_EN = """
+<h3>Look up an insurance certificate</h3>
+<ol>
+<li>Choose what to look up: <strong>Xe cơ giới</strong> (motor) or <strong>Con người</strong> (personal).</li>
+<li>Enter the <strong>certificate number</strong> (Số GCNBH) printed on your certificate. This is required.</li>
+<li>Enter one more detail. Motor: owner’s name, plate number, chassis number or engine number. Personal: the insured person’s name or ID number.</li>
+<li>Select <strong>Tra cứu</strong> (Look up).</li>
+</ol>
+<h3>Pay an insurance contract</h3>
+<ol>
+<li>Enter the <strong>contract number</strong> (Số hợp đồng).</li>
+<li>Enter the <strong>lookup code</strong> (Mã số tra cứu).</li>
+<li>Select <strong>Tra cứu</strong>, check the contract details, then follow the steps on the portal.</li>
+</ol>
+<h3>Before you enter your details</h3>
+<p>Make sure the page address ends in <strong>baolonginsurance.com.vn</strong>. If nothing is found, compare every character with your certificate or contract.</p>
+"""
+
+
 class Command(BaseCommand):
     help = 'Khởi tạo dữ liệu mẫu Giới thiệu & Trang tĩnh (song ngữ VI/EN).'
 
@@ -101,6 +138,22 @@ class Command(BaseCommand):
                     page.save(update_fields=['banner_image'])
                 elif not use_cloudinary:
                     page.banner_image.save(f'{slug}.png', ContentFile(_make_placeholder_png()), save=True)
+
+        # Hướng dẫn trên trang Cổng tra cứu (BL-6): chỉ tạo khi chưa có, để deploy không ghi đè bản đã sửa trong admin
+        StaticPage.objects.get_or_create(
+            slug='huong-dan-tra-cuu',
+            defaults={
+                'page_type': StaticPage.PageType.CUSTOM,
+                'title': 'Hướng dẫn tra cứu',
+                'title_en': 'Lookup guide',
+                'summary': 'Hai cổng mở ở thẻ mới. Chuẩn bị sẵn các thông tin dưới đây trước khi bắt đầu.',
+                'summary_en': 'Both portals open in a new tab. Have the details below ready before you start.',
+                'content': LOOKUP_GUIDE_VI,
+                'content_en': LOOKUP_GUIDE_EN,
+                'sort_order': 5,
+                'is_published': True,
+            },
+        )
 
         core_values = [
             ('Tận tâm', 'Dedicated', 'Đặt quyền lợi và trải nghiệm của khách hàng lên hàng đầu.', 'Customer interests and experience come first.', '🛡️', 1),

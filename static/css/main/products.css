@@ -4,6 +4,11 @@
    4 phong cách đổi bằng data-bl-theme trên <html> (light = Kim Long ngà | dark | royal | contrast). */
 
 /* ---------- 1. Token theo phong cách ---------- */
+html:has(.pd-shell),
+body:has(.pd-shell) { scrollbar-width: none; }
+html:has(.pd-shell)::-webkit-scrollbar,
+body:has(.pd-shell)::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
 :root {
   --pd-font-text: var(--kl-font-text);
   --pd-font-display: var(--kl-font-display);
@@ -166,30 +171,31 @@ html[data-bl-theme="contrast"] .pd-shell a:not(.pd-btn) { text-decoration: under
 .pd-shell > .pd-hero {
   z-index: 0; max-width: none; width: 100vw; margin: 0 calc(50% - 50vw);
   background: var(--pd-field); color: var(--pd-on-field);
-  padding: clamp(110px, 12vw, 180px) var(--kl-gutter) clamp(110px, 11vw, 170px);
+  padding: clamp(48px, 5vw, 84px) var(--kl-gutter) clamp(72px, 7vw, 110px);
   border-radius: 0 0 clamp(28px, 4vw, 56px) clamp(28px, 4vw, 56px);
+  overflow: hidden; min-height: min(68vh, 660px); display: grid; align-items: center;
 }
-.pd-shell > .pd-hero { padding-top: clamp(70px, 8vw, 120px); padding-bottom: clamp(120px, 12vw, 180px); overflow: hidden; min-height: min(92vh, 900px); display: grid; align-items: center; }
-.pd-hero__inner { width: 100%; max-width: var(--kl-max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 80px); align-items: center; position: relative; z-index: 3; }
-.pd-hero__text { display: grid; gap: 30px; justify-items: start; }
-.pd-hero .pd-display { color: var(--pd-on-field); max-width: 10ch; font-size: clamp(3.4rem, 1rem + 7.4vw, 8.6rem); line-height: .94; }
+.pd-hero__inner { width: 100%; max-width: var(--kl-max); margin: 0 auto; display: grid; grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.3fr); gap: clamp(28px, 4vw, 64px); align-items: center; position: relative; z-index: 3; }
+.pd-hero__text { display: grid; gap: 20px; justify-items: start; }
+.pd-hero .pd-display { color: var(--pd-on-field); max-width: 10.5ch; font-size: clamp(2.8rem, 1rem + 4.8vw, 5.8rem); line-height: .96; }
 .pd-hero .pd-lead { color: var(--pd-on-field-2); }
 /* bộ thẻ 3D xếp tầng: banner hiện trọn khung, các thẻ chồng nghiêng trong không gian.
    --s = vị trí (0 sau cùng … n-1 trước nhất); JS đổi --s định kỳ → thẻ trôi êm sang chỗ mới nhờ @property. */
 @property --s { syntax: '<number>'; inherits: false; initial-value: 0; }
-.pd-deck { position: relative; height: clamp(360px, min(42vw, 66vh), 600px); perspective: 1800px; margin-right: calc(-1 * clamp(0px, 4vw, 60px)); }
+.pd-deck { position: relative; height: clamp(360px, min(42vw, 58vh), 540px); perspective: 1800px; margin-right: 0; }
 .pd-deck__stage {
   position: absolute; inset: 0; transform-style: preserve-3d;
   transform: rotateX(var(--rx, 18deg)) rotateY(var(--ry, -22deg)) rotateZ(6deg);
 }
 .pd-deck__card {
   --gap: var(--spread, 21%);
-  position: absolute; left: 0; right: 0; --s: var(--i);
-  top: calc(-4% + var(--s) * var(--gap)); aspect-ratio: 2953 / 1169; display: block;
+  position: absolute; left: 0; right: 0; top: -4%; --s: var(--i);
+  aspect-ratio: 2953 / 1169; display: block;
   border-radius: clamp(16px, 1.6vw, 24px); overflow: hidden; background: var(--pd-surface-2); color: #fff; text-decoration: none;
-  transform: translateZ(calc(var(--s) * 70px)); transform-style: preserve-3d;
+  transform: translate3d(0, calc(var(--s) * var(--gap) * 1.55), calc(var(--s) * 70px)); transform-style: preserve-3d;
+  will-change: transform;
   box-shadow: 0 30px 60px rgba(0, 0, 0, .38), 0 0 0 1px rgba(255, 255, 255, .06) inset;
-  transition: --s 1.8s cubic-bezier(.65, 0, .35, 1), transform .7s var(--pd-ease), filter .5s ease, box-shadow .5s ease;
+  transition: --s .65s cubic-bezier(.22, 1, .36, 1), transform .65s cubic-bezier(.22, 1, .36, 1), filter .4s ease, box-shadow .4s ease;
   animation: pd-bob 7s ease-in-out infinite; animation-delay: calc(var(--i) * -2.3s);  /* bồng bềnh lên xuống rất nhẹ */
 }
 @keyframes pd-bob { 50% { translate: 0 -7px; } }
@@ -202,11 +208,14 @@ html[data-bl-theme="contrast"] .pd-shell a:not(.pd-btn) { text-decoration: under
 }
 .pd-deck__cat { font-size: .8rem; font-weight: 600; color: var(--kl-gold-bright); }
 .pd-deck__name { font-family: var(--pd-font-display); font-weight: 700; font-size: clamp(1.2rem, 1.6vw, 1.6rem); line-height: 1.1; }
-/* rê vào một thẻ: thẻ đó nổi lên phía trước, các thẻ khác lùi & tối */
+/* rê vào một thẻ (hoặc thẻ vừa lăn lên trước khi nhích chuột): thẻ đó sáng nổi bật, các thẻ khác tối */
 .pd-deck:hover .pd-deck__card, .pd-deck:focus-within .pd-deck__card { filter: brightness(.55) saturate(.8); }
+.pd-deck:not(:has(.pd-deck__card:hover)):hover .pd-deck__card.is-front,
 .pd-deck .pd-deck__card:hover, .pd-deck .pd-deck__card:focus-visible {
-  filter: none; transform: translateZ(calc(var(--s) * 70px + 120px)) translateY(-4%); box-shadow: 0 50px 90px rgba(0, 0, 0, .5);
+  filter: none; transform: translate3d(0, calc(var(--s) * var(--gap) * 1.55 - 2%), calc(var(--s) * 70px + 24px)); box-shadow: 0 50px 90px rgba(0, 0, 0, .5);
 }
+.pd-deck__card.is-front .pd-deck__label,
+.pd-deck:not(:has(.pd-deck__card:hover)):hover .pd-deck__card.is-front .pd-deck__label,
 .pd-deck__card:hover .pd-deck__label, .pd-deck__card:focus-visible .pd-deck__label { opacity: 1; transform: none; }
 .pd-deck__card:focus-visible { outline: 3px solid var(--pd-focus); outline-offset: 4px; }
 /* dải vàng: chữ trôi ngang chậm rãi, đều (nội dung lặp 3 lần → lùi đúng 1/3 rồi lặp liền mạch) */
@@ -265,8 +274,8 @@ html[data-bl-theme="contrast"] .pd-shell a:not(.pd-btn) { text-decoration: under
 .pd-scard__text { margin: 0; max-width: 40ch; font-size: var(--pd-step-lead); line-height: 1.5; opacity: .86; }
 .pd-scard__flag { margin-left: 12px; padding: 4px 12px; border-radius: 999px; background: var(--pd-field-action); color: var(--pd-on-field-action); font-size: .8rem; }
 .pd-scard__media { position: relative; overflow: hidden; margin: 14px; border-radius: clamp(20px, 2.2vw, 32px); background: var(--pd-surface-2); }
-/* banner nằm trọn trong khung (kl-frame: nền là chính ảnh làm mờ) → không cắt chữ in sẵn trong ảnh */
-.pd-scard__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: scale 1.2s var(--pd-ease); }
+/* ảnh phủ kín khung bo góc, không để lại khoảng mờ thừa trên dưới */
+.pd-scard__media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale 1.2s var(--pd-ease); }
 .pd-scard--field .pd-card__category, .pd-scard--gold .pd-card__category { color: inherit; opacity: .8; }
 .pd-scard--field .pd-go::after { background: var(--pd-field-action); color: var(--pd-on-field-action); }
 .pd-scard--gold .pd-go::after { background: var(--pd-on-close); color: var(--pd-close); }

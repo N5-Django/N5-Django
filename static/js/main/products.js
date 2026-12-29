@@ -174,12 +174,94 @@
     });
   }
 
-  /* ---------- "Bạn muốn bảo vệ điều gì?" – lọc không tải lại trang ---------- */
+  /* ---------- "Bạn muốn bảo vệ điều gì?" – lọc tức thì trên DOM, fallback fetch nếu phân trang ---------- */
   function initCatalog() {
     var catalog = document.querySelector('[data-pd-catalog]');
-    if (!catalog || !window.fetch || !window.DOMParser || !window.history.pushState) return;
+    if (!catalog || !window.history.pushState) return;
+    var cache = {};
+
+    function refreshEffects() {
+      watchReveal(catalog);
+      if (window.klGild) window.klGild(catalog);
+      if (window.pdStack) window.pdStack(catalog);
+      if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+    }
+
+    function filterLocal(slug, catName, url, push, focusHref) {
+      var cards = catalog.querySelectorAll('[data-pd-scard]');
+      var visibleCount = 0;
+      cards.forEach(function (card) {
+        var match = !slug || card.getAttribute('data-pd-cat') === slug ||
+          card.getAttribute('data-pd-parent-cat') === slug;
+        card.hidden = !match;
+        if (match) visibleCount += 1;
+      });
+
+      var summary = catalog.querySelector('#pd-results-title');
+      if (summary) {
+        var isEn = (document.documentElement.lang || '').toLowerCase().indexOf('en') === 0;
+        var unit = isEn ? (visibleCount === 1 ? 'product' : 'products') : 'sản phẩm';
+        summary.textContent = (catName ? catName + ': ' : '') + visibleCount + ' ' + unit;
+      }
+      var desc = catalog.querySelector('.pd-results__desc');
+      if (desc) desc.hidden = Boolean(slug);
+
+      var chooser = document.querySelector('[data-pd-chooser]');
+      if (chooser) {
+        chooser.querySelectorAll('[data-pd-filter]').forEach(function (el) {
+          var elSlug = el.getAttribute('data-pd-cat-slug') || '';
+          var active = elSlug === (slug || '');
+          el.classList.toggle('is-active', active);
+          if (active) el.setAttribute('aria-current', 'page');
+          else el.removeAttribute('aria-current');
+        });
+        if (focusHref) {
+          var again = chooser.querySelector('[data-pd-filter][href="' + focusHref + '"]');
+          if (again) again.focus({ preventScroll: true });
+        }
+      }
+
+      if (push) window.history.pushState({ pdCatalog: true }, '', url);
+      refreshEffects();
+    }
+
+    function applyHtml(html, url, push, focusHref) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var fresh = doc.querySelector('[data-pd-catalog]');
+      var freshChooser = doc.querySelector('[data-pd-chooser]');
+      var chooser = document.querySelector('[data-pd-chooser]');
+      if (!fresh) throw new Error('no catalog');
+      catalog.innerHTML = fresh.innerHTML;
+      catalog.setAttribute('data-pd-has-all', fresh.getAttribute('data-pd-has-all') || '0');
+      if (chooser && freshChooser) chooser.innerHTML = freshChooser.innerHTML;
+      document.title = doc.title;
+      if (push) window.history.pushState({ pdCatalog: true }, '', url);
+      refreshEffects();
+      if (focusHref && chooser) {
+        var again = chooser.querySelector('[data-pd-filter][href="' + focusHref + '"]');
+        if (again) again.focus({ preventScroll: true });
+      }
+    }
 
     function load(url, push, focusHref) {
+      var parsed = new URL(url, window.location.origin);
+      var slug = parsed.searchParams.get('danh-muc') || '';
+      var page = parsed.searchParams.get('page') || '';
+      if (catalog.getAttribute('data-pd-has-all') === '1' && !page) {
+        var chooser = document.querySelector('[data-pd-chooser]');
+        var link = chooser && chooser.querySelector('[data-pd-filter][data-pd-cat-slug="' + slug + '"]');
+        var catName = link ? (link.getAttribute('data-pd-cat-name') || '') : '';
+        filterLocal(slug, catName, url, push, focusHref);
+        return Promise.resolve();
+      }
+      if (cache[url]) {
+        applyHtml(cache[url], url, push, focusHref);
+        return Promise.resolve();
+      }
+      if (!window.fetch || !window.DOMParser) {
+        window.location.href = url;
+        return Promise.resolve();
+      }
       var results = catalog.querySelector('[data-pd-results]');
       if (results) results.classList.add('is-loading');
       return fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
@@ -188,23 +270,8 @@
           return response.text();
         })
         .then(function (html) {
-          var doc = new DOMParser().parseFromString(html, 'text/html');
-          var fresh = doc.querySelector('[data-pd-catalog]');
-          var freshChooser = doc.querySelector('[data-pd-chooser]');
-          var chooser = document.querySelector('[data-pd-chooser]');
-          if (!fresh) throw new Error('no catalog');
-          catalog.innerHTML = fresh.innerHTML;
-          if (chooser && freshChooser) chooser.innerHTML = freshChooser.innerHTML;
-          document.title = doc.title;
-          if (push) window.history.pushState({ pdCatalog: true }, '', url);
-          watchReveal(catalog);
-          if (window.klGild) window.klGild(catalog);
-          if (window.pdStack) window.pdStack(catalog);
-          if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-          if (focusHref && chooser) {
-            var again = chooser.querySelector('[data-pd-filter][href="' + focusHref + '"]');
-            if (again) again.focus({ preventScroll: true });
-          }
+          cache[url] = html;
+          applyHtml(html, url, push, focusHref);
         })
         .catch(function () { window.location.href = url; });
     }
@@ -286,7 +353,7 @@
         if (!window.ScrollTrigger) return;
         stackTweens.forEach(function (t) { if (t.scrollTrigger) t.scrollTrigger.kill(); t.kill(); });
         stackTweens = [];
-        var cards = Array.prototype.slice.call((scope || document).querySelectorAll('[data-pd-scard]'));
+        var cards = Array.prototype.slice.call((scope || document).querySelectorAll('[data-pd-scard]:not([hidden])'));
         var small = window.innerWidth <= 720;
         cards.forEach(function (card, i) {
           card.style.setProperty('--pd-k', Math.min(i, 6));
@@ -329,20 +396,45 @@
           gsap.from(deck, { y: 80, autoAlpha: 0, duration: 1.4, ease: 'expo.out', delay: 0.2 });
           // Đổi chỗ: mỗi 4,5 giây thẻ trước nhất lùi về sau cùng, các thẻ khác tiến lên một bậc (CSS trôi êm 1,8 giây).
           // Tạm dừng khi đang rê chuột/focus vào bộ thẻ, khi cuộn khuất hoặc khi tab ẩn.
-          var deckHold = false, deckSeen = true, n = cards.length;
-          cards.forEach(function (c, k) { c.dataset.slot = k; });
+          var deckHold = false, deckSeen = true, n = cards.length, wheelLock = 0, wheelAccum = 0;
+          cards.forEach(function (c, k) {
+            c.dataset.slot = k;
+            c.style.zIndex = k + 1;
+            c.classList.toggle('is-front', k === n - 1);
+          });
+          function stepDeck(delta) {
+            if (n < 2) return;
+            cards.forEach(function (c) {
+              var s = (Number(c.dataset.slot) + delta + n) % n;
+              c.dataset.slot = s;
+              c.style.setProperty('--s', s);
+              c.style.zIndex = s + 1;
+              c.classList.toggle('is-front', s === n - 1);
+            });
+          }
           deck.addEventListener('pointerenter', function () { deckHold = true; });
-          deck.addEventListener('pointerleave', function () { deckHold = false; });
+          deck.addEventListener('pointerleave', function () { deckHold = false; wheelAccum = 0; });
           deck.addEventListener('focusin', function () { deckHold = true; });
           deck.addEventListener('focusout', function () { deckHold = false; });
+          deck.addEventListener('wheel', function (e) {
+            if (n < 2) return;
+            var delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+            if (!delta) return;
+            e.preventDefault();
+            var now = performance.now();
+            if (now - wheelLock < 350) return;
+            if (wheelAccum && (wheelAccum > 0) !== (delta > 0)) wheelAccum = 0;
+            wheelAccum += delta;
+            if (Math.abs(wheelAccum) < 30) return;
+            var dir = wheelAccum > 0 ? 1 : -1;
+            wheelAccum = 0;
+            wheelLock = now;
+            stepDeck(dir);
+          }, { passive: false });
           if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { deckSeen = es[0].isIntersecting; }).observe(deck);
           if (n > 1) setInterval(function () {
             if (deckHold || !deckSeen || document.hidden || !motionAllowed()) return;
-            cards.forEach(function (c) {
-              var s = (Number(c.dataset.slot) + 1) % n;
-              c.dataset.slot = s;
-              c.style.setProperty('--s', s);
-            });
+            stepDeck(1);
           }, 4500);
           gsap.fromTo(deck, { '--spread': '21%' }, {
             '--spread': '30%', ease: 'none',

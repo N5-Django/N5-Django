@@ -339,16 +339,14 @@ class RedesignViewTests(BaseProductsTestCase):
         response = self.client.get(self.url)
         self.assertContains(response, 'Chưa có sản phẩm trong danh mục này.')
 
-    def test_theme_switcher_on_both_pages(self):
+    def test_pure_light_theme_only_on_both_pages(self):
         product = make_product(self.category)
         self.addCleanup(translation.activate, 'vi')  # trang /en/ đổi ngôn ngữ của luồng test
         for url in (self.url, product.get_absolute_url(), f'/en{self.url}'):
             with self.subTest(url=url):
                 response = self.client.get(url)
-                self.assertContains(response, 'data-pd-settings')
-                for theme in ('light', 'dark', 'royal', 'contrast', 'system'):
-                    self.assertContains(response, f'name="pd-theme" value="{theme}"')
-                self.assertContains(response, 'data-pd-motion-toggle')
+                self.assertContains(response, "root.setAttribute('data-bl-theme', 'light')")
+                self.assertNotContains(response, 'data-pd-settings')
 
     def test_detail_has_consult_band_and_subnav(self):
         product = make_product(self.category)

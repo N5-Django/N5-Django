@@ -136,6 +136,22 @@ DOCUMENTS = [
 SEED_THUMB_DIR = 'products/thumbs/seed-v2'
 SEED_DOC_DIR = 'products/documents/seed'
 
+# Ảnh thật đã tải sẵn lên Cloudinary (fjbp6est) để Staging/Production tự cập nhật khi deploy.
+REAL_CLOUDINARY_THUMBS = {
+    'bao-hiem-xe-may': 'baolong/products/thumbs/the-xe-may_bxmwdf',
+    'bao-hiem-vat-chat-xe-o-to': 'baolong/products/thumbs/the-xe-o-to_fhcb1h',
+    'bao-hiem-tnds-o-to': 'baolong/products/thumbs/the-bao-hiem-tnds-o-to_jfed19',
+    'bao-hiem-suc-khoe-toan-dien': 'baolong/products/thumbs/the-suc-khoe_rywdde',
+    'bao-hiem-tai-nan-24-24': 'baolong/products/thumbs/the-tai-nan-24-24_tgk1ex',
+    'bao-hiem-du-lich-quoc-te': 'baolong/products/thumbs/the-du-lich-quoc-te_z8c6lf',
+    'bao-hiem-du-lich-trong-nuoc': 'baolong/products/thumbs/the-du-lich-trong-nuoc_cl2gfo',
+    'bao-hiem-chay-no-bat-buoc': 'baolong/products/thumbs/the-chay-no_p2ic4j',
+    'bao-hiem-moi-rui-ro-tai-san': 'baolong/products/thumbs/the-moi-rui-ro-tai-san_lzzolh',
+    'bao-hiem-hang-hoa-xuat-nhap-khau': 'baolong/products/thumbs/the-hang-hoa-xuat-nhap-khau_xe8zps',
+    'bao-hiem-moi-rui-ro-xay-dung': 'baolong/products/thumbs/the-moi-rui-ro-xay-dung_tdsidu',
+    'bao-hiem-trach-nhiem-cong-cong': 'baolong/products/thumbs/the-trach-nhiem-cong-cong_zvvz3v',
+}
+
 # Bảng màu minh họa: xanh Bảo Long, vàng kim, xanh đêm, nền sáng.
 _BLUE, _DEEP, _GOLD, _SOFT, _WHITE = (8, 96, 176), (3, 34, 66), (232, 168, 24), (238, 245, 252), (255, 255, 255)
 # Nền / hình tròn lớn / vật thể / chi tiết – xoay vòng theo sản phẩm để các ô không giống hệt nhau.
@@ -283,21 +299,29 @@ class Command(BaseCommand):
             )
 
         products = {}
+        use_cloudinary = self.make_files and 'cloudinary' in type(default_storage).__name__.lower()
         for index, (cat_slug, code, name_vi, name_en, slug, summary_vi, featured, online, buy_url,
                     status, order) in enumerate(PRODUCTS):
             motif = cat_slug.removeprefix('bao-hiem-')
-            current = Product.objects.filter(slug=slug).values_list('thumbnail', flat=True).first()
+            row = Product.objects.filter(slug=slug).values('thumbnail', 'banner').first() or {}
+            current = row.get('thumbnail') or ''
+            current_banner = row.get('banner') or ''
             if current and SEED_THUMB_DIR not in current:
                 thumbnail = current  # ảnh thật (Admin hoặc seed_kimlong_images): deploy lại không được đổi về ảnh vẽ tạm
+            elif use_cloudinary and slug in REAL_CLOUDINARY_THUMBS:
+                thumbnail = REAL_CLOUDINARY_THUMBS[slug]
             else:
                 thumbnail = self._ensure_file(f'{SEED_THUMB_DIR}/{slug}.jpg',
                                               lambda m=motif, v=index: _placeholder_image(m, v))
-            products[slug], _ = Product.objects.update_or_create(
-                slug=slug,
-                defaults={'category': categories[cat_slug], 'code': code, 'name_vi': name_vi, 'name_en': name_en,
-                          'summary_vi': summary_vi, 'summary_en': PRODUCT_SUMMARIES_EN[slug], 'thumbnail': thumbnail, 'is_featured': featured,
-                          'is_online_sale': online, 'buy_url': buy_url, 'status': status, 'sort_order': order},
-            )
+            defaults = {
+                'category': categories[cat_slug], 'code': code, 'name_vi': name_vi, 'name_en': name_en,
+                'summary_vi': summary_vi, 'summary_en': PRODUCT_SUMMARIES_EN[slug], 'thumbnail': thumbnail,
+                'is_featured': featured, 'is_online_sale': online, 'buy_url': buy_url,
+                'status': status, 'sort_order': order,
+            }
+            if use_cloudinary and slug in REAL_CLOUDINARY_THUMBS and (not current_banner or SEED_THUMB_DIR in current_banner):
+                defaults['banner'] = REAL_CLOUDINARY_THUMBS[slug]
+            products[slug], _ = Product.objects.update_or_create(slug=slug, defaults=defaults)
 
         for prod_slug, title_vi, title_en, content_vi, content_en, order in TABS:
             ProductTab.objects.update_or_create(

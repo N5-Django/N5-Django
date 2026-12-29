@@ -54,6 +54,14 @@ class JobPosting(models.Model):
         return self.deadline < timezone.localdate()
 
     @property
+    def days_left(self):
+        return (self.deadline - timezone.localdate()).days
+
+    @property
+    def is_closing_soon(self):
+        return 0 <= self.days_left <= 7 and self.status == self.Status.OPEN
+
+    @property
     def accepting_applications(self):
         return self.status == self.Status.OPEN and not self.is_expired
 

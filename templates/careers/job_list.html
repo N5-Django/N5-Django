@@ -2,23 +2,28 @@
 {% load i18n static %}
 
 {% block title %}{% trans "Tuyển dụng" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block body_class %}kl-sub{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}?v=20261228" />
 {% endblock %}
 
-{% block content %}
-  {% if page_banner %}
-    {% include "blocks/page_banner.html" %}
-  {% else %}
-    <section class="bl-page-banner">
-      <h1 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}Careers at Bao Long{% else %}Tuyển dụng Bảo hiểm Bảo Long{% endif %}</h1>
-      <p>{% if LANGUAGE_CODE == 'en' %}Find open positions by province and department.{% else %}Tìm kiếm vị trí phù hợp theo tỉnh/thành và phòng ban.{% endif %}</p>
-    </section>
-  {% endif %}
+{% block main %}
+<main id="noi-dung" class="kl-bl9-main">
+  <header class="kl-bl9-hero">
+    <div class="kl-bl9-hero__inner">
+      <span class="kl-bl9-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Careers at Bao Long{% else %}Cơ hội nghề nghiệp{% endif %}</span>
+      <h1 class="kl-bl9-hero__title">
+        {% if page_banner %}{{ page_banner.title }}{% elif LANGUAGE_CODE == 'en' %}Careers at Bao Long{% else %}Tuyển dụng Bảo hiểm Bảo Long{% endif %}
+      </h1>
+      <p class="kl-bl9-hero__lead">
+        {% if page_banner and page_banner.subtitle %}{{ page_banner.subtitle }}{% elif LANGUAGE_CODE == 'en' %}Find open positions by province and department and apply online.{% else %}Tìm kiếm vị trí phù hợp theo tỉnh/thành, phòng ban và nộp hồ sơ trực tuyến.{% endif %}
+      </p>
+    </div>
+  </header>
 
-  <section class="bl-section bl-bl9-panel">
-    <form method="get" class="bl-bl9-filters">
+  <section class="kl-bl9-panel">
+    <form method="get" class="bl-bl9-filters bl-bl9-filters--2" style="margin-bottom: 24px;">
       <select name="tinh" aria-label="{% trans 'Chọn tỉnh/thành' %}">
         <option value="">{% if LANGUAGE_CODE == 'en' %}All Provinces/Cities{% else %}Tất cả tỉnh/thành{% endif %}</option>
         {% for prov in provinces %}
@@ -33,7 +38,7 @@
         {% endfor %}
       </select>
 
-      <button type="submit" class="bl-btn bl-btn--primary">{% if LANGUAGE_CODE == 'en' %}Filter Jobs{% else %}Lọc việc làm{% endif %}</button>
+      <button type="submit" class="kl-btn kl-btn--navy">{% if LANGUAGE_CODE == 'en' %}Filter Jobs{% else %}Lọc việc làm{% endif %}</button>
     </form>
 
     <div class="bl-bl9-job-list">
@@ -41,10 +46,14 @@
         <article class="bl-bl9-job-card {% if job.is_expired %}is-expired{% endif %}">
           <div>
             <div class="bl-bl9-job-meta">
-              <span class="bl-bl9-badge">{{ job.province.name }}</span>
+              <span class="bl-bl9-badge bl-bl9-badge--gold">{{ job.province.name }}</span>
               <span class="bl-bl9-badge">{{ job.department }}</span>
               {% if job.is_expired %}
                 <span class="bl-bl9-badge bl-bl9-badge--expired">{% if LANGUAGE_CODE == 'en' %}Expired{% else %}Hết hạn{% endif %}</span>
+              {% elif job.is_closing_soon %}
+                <span class="bl-bl9-badge bl-bl9-badge--soon">{% if LANGUAGE_CODE == 'en' %}Closing soon ({{ job.days_left }}d left){% else %}Sắp hết hạn · còn {{ job.days_left }} ngày{% endif %}</span>
+              {% else %}
+                <span class="bl-bl9-badge bl-bl9-badge--open">{% if LANGUAGE_CODE == 'en' %}Open · Deadline {{ job.deadline|date:"d/m/Y" }}{% else %}Đang nhận hồ sơ · Hạn {{ job.deadline|date:"d/m/Y" }}{% endif %}</span>
               {% endif %}
             </div>
             <h2 class="bl-bl9-job-title">
@@ -57,7 +66,7 @@
             </p>
           </div>
           <div>
-            <a href="{% url 'careers:job_detail' job.slug %}" class="bl-btn bl-btn--primary">
+            <a href="{% url 'careers:job_detail' job.slug %}" class="kl-btn {% if job.accepting_applications %}kl-btn--gold{% else %}kl-btn--navy{% endif %}">
               {% if job.accepting_applications %}
                 {% if LANGUAGE_CODE == 'en' %}Apply Now →{% else %}Xem &amp; Ứng tuyển →{% endif %}
               {% else %}
@@ -67,7 +76,7 @@
           </div>
         </article>
       {% empty %}
-        <p>{% if LANGUAGE_CODE == 'en' %}No open job postings at the moment.{% else %}Hiện chưa có tin tuyển dụng nào phù hợp.{% endif %}</p>
+        <p class="bl-bl9-muted">{% if LANGUAGE_CODE == 'en' %}No open job postings at the moment.{% else %}Hiện chưa có tin tuyển dụng nào phù hợp.{% endif %}</p>
       {% endfor %}
     </div>
 
@@ -76,7 +85,7 @@
         {% if page_obj.has_previous %}
           <a href="?page={{ page_obj.previous_page_number }}{% if active_province %}&tinh={{ active_province }}{% endif %}{% if active_department %}&phong_ban={{ active_department|urlencode }}{% endif %}" class="bl-bl9-badge">← {% trans "Trước" %}</a>
         {% endif %}
-        <span class="bl-bl9-badge">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        <span class="bl-bl9-badge bl-bl9-badge--gold">{{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
         {% if page_obj.has_next %}
           <a href="?page={{ page_obj.next_page_number }}{% if active_province %}&tinh={{ active_province }}{% endif %}{% if active_department %}&phong_ban={{ active_department|urlencode }}{% endif %}" class="bl-bl9-badge">{% trans "Sau" %} →</a>
         {% endif %}
@@ -84,5 +93,8 @@
     {% endif %}
   </section>
 
-  {% include "blocks/cta_block.html" %}
+  {% if cta_block %}
+    <div class="kl-bl9-cta-wrap">{% include "blocks/cta_block.html" %}</div>
+  {% endif %}
+</main>
 {% endblock %}

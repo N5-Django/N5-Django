@@ -2,23 +2,38 @@
 {% load i18n static %}
 
 {% block title %}{% if LANGUAGE_CODE == 'en' %}{{ page_title_en }}{% else %}{{ page_title_vi }}{% endif %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block body_class %}kl-sub{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}?v=20261228" />
 {% endblock %}
 
-{% block content %}
-  {% if page_banner %}
-    {% include "blocks/page_banner.html" %}
-  {% else %}
-    <section class="bl-page-banner">
-      <h1 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}{{ page_title_en }}{% else %}{{ page_title_vi }}{% endif %}</h1>
-      <p>{% if LANGUAGE_CODE == 'en' %}{{ page_desc_en }}{% else %}{{ page_desc_vi }}{% endif %}</p>
-    </section>
-  {% endif %}
+{% block main %}
+<main id="noi-dung" class="kl-bl9-main">
+  <header class="kl-bl9-hero">
+    <div class="kl-bl9-hero__inner">
+      <span class="kl-bl9-hero__eyebrow">
+        {% if is_claim %}
+          {% if LANGUAGE_CODE == 'en' %}24/7 Claim Support{% else %}Hỗ trợ bồi thường 24/7{% endif %}
+        {% elif request_type == 'AGENT' %}
+          {% if LANGUAGE_CODE == 'en' %}Agency Partnership{% else %}Phát triển đại lý{% endif %}
+        {% elif request_type == 'CONSULT' %}
+          {% if LANGUAGE_CODE == 'en' %}Tailored Advisory{% else %}Tư vấn sản phẩm{% endif %}
+        {% else %}
+          {% if LANGUAGE_CODE == 'en' %}Customer Care{% else %}Chăm sóc khách hàng{% endif %}
+        {% endif %}
+      </span>
+      <h1 class="kl-bl9-hero__title">
+        {% if page_banner and not is_claim and request_type != 'CONSULT' %}{{ page_banner.title }}{% elif LANGUAGE_CODE == 'en' %}{{ page_title_en }}{% else %}{{ page_title_vi }}{% endif %}
+      </h1>
+      <p class="kl-bl9-hero__lead">
+        {% if page_banner and page_banner.subtitle and not is_claim and request_type != 'CONSULT' %}{{ page_banner.subtitle }}{% elif LANGUAGE_CODE == 'en' %}{{ page_desc_en }}{% else %}{{ page_desc_vi }}{% endif %}
+      </p>
+    </div>
+  </header>
 
   {% if is_claim and claim_categories %}
-    <div class="bl-bl9-pills">
+    <nav class="bl-bl9-pills" aria-label="{% if LANGUAGE_CODE == 'en' %}Claim categories{% else %}Nghiệp vụ bồi thường{% endif %}">
       <a href="{% url 'contact:claims_hub' %}" class="bl-bl9-pill {% if not active_claim_category %}is-active{% endif %}">
         {% if LANGUAGE_CODE == 'en' %}All Claims{% else %}Tất cả nghiệp vụ{% endif %}
       </a>
@@ -27,31 +42,166 @@
           {% if LANGUAGE_CODE == 'en' %}{{ labels.1 }}{% else %}{{ labels.0 }}{% endif %}
         </a>
       {% endfor %}
-    </div>
+    </nav>
   {% endif %}
 
-  {% if is_claim %}
-    <div class="bl-bl9-alert bl-bl9-alert--warning" role="note">
-      <strong>{% if LANGUAGE_CODE == 'en' %}Important Notice:{% else %}Lưu ý quan trọng:{% endif %}</strong>
-      {% if LANGUAGE_CODE == 'en' %}
-        This form only receives initial loss notifications and does NOT replace an official claim dossier. Self-declared policy/certificate numbers are for reference only. For emergencies, call <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong>.
-      {% else %}
-        Biểu mẫu này chỉ tiếp nhận thông tin tổn thất ban đầu, <strong>không thay thế hồ sơ yêu cầu bồi thường chính thức</strong>. Số Hợp đồng / GCN quý khách tự khai chỉ dùng để tham chiếu. Trường hợp khẩn cấp vui lòng gọi ngay Hotline <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong>.
-      {% endif %}
-    </div>
-  {% endif %}
+  <div class="kl-bl9-split">
+    <aside class="kl-bl9-guide">
+      <section class="kl-bl9-hotline">
+        <span class="kl-bl9-hotline__eyebrow">
+          {% if is_claim %}
+            {% if LANGUAGE_CODE == 'en' %}Emergency Claims Hotline 24/7{% else %}Tổng đài tiếp nhận bồi thường 24/7{% endif %}
+          {% else %}
+            {% if LANGUAGE_CODE == 'en' %}Direct Support Hotline 24/7{% else %}Tổng đài hỗ trợ khách hàng 24/7{% endif %}
+          {% endif %}
+        </span>
+        <a class="kl-bl9-hotline__phone" href="tel:{{ site_settings.hotline|default:'1900545517'|cut:' ' }}">
+          {{ site_settings.hotline|default:"1900 545517" }}
+        </a>
+        <div class="kl-bl9-hotline__meta">
+          <div><strong>{{ site_settings.company_name|default:"Tổng công ty Cổ phần Bảo hiểm Bảo Long" }}</strong></div>
+          <div>{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</div>
+          <div><strong>Email:</strong> <a href="mailto:{{ site_settings.email|default:'info@baohiembaolong.vn' }}">{{ site_settings.email|default:"info@baohiembaolong.vn" }}</a></div>
+        </div>
+      </section>
 
-  <div class="bl-bl9-split">
-    <section class="bl-bl9-panel">
-      <h2>
+      <section class="kl-bl9-panel">
+        <h2 class="kl-bl9-panel__title">
+          {% if is_claim %}
+            {% if LANGUAGE_CODE == 'en' %}Claim Handling Process{% else %}Quy trình tiếp nhận &amp; bồi thường{% endif %}
+          {% elif request_type == 'AGENT' %}
+            {% if LANGUAGE_CODE == 'en' %}Agent Onboarding Process{% else %}Quy trình hợp tác Đại lý{% endif %}
+          {% else %}
+            {% if LANGUAGE_CODE == 'en' %}Request Handling Process{% else %}Quy trình tiếp nhận yêu cầu{% endif %}
+          {% endif %}
+        </h2>
+
         {% if is_claim %}
-          {% if LANGUAGE_CODE == 'en' %}Submit Loss Notification{% else %}Gửi thông báo tổn thất{% endif %}
+          <ol class="kl-bl9-steps">
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">01</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Call 24/7 Hotline &amp; Preserve Scene{% else %}Liên hệ Tổng đài 24/7 &amp; giữ hiện trường{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Call {{ site_settings.hotline|default:"1900 545517" }} immediately when an incident occurs to get urgent instructions.{% else %}Gọi ngay {{ site_settings.hotline|default:"1900 545517" }} khi phát sinh tổn thất để được hướng dẫn xử lý kịp thời.{% endif %}</p>
+              </div>
+            </li>
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">02</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Submit Initial Loss Notification{% else %}Gửi thông báo tổn thất ban đầu{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Provide contact details, self-declared policy/certificate number and scene photos.{% else %}Điền biểu mẫu bên phải kèm số Hợp đồng/GCN tự khai và ảnh hiện trường (tối đa 10 MB).{% endif %}</p>
+              </div>
+            </li>
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">03</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Assessment &amp; Dossier Completion{% else %}Giám định &amp; hoàn thiện hồ sơ{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Bao Long claim specialists contact you to collect official claim documents.{% else %}Giám định viên/CSKH liên hệ hướng dẫn danh mục hồ sơ và biểu mẫu chính thức.{% endif %}</p>
+              </div>
+            </li>
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">04</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Benefit Settlement{% else %}Chi trả quyền lợi bảo hiểm{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Prompt and transparent compensation under policy terms.{% else %}Giải quyết bồi thường minh bạch, nhanh chóng theo đúng điều khoản hợp đồng.{% endif %}</p>
+              </div>
+            </li>
+          </ol>
+
+          <div class="bl-bl9-alert bl-bl9-alert--warning" role="note" style="margin-top: 16px; margin-bottom: 0;">
+            <strong>{% if LANGUAGE_CODE == 'en' %}Important Notice:{% else %}Lưu ý quan trọng:{% endif %}</strong>
+            {% if LANGUAGE_CODE == 'en' %}
+              This form only receives initial loss notifications and does NOT replace an official claim dossier. Self-declared policy/certificate numbers are for reference only. For emergencies, call <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong>.
+            {% else %}
+              Biểu mẫu này chỉ tiếp nhận thông tin tổn thất ban đầu, <strong>không thay thế hồ sơ yêu cầu bồi thường chính thức</strong>. Số Hợp đồng / GCN quý khách tự khai chỉ dùng để tham chiếu. Trường hợp khẩn cấp vui lòng gọi ngay Hotline <strong>{{ site_settings.hotline|default:"1900 545517" }}</strong>.
+            {% endif %}
+          </div>
         {% elif request_type == 'AGENT' %}
-          {% if LANGUAGE_CODE == 'en' %}Agent Application Form{% else %}Thông tin đăng ký đại lý{% endif %}
+          <ol class="kl-bl9-steps">
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">01</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Submit Online Registration{% else %}Đăng ký hồ sơ trực tuyến{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Complete your contact details and target province in the form.{% else %}Điền thông tin cá nhân và địa bàn kinh doanh mong muốn ở biểu mẫu bên cạnh.{% endif %}</p>
+              </div>
+            </li>
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">02</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Interview &amp; Verification{% else %}Liên hệ trao đổi &amp; thẩm định{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Our business development team connects with you directly.{% else %}Bộ phận Phát triển Đại lý tại chi nhánh phụ trách sẽ liên hệ tư vấn chính sách hoa hồng.{% endif %}</p>
+              </div>
+            </li>
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">03</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Training &amp; Certification{% else %}Đào tạo &amp; cấp mã đại lý{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Attend certified insurance agent training and sign the agency contract.{% else %}Tham gia khóa đào tạo đại lý bảo hiểm phi nhân thọ và ký kết hợp đồng hợp tác.{% endif %}</p>
+              </div>
+            </li>
+          </ol>
         {% else %}
-          {% if LANGUAGE_CODE == 'en' %}Send Request{% else %}Gửi thông tin yêu cầu{% endif %}
+          <ol class="kl-bl9-steps">
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">01</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Receive Inquiry{% else %}Tiếp nhận yêu cầu khách hàng{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Requests are routed directly to Customer Care specialists with priority handling for vulnerable customers.{% else %}Mọi phản ánh, yêu cầu tư vấn được tiếp nhận tập trung và ưu tiên hỗ trợ khách hàng dễ bị tổn thương.{% endif %}</p>
+              </div>
+            </li>
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">02</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Specialist Assignment{% else %}Phân công chuyên viên xử lý{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Dedicated staff reviews product details or claim status accurately.{% else %}Chuyên viên phụ trách đối chiếu thông tin hợp đồng, quyền lợi và liên hệ phản hồi qua SĐT/Email.{% endif %}</p>
+              </div>
+            </li>
+            <li class="kl-bl9-step">
+              <span class="kl-bl9-step__num">03</span>
+              <div>
+                <div class="kl-bl9-step__title">{% if LANGUAGE_CODE == 'en' %}Resolution &amp; Follow-up{% else %}Giải quyết &amp; theo dõi hoàn tất{% endif %}</div>
+                <p class="kl-bl9-step__desc">{% if LANGUAGE_CODE == 'en' %}Track until full resolution and customer satisfaction.{% else %}Theo dõi trạng thái xử lý tới khi hoàn tất yêu cầu của quý khách.{% endif %}</p>
+              </div>
+            </li>
+          </ol>
         {% endif %}
-      </h2>
+
+        <hr class="bl-bl9-sep" />
+        <p class="bl-bl9-muted">{% if LANGUAGE_CODE == 'en' %}Quick Links:{% else %}Kênh tiếp nhận nhanh:{% endif %}</p>
+        <ul class="bl-bl9-quicklinks">
+          <li><a href="{% url 'contact:contact_form' %}">→ {% if LANGUAGE_CODE == 'en' %}General Contact{% else %}Liên hệ chung{% endif %}</a></li>
+          <li><a href="{% url 'contact:claim_report' %}">→ {% if LANGUAGE_CODE == 'en' %}Loss Notification{% else %}Thông báo tổn thất{% endif %}</a></li>
+          <li><a href="{% url 'contact:agent_registration' %}">→ {% if LANGUAGE_CODE == 'en' %}Become an Agent{% else %}Đăng ký làm đại lý{% endif %}</a></li>
+          <li><a href="{% url 'careers:job_list' %}">→ {% if LANGUAGE_CODE == 'en' %}Job Openings{% else %}Tuyển dụng{% endif %}</a></li>
+          <li><a href="{% url 'network:branch_list' %}">→ {% if LANGUAGE_CODE == 'en' %}Branch Network{% else %}Mạng lưới điểm giao dịch{% endif %}</a></li>
+        </ul>
+      </section>
+    </aside>
+
+    <section class="kl-bl9-form-card">
+      <div class="kl-bl9-form-card__head">
+        <span class="bl-bl9-badge bl-bl9-badge--gold" style="margin-bottom: 10px;">
+          {% if is_claim %}
+            {% if LANGUAGE_CODE == 'en' %}Online Claim Form{% else %}Phiếu thông báo trực tuyến{% endif %}
+          {% elif request_type == 'AGENT' %}
+            {% if LANGUAGE_CODE == 'en' %}Agent Registration{% else %}Hồ sơ đăng ký đại lý{% endif %}
+          {% else %}
+            {% if LANGUAGE_CODE == 'en' %}Direct Inquiry{% else %}Biểu mẫu trực tuyến{% endif %}
+          {% endif %}
+        </span>
+        <h2>
+          {% if is_claim %}
+            {% if LANGUAGE_CODE == 'en' %}Submit Loss Notification{% else %}Gửi thông báo tổn thất{% endif %}
+          {% elif request_type == 'AGENT' %}
+            {% if LANGUAGE_CODE == 'en' %}Agent Application Form{% else %}Thông tin đăng ký đại lý{% endif %}
+          {% else %}
+            {% if LANGUAGE_CODE == 'en' %}Send Request{% else %}Gửi thông tin yêu cầu{% endif %}
+          {% endif %}
+        </h2>
+        <p class="bl-bl9-muted">
+          {% if LANGUAGE_CODE == 'en' %}Fields marked * are required. Your personal data is protected under Decree 13/2023/ND-CP.{% else %}Các trường có dấu * là bắt buộc. Thông tin cá nhân được bảo mật theo Nghị định 13/2023/NĐ-CP.{% endif %}
+        </p>
+      </div>
 
       <form method="post" enctype="multipart/form-data" class="bl-bl9-form">
         {% csrf_token %}
@@ -72,29 +222,15 @@
           </div>
         {% endfor %}
 
-        <button type="submit" class="bl-btn bl-btn--primary">
+        <button type="submit" class="kl-btn kl-btn--gold kl-btn--lg">
           {% if LANGUAGE_CODE == 'en' %}Submit Request →{% else %}Gửi yêu cầu →{% endif %}
         </button>
       </form>
     </section>
-
-    <aside class="bl-bl9-panel">
-      <h2>{% if LANGUAGE_CODE == 'en' %}Head Office &amp; Support{% else %}Thông tin liên hệ trực tiếp{% endif %}</h2>
-      <p><strong>{{ site_settings.company_name|default:"Tổng công ty Cổ phần Bảo hiểm Bảo Long" }}</strong></p>
-      <p>{{ site_settings.address|default:"185 Điện Biên Phủ, Phường Tân Định, TP. Hồ Chí Minh" }}</p>
-      <p><strong>Hotline:</strong> <a href="tel:{{ site_settings.hotline|default:'1900545517'|cut:' ' }}">{{ site_settings.hotline|default:"1900 545517" }}</a></p>
-      <p><strong>Email:</strong> {{ site_settings.email|default:"info@baohiembaolong.vn" }}</p>
-      <hr class="bl-bl9-sep" />
-      <p class="bl-bl9-muted">{% if LANGUAGE_CODE == 'en' %}Quick Links:{% else %}Kênh tiếp nhận nhanh:{% endif %}</p>
-      <ul class="bl-bl9-quicklinks">
-        <li><a href="{% url 'contact:contact_form' %}">{% if LANGUAGE_CODE == 'en' %}General Contact{% else %}Liên hệ chung{% endif %}</a></li>
-        <li><a href="{% url 'contact:claim_report' %}">{% if LANGUAGE_CODE == 'en' %}Loss Notification{% else %}Thông báo tổn thất{% endif %}</a></li>
-        <li><a href="{% url 'contact:agent_registration' %}">{% if LANGUAGE_CODE == 'en' %}Become an Agent{% else %}Đăng ký làm đại lý{% endif %}</a></li>
-        <li><a href="{% url 'careers:job_list' %}">{% if LANGUAGE_CODE == 'en' %}Job Openings{% else %}Tuyển dụng{% endif %}</a></li>
-        <li><a href="{% url 'network:branch_list' %}">{% if LANGUAGE_CODE == 'en' %}Branch Network{% else %}Mạng lưới điểm giao dịch{% endif %}</a></li>
-      </ul>
-    </aside>
   </div>
 
-  {% include "blocks/cta_block.html" %}
+  {% if cta_block %}
+    <div class="kl-bl9-cta-wrap">{% include "blocks/cta_block.html" %}</div>
+  {% endif %}
+</main>
 {% endblock %}

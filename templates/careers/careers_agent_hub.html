@@ -2,42 +2,62 @@
 {% load i18n static %}
 
 {% block title %}{% trans "Tuyển dụng & Đại lý" %} - {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
+{% block body_class %}kl-sub{% endblock %}
 
 {% block extra_css %}
-  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/main/bl9.css' %}?v=20261228" />
 {% endblock %}
 
-{% block content %}
-  {% if page_banner %}
-    {% include "blocks/page_banner.html" %}
-  {% else %}
-    <section class="bl-page-banner">
-      <h1 class="bl-section__title">{% if LANGUAGE_CODE == 'en' %}Careers &amp; Agents{% else %}Tuyển dụng &amp; Phát triển Đại lý{% endif %}</h1>
-      <p>{% if LANGUAGE_CODE == 'en' %}Join Bao Long Insurance as a professional employee or authorized insurance agent.{% else %}Đồng hành phát triển sự nghiệp cùng Tổng công ty Cổ phần Bảo hiểm Bảo Long.{% endif %}</p>
-    </section>
-  {% endif %}
-
-  <section class="bl-section">
-    <div class="bl-need-grid">
-      <article class="bl-card-3d">
-        <div class="bl-card-3d__body">
-          <span class="bl-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Careers{% else %}Cơ hội nghề nghiệp{% endif %}</span>
-          <h2 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Job Openings at Bao Long{% else %}Tuyển dụng nhân sự Bảo Long{% endif %}</h2>
-          <p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Explore open positions across head office and nationwide member companies.{% else %}Xem các vị trí đang tuyển dụng theo tỉnh/thành và nộp hồ sơ trực tuyến nhanh chóng.{% endif %}</p>
-          <a href="{% url 'careers:job_list' %}" class="bl-btn bl-btn--primary">{% if LANGUAGE_CODE == 'en' %}View Job Openings →{% else %}Xem tin tuyển dụng →{% endif %}</a>
-        </div>
-      </article>
-
-      <article class="bl-card-3d">
-        <div class="bl-card-3d__body">
-          <span class="bl-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Partnership{% else %}Hợp tác kinh doanh{% endif %}</span>
-          <h2 class="bl-card-3d__title">{% if LANGUAGE_CODE == 'en' %}Become an Insurance Agent{% else %}Đăng ký làm Đại lý Bảo hiểm{% endif %}</h2>
-          <p class="bl-card-3d__text">{% if LANGUAGE_CODE == 'en' %}Register online to become an official Bao Long non-life insurance agent.{% else %}Đăng ký hợp tác đại lý phân phối các sản phẩm bảo hiểm phi nhân thọ của Bảo Long.{% endif %}</p>
-          <a href="{% url 'contact:agent_registration' %}" class="bl-btn bl-btn--primary">{% if LANGUAGE_CODE == 'en' %}Register as Agent →{% else %}Đăng ký làm đại lý →{% endif %}</a>
-        </div>
-      </article>
+{% block main %}
+<main id="noi-dung" class="kl-bl9-main">
+  <header class="kl-bl9-hero">
+    <div class="kl-bl9-hero__inner">
+      <span class="kl-bl9-hero__eyebrow">{% if LANGUAGE_CODE == 'en' %}Careers &amp; Partnership{% else %}Nhân lực &amp; Đối tác{% endif %}</span>
+      <h1 class="kl-bl9-hero__title">
+        {% if page_banner %}{{ page_banner.title }}{% elif LANGUAGE_CODE == 'en' %}Careers &amp; Agents{% else %}Tuyển dụng &amp; Phát triển Đại lý{% endif %}
+      </h1>
+      <p class="kl-bl9-hero__lead">
+        {% if page_banner and page_banner.subtitle %}{{ page_banner.subtitle }}{% elif LANGUAGE_CODE == 'en' %}Join Bao Long Insurance as a professional employee or authorized insurance agent across Vietnam.{% else %}Đồng hành phát triển sự nghiệp bền vững cùng Tổng công ty Cổ phần Bảo hiểm Bảo Long trên toàn quốc.{% endif %}
+      </p>
     </div>
+  </header>
+
+  <section class="kl-bl9-hub-grid">
+    <article class="kl-bl9-hub-card">
+      <div>
+        <span class="bl-bl9-badge bl-bl9-badge--gold" style="margin-bottom: 14px;">{% if LANGUAGE_CODE == 'en' %}Careers{% else %}Cơ hội nghề nghiệp{% endif %}</span>
+        <h2 class="kl-bl9-hub-card__title" style="margin-bottom: 12px;">{% if LANGUAGE_CODE == 'en' %}Job Openings at Bao Long{% else %}Tuyển dụng nhân sự Bảo Long{% endif %}</h2>
+        <p class="bl-bl9-muted" style="margin-bottom: 14px;">{% if LANGUAGE_CODE == 'en' %}Explore open positions across head office and nationwide member companies.{% else %}Tìm kiếm vị trí phù hợp theo tỉnh/thành, phòng ban và nộp CV trực tuyến bảo mật.{% endif %}</p>
+        <ul class="kl-bl9-hub-card__list">
+          <li>{% if LANGUAGE_CODE == 'en' %}Filter by province and department{% else %}Lọc nhanh theo tỉnh/thành &amp; phòng ban{% endif %}</li>
+          <li>{% if LANGUAGE_CODE == 'en' %}Clear application deadline badges{% else %}Theo dõi trạng thái hạn nộp hồ sơ trực quan{% endif %}</li>
+          <li>{% if LANGUAGE_CODE == 'en' %}Direct private CV submission (PDF/DOCX){% else %}Nộp hồ sơ CV trực tuyến riêng tư (PDF/DOCX){% endif %}</li>
+        </ul>
+      </div>
+      <div>
+        <a href="{% url 'careers:job_list' %}" class="kl-btn kl-btn--navy">{% if LANGUAGE_CODE == 'en' %}View Job Openings →{% else %}Xem tin tuyển dụng →{% endif %}</a>
+      </div>
+    </article>
+
+    <article class="kl-bl9-hub-card kl-bl9-hub-card--navy">
+      <div>
+        <span class="bl-bl9-badge bl-bl9-badge--gold" style="margin-bottom: 14px; background: rgba(241, 213, 143, .16); color: var(--kl-gold-bright); border-color: rgba(241, 213, 143, .38);">{% if LANGUAGE_CODE == 'en' %}Partnership{% else %}Hợp tác kinh doanh{% endif %}</span>
+        <h2 class="kl-bl9-hub-card__title" style="margin-bottom: 12px;">{% if LANGUAGE_CODE == 'en' %}Become an Insurance Agent{% else %}Đăng ký làm Đại lý Bảo hiểm{% endif %}</h2>
+        <p style="color: #dfe4ec; margin-bottom: 14px; font-size: .96rem;">{% if LANGUAGE_CODE == 'en' %}Register online to become an official Bao Long non-life insurance agent.{% else %}Hợp tác phân phối danh mục hơn 40 sản phẩm bảo hiểm phi nhân thọ uy tín của Bảo Long.{% endif %}</p>
+        <ul class="kl-bl9-hub-card__list">
+          <li>{% if LANGUAGE_CODE == 'en' %}Competitive commission &amp; rewards{% else %}Cơ chế hoa hồng &amp; phúc lợi hấp dẫn{% endif %}</li>
+          <li>{% if LANGUAGE_CODE == 'en' %}Structured training &amp; E-learning{% else %}Đào tạo nghiệp vụ &amp; hỗ trợ công nghệ số{% endif %}</li>
+          <li>{% if LANGUAGE_CODE == 'en' %}Nationwide branch network support{% else %}Đồng hành cùng hệ thống chi nhánh toàn quốc{% endif %}</li>
+        </ul>
+      </div>
+      <div>
+        <a href="{% url 'contact:agent_registration' %}" class="kl-btn kl-btn--gold">{% if LANGUAGE_CODE == 'en' %}Register as Agent →{% else %}Đăng ký làm đại lý →{% endif %}</a>
+      </div>
+    </article>
   </section>
 
-  {% include "blocks/cta_block.html" %}
+  {% if cta_block %}
+    <div class="kl-bl9-cta-wrap">{% include "blocks/cta_block.html" %}</div>
+  {% endif %}
+</main>
 {% endblock %}

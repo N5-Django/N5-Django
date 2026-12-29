@@ -6,7 +6,7 @@ from django.shortcuts import render
 
 from apps.core.selectors import get_cta_block, get_page_banner
 
-from .models import Province
+from .models import Branch, Province
 from .selectors import build_hierarchical_branch_rows, get_provinces
 
 VALID_REGIONS = {choice[0] for choice in Province.Region.choices}
@@ -21,6 +21,17 @@ def branch_list(request):
         region = ''
 
     rows = build_hierarchical_branch_rows(region=region, province_code=province_code, query=query)
+    branches = [r['branch'] for r in rows]
+    featured_branch = next(
+        (b for b in branches if b.latitude is not None and b.longitude is not None),
+        branches[0] if branches else None,
+    )
+    network_stats = {
+        'total': len(branches),
+        'provinces': len({b.province_id for b in branches}),
+        'members': sum(1 for b in branches if b.branch_type in (Branch.BranchType.HEAD_OFFICE, Branch.BranchType.MEMBER)),
+        'offices': sum(1 for b in branches if b.branch_type in (Branch.BranchType.SALES_OFFICE, Branch.BranchType.POINT)),
+    }
     context = {
         'page_banner': get_page_banner('network'),
         'cta_block': get_cta_block('home_consult'),
@@ -30,6 +41,8 @@ def branch_list(request):
         'active_province': province_code,
         'query': query,
         'branch_rows': rows,
+        'featured_branch': featured_branch,
+        'network_stats': network_stats,
     }
     return render(request, 'network/branch_list.html', context)
 

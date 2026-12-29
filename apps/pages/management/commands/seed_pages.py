@@ -64,6 +64,110 @@ LOOKUP_GUIDE_EN = """
 """
 
 
+# Nội dung mẫu 3 trụ cột sản phẩm số (BL-7), biên tập viên thay bằng văn bản chính thức trong admin.
+DIGITAL_PAGES = [
+    # slug, tên vi, tên en, tóm tắt vi, tóm tắt en, nội dung vi, nội dung en, thứ tự
+    (
+        'cung-cap-san-pham-online',
+        'Cung cấp sản phẩm online & đối tác TMĐT',
+        'Online products and e-commerce partners',
+        'Nơi bạn có thể mua bảo hiểm Bảo Long qua mạng.',
+        'Where you can buy Bao Long insurance online.',
+        """
+<h3>Mua trên website Bảo Long</h3>
+<p>Các sản phẩm có nút <strong>Mua online</strong> trên website được bán trực tuyến. Trang của mỗi sản phẩm có quyền lợi, đối tượng, phí và tài liệu để bạn đọc trước khi mua.</p>
+<h3>Mua qua đối tác thương mại điện tử</h3>
+<p>Một số sản phẩm được phân phối qua đối tác. Trước khi thanh toán, hãy kiểm tra tên doanh nghiệp bảo hiểm trên trang bán là Bảo Long.</p>
+<h3>Cần xác nhận kênh bán</h3>
+<p>Gọi hotline <strong>1900 545517</strong> nếu bạn chưa chắc một trang bán có phải của Bảo Long hoặc đối tác hay không.</p>
+""",
+        """
+<h3>Buy on the Bao Long website</h3>
+<p>Products with a <strong>Buy online</strong> button are sold online. Each product page lists the benefits, eligibility, premium and documents to read before you buy.</p>
+<h3>Buy through e-commerce partners</h3>
+<p>Some products are sold through partners. Before you pay, check that the insurer named on the page is Bao Long.</p>
+<h3>Check a sales channel</h3>
+<p>Call <strong>1900 545517</strong> if you are not sure whether a page belongs to Bao Long or one of its partners.</p>
+""",
+        6,
+    ),
+    (
+        'quy-trinh-kinh-doanh-tren-moi-truong-mang',
+        'Quy trình kinh doanh trên môi trường mạng',
+        'How buying online works',
+        'Các bước từ lúc chọn gói đến khi nhận giấy chứng nhận bảo hiểm điện tử.',
+        'The steps from choosing a plan to receiving your electronic certificate.',
+        """
+<ol>
+<li><strong>Chọn sản phẩm.</strong> Đọc quyền lợi, đối tượng và điều khoản loại trừ.</li>
+<li><strong>Kê khai thông tin.</strong> Nhập thông tin người mua và đối tượng được bảo hiểm. Thông tin sai có thể ảnh hưởng đến việc bồi thường.</li>
+<li><strong>Kiểm tra và xác nhận.</strong> Xem lại phí, thời hạn và điều khoản trước khi đồng ý.</li>
+<li><strong>Thanh toán trực tuyến.</strong> Giữ lại xác nhận giao dịch.</li>
+<li><strong>Nhận giấy chứng nhận điện tử.</strong> Kiểm tra lại từng thông tin và lưu một bản trên điện thoại.</li>
+</ol>
+<h3>Khi cần điều chỉnh</h3>
+<p>Nếu thông tin trên giấy chứng nhận chưa đúng, hãy gọi hotline <strong>1900 545517</strong> để được hướng dẫn.</p>
+""",
+        """
+<ol>
+<li><strong>Choose a product.</strong> Read the benefits, eligibility and exclusions.</li>
+<li><strong>Enter your details.</strong> Give the details of the buyer and of the person or property insured. Wrong details may affect a claim.</li>
+<li><strong>Check and confirm.</strong> Review the premium, the period and the terms before you agree.</li>
+<li><strong>Pay online.</strong> Keep the payment confirmation.</li>
+<li><strong>Receive your electronic certificate.</strong> Check every detail and keep a copy on your phone.</li>
+</ol>
+<h3>If something needs changing</h3>
+<p>If a detail on the certificate is wrong, call <strong>1900 545517</strong> for guidance.</p>
+""",
+        7,
+    ),
+    (
+        'dieu-khoan-cung-cap-san-pham-online',
+        'Điều khoản cung cấp sản phẩm online',
+        'Terms for online products',
+        'Những điều cần biết trước khi giao dịch bảo hiểm qua mạng.',
+        'What to know before you buy insurance online.',
+        """
+<h3>Phạm vi áp dụng</h3>
+<p>Áp dụng khi bạn tìm hiểu, mua và thanh toán sản phẩm bảo hiểm trên website của Bảo Long.</p>
+<h3>Trách nhiệm của Bảo Long</h3>
+<ul>
+<li>Cung cấp đủ thông tin về quyền lợi, phí, điều khoản và loại trừ trước khi bạn mua.</li>
+<li>Cấp giấy chứng nhận bảo hiểm điện tử sau khi hợp đồng được giao kết.</li>
+<li>Bảo mật thông tin cá nhân theo quy định pháp luật và chính sách bảo vệ dữ liệu.</li>
+</ul>
+<h3>Trách nhiệm của khách hàng</h3>
+<ul>
+<li>Kê khai trung thực, đầy đủ.</li>
+<li>Đọc điều khoản trước khi xác nhận.</li>
+<li>Không chia sẻ mã xác thực thanh toán cho người khác.</li>
+</ul>
+<h3>Hỗ trợ và khiếu nại</h3>
+<p>Liên hệ hotline <strong>1900 545517</strong>. Quyền lợi cụ thể căn cứ theo hợp đồng và quy tắc bảo hiểm của từng sản phẩm.</p>
+""",
+        """
+<h3>Scope</h3>
+<p>These terms apply when you explore, buy and pay for insurance products on the Bao Long website.</p>
+<h3>What Bao Long does</h3>
+<ul>
+<li>Gives full information on benefits, premium, terms and exclusions before you buy.</li>
+<li>Issues an electronic insurance certificate once the contract is concluded.</li>
+<li>Protects personal information as required by law and by the data protection policy.</li>
+</ul>
+<h3>What the customer does</h3>
+<ul>
+<li>Declares complete and truthful information.</li>
+<li>Reads the terms before confirming.</li>
+<li>Never shares payment verification codes with anyone.</li>
+</ul>
+<h3>Support and complaints</h3>
+<p>Call <strong>1900 545517</strong>. Actual benefits follow the contract and the insurance rules of each product.</p>
+""",
+        8,
+    ),
+]
+
+
 class Command(BaseCommand):
     help = 'Khởi tạo dữ liệu mẫu Giới thiệu & Trang tĩnh (song ngữ VI/EN).'
 
@@ -154,6 +258,23 @@ class Command(BaseCommand):
                 'is_published': True,
             },
         )
+
+        # Nội dung đầy đủ của 3 trụ cột sản phẩm số (BL-7): cũng chỉ tạo khi chưa có
+        for slug, title_vi, title_en, sum_vi, sum_en, content_vi, content_en, order in DIGITAL_PAGES:
+            StaticPage.objects.get_or_create(
+                slug=slug,
+                defaults={
+                    'page_type': StaticPage.PageType.CUSTOM,
+                    'title': title_vi,
+                    'title_en': title_en,
+                    'summary': sum_vi,
+                    'summary_en': sum_en,
+                    'content': content_vi,
+                    'content_en': content_en,
+                    'sort_order': order,
+                    'is_published': True,
+                },
+            )
 
         core_values = [
             ('Tận tâm', 'Dedicated', 'Đặt quyền lợi và trải nghiệm của khách hàng lên hàng đầu.', 'Customer interests and experience come first.', '🛡️', 1),

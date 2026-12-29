@@ -8,8 +8,15 @@ from django.urls import reverse
 
 from .validators import validate_https_url, validate_product_document, validate_product_image
 
-# Đường dẫn cố định của trang danh sách, không được dùng làm slug sản phẩm.
-RESERVED_PRODUCT_SLUGS = {'ca-nhan', 'doanh-nghiep'}
+# Đường dẫn cố định trong urls.py, không được dùng làm slug sản phẩm.
+RESERVED_PRODUCT_SLUGS = {
+    'ca-nhan',
+    'doanh-nghiep',
+    'san-pham-ca-nhan',
+    'san-pham-doanh-nghiep',
+    'san-pham-tren-moi-truong-mang',
+    'cong-bo-san-pham-moi',
+}
 
 
 class ProductCategory(models.Model):
@@ -140,7 +147,7 @@ class Product(models.Model):
         super().clean()
         errors = {}
         if self.slug in RESERVED_PRODUCT_SLUGS:
-            errors['slug'] = f'Đường dẫn "{self.slug}" đã dành cho trang danh sách, vui lòng chọn đường dẫn khác.'
+            errors['slug'] = f'Đường dẫn "{self.slug}" đã dành cho trang có sẵn, vui lòng chọn đường dẫn khác.'
         if self.is_online_sale and not self.buy_url:
             errors['buy_url'] = 'Sản phẩm bán online bắt buộc nhập link mua (https://).'
         if errors:

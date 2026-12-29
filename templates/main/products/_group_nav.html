@@ -1,0 +1,12 @@
+{% load i18n %}
+{# Thanh chọn nhóm của 2 trang sản phẩm mạng và công bố, dùng kiểu viên nổi của các trang con #}
+{% with n=request.resolver_match.url_name %}
+<nav class="kl-subnav kl-subnav--nhom" aria-label="{% trans 'Nhóm sản phẩm' %}">
+  <div class="kl-subnav__pill">
+    <a href="{% url 'products:list' customer_path='ca-nhan' %}" class="kl-subnav__link">{% trans "Cá nhân" %}</a>
+    <a href="{% url 'products:list' customer_path='doanh-nghiep' %}" class="kl-subnav__link">{% trans "Doanh nghiệp" %}</a>
+    <a href="{% url 'products:digital_products' %}" class="kl-subnav__link"{% if n == 'digital_products' %} aria-current="page"{% endif %}>{% trans "Trên môi trường mạng" %}</a>
+    <a href="{% url 'products:new_announcements' %}" class="kl-subnav__link"{% if n == 'new_announcements' %} aria-current="page"{% endif %}>{% trans "Công bố mới" %}</a>
+  </div>
+</nav>
+{% endwith %}

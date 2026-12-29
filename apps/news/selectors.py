@@ -3,6 +3,9 @@ from django.utils import timezone
 
 from .models import Article, InvestorDocType, InvestorDocument, NewsCategory
 
+# Chuyên mục hiện ở trang /san-pham/cong-bo-san-pham-moi/ của app products.
+PRODUCT_ANNOUNCEMENT_SLUG = 'cong-bo-san-pham-moi'
+
 
 def get_news_categories():
     return NewsCategory.objects.filter(is_active=True).order_by('sort_order', 'id')
@@ -21,6 +24,11 @@ def get_published_articles(category_slug: str | None = None, query: str = '', fe
     if featured_only:
         qs = qs.filter(is_featured=True)
     return qs.order_by('-published_at', '-id')
+
+
+def get_product_announcements():
+    """Tin công bố sản phẩm mới đã xuất bản, mới nhất trước."""
+    return get_published_articles(category_slug=PRODUCT_ANNOUNCEMENT_SLUG)
 
 
 def get_article_by_slug(slug: str):

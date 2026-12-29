@@ -1,7 +1,7 @@
 """Nạp dữ liệu mẫu cho app news (Chuyên mục, Bài viết song ngữ & Loại tài liệu NĐT)."""
 
 import io
-from datetime import timedelta
+from datetime import date, datetime, time, timedelta
 
 from django.conf import settings
 from django.core.files.base import ContentFile
@@ -11,6 +11,7 @@ from django.utils import timezone
 from PIL import Image, ImageDraw
 
 from apps.news.models import Article, InvestorDocType, NewsCategory
+from apps.news.selectors import PRODUCT_ANNOUNCEMENT_SLUG
 
 CLOUDINARY_NEWS_THUMBS = {
     'bao-long-ra-mat-nen-tang-so-kim-long': 'core/banners/banner-suc-khoe-cao-cap_vbwyda',
@@ -18,6 +19,45 @@ CLOUDINARY_NEWS_THUMBS = {
     'chuong-trinh-an-sinh-cong-dong-bao-long': 'core/banners/banner-binh-an_xz1bz1',
     'bao-long-dong-hanh-cung-doanh-nghiep-xnk': 'core/banners/banner-hang-hoa_jg01sh',
 }
+
+
+# Tin công bố sản phẩm mới (BL-7): tên và ngày theo trang công bố của Bảo Long, phần mô tả là nội dung mẫu.
+PRODUCT_ANNOUNCEMENTS = [
+    # slug, ngày công bố, tên vi, tên en, tóm tắt vi, tóm tắt en
+    ('cong-bo-bao-hiem-tai-nan-thuyen-vien', date(2026, 7, 1),
+     'Quy tắc bảo hiểm tai nạn thuyền viên', 'Crew accident insurance rules',
+     'Dành cho thuyền viên làm việc trên tàu, trước rủi ro tai nạn trong thời gian làm việc.',
+     'For crew members working on board, covering accidents during their work.'),
+    ('cong-bo-bao-hiem-buu-kien', date(2026, 7, 1),
+     'Điều khoản bảo hiểm bưu kiện', 'Parcel insurance terms',
+     'Dành cho người gửi hàng, trước rủi ro mất mát và hư hỏng bưu kiện khi vận chuyển.',
+     'For senders, covering loss of or damage to parcels in transit.'),
+    ('cong-bo-bao-hiem-rui-ro-khong-gian-mang', date(2022, 11, 23),
+     'Bảo hiểm rủi ro không gian mạng', 'Cyber risk insurance',
+     'Dành cho tổ chức vận hành hệ thống trực tuyến, trước tổn thất do sự cố an ninh mạng.',
+     'For organisations that run online systems, covering losses from cyber security incidents.'),
+    ('cong-bo-bao-hiem-tron-goi-doanh-nghiep', date(2022, 11, 23),
+     'Bảo hiểm trọn gói dành cho doanh nghiệp', 'Business package insurance',
+     'Gộp nhiều nhu cầu bảo hiểm của doanh nghiệp vào một hợp đồng.',
+     'Brings several business insurance needs together in one policy.'),
+    ('cong-bo-bao-hiem-trach-nhiem-cong-chung-vien', date(2022, 11, 23),
+     'Bảo hiểm trách nhiệm nghề nghiệp công chứng viên/ thừa phát lại',
+     'Professional liability insurance for notaries and bailiffs',
+     'Dành cho công chứng viên và thừa phát lại, trước trách nhiệm phát sinh khi hành nghề.',
+     'For notaries and bailiffs, covering liability that arises from their practice.'),
+    ('cong-bo-bao-hiem-trach-nhiem-nghe-nghiep-chung', date(2022, 11, 23),
+     'Bảo hiểm trách nhiệm nghề nghiệp chung', 'General professional liability insurance',
+     'Dành cho tổ chức, cá nhân cung cấp dịch vụ chuyên môn, trước khiếu nại từ khách hàng.',
+     'For organisations and individuals that provide professional services, covering client claims.'),
+    ('cong-bo-bao-hiem-thiet-bi-thoi-trang', date(2022, 11, 22),
+     'Quy tắc bảo hiểm thiết bị thời trang', 'Fashion accessory insurance rules',
+     'Dành cho người sở hữu thiết bị thời trang, trước rủi ro hư hỏng ngoài ý muốn.',
+     'For owners of fashion accessories, covering accidental damage.'),
+    ('cong-bo-bao-hiem-thiet-bi-di-dong', date(2022, 11, 10),
+     'Quy tắc bảo hiểm thiết bị di động', 'Mobile device insurance rules',
+     'Dành cho người dùng điện thoại, máy tính bảng, trước rủi ro hư hỏng ngoài ý muốn.',
+     'For phone and tablet users, covering accidental damage.'),
+]
 
 
 def _make_placeholder_png(color=(13, 43, 82)):
@@ -129,6 +169,35 @@ class Command(BaseCommand):
                     article.save(update_fields=['thumbnail'])
                 elif not use_cloudinary:
                     article.thumbnail.save(f'{slug}.png', ContentFile(_make_placeholder_png()), save=True)
+
+        # Công bố sản phẩm mới (BL-7): chỉ tạo khi chưa có, để deploy không ghi đè nội dung đã sửa trong admin
+        announcement_category, _ = NewsCategory.objects.get_or_create(
+            slug=PRODUCT_ANNOUNCEMENT_SLUG,
+            defaults={
+                'name': 'Công bố sản phẩm mới',
+                'name_en': 'New product announcements',
+                'description': 'Quy tắc, điều khoản và sản phẩm bảo hiểm mới được công bố.',
+                'description_en': 'Newly announced insurance products, rules and terms.',
+                'sort_order': 4,
+                'is_active': True,
+            },
+        )
+        for index, (slug, day, title_vi, title_en, sum_vi, sum_en) in enumerate(PRODUCT_ANNOUNCEMENTS):
+            Article.objects.get_or_create(
+                slug=slug,
+                defaults={
+                    'category': announcement_category,
+                    'title': title_vi,
+                    'title_en': title_en,
+                    'summary': sum_vi,
+                    'summary_en': sum_en,
+                    'content': f'<p>{sum_vi}</p><p>Liên hệ Bảo Long qua hotline 1900 545517 để nhận toàn văn quy tắc, điều khoản và được tư vấn.</p>',
+                    'content_en': f'<p>{sum_en}</p><p>Call Bao Long on 1900 545517 for the full rules and terms, and for advice.</p>',
+                    'author_name': 'Bảo Long',
+                    'is_published': True,
+                    'published_at': timezone.make_aware(datetime.combine(day, time(9)) - timedelta(minutes=index)),
+                },
+            )
 
         doc_types = [
             ('bao-cao-tai-chinh', 'Báo cáo tài chính', 'Financial Statements', 1),

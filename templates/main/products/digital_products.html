@@ -1,50 +1,41 @@
 {% extends "pages/_layout.html" %}
 {% load i18n localized_links %}
+{# BL-7. Nội dung sửa trong admin: Banner trang con "digital-products"; Khối CTA "digital_supply", "digital_process", "digital_terms"; sản phẩm bật "Bán online" #}
 
 {% block title %}{% trans "Sản phẩm trên môi trường mạng" %} — {{ site_settings.short_name|default:"Bảo Long" }}{% endblock %}
-{% block hero_title %}{% trans "Sản phẩm trên môi trường mạng" %}{% endblock %}
-{% block hero_lead %}{% trans "Cung cấp bảo hiểm trực tuyến, quy trình giao dịch điện tử và điều khoản minh bạch qua nền tảng số của Bảo Long." %}{% endblock %}
-{% block subnav %}{% endblock %}
+{% block hero_class %} kl-sub-hero--gon{% endblock %}
+{% block hero_title %}{% if page_banner %}{{ page_banner.title }}{% else %}{% trans "Sản phẩm trên môi trường mạng" %}{% endif %}{% endblock %}
+{% block hero_lead_wrap %}{% if page_banner.subtitle %}<p class="kl-sub-hero__lead" data-kl-rise>{{ page_banner.subtitle }}</p>{% endif %}{% endblock %}
+{% block subnav %}{% include "main/products/_group_nav.html" %}{% endblock %}
 
 {% block body %}
-<section class="kl-band">
+<section class="kl-band kl-band--sat">
   <div class="kl-band__head" data-kl-rise>
-    <p class="kl-eyebrow">{% trans "Giao dịch trực tuyến" %}</p>
-    <h2>{% trans "3 trụ cột cung cấp sản phẩm số" %}</h2>
+    <h2>{% trans "Sản phẩm bán online" %}</h2>
   </div>
-
-  <div class="kl-cards" data-kl-rise>
-    <article class="kl-card">
-      <p class="kl-eyebrow">01</p>
-      <h3>{% trans "Cung cấp sản phẩm online & đối tác TMĐT" %}</h3>
-      <p>{% trans "Phân phối trực tuyến các gói bảo hiểm sức khỏe, xe cơ giới, du lịch và tài sản qua website Bảo Long và các đối tác thương mại điện tử." %}</p>
-    </article>
-    <article class="kl-card">
-      <p class="kl-eyebrow">02</p>
-      <h3>{% trans "Quy trình kinh doanh trên môi trường mạng" %}</h3>
-      <p>{% trans "Khách hàng lựa chọn gói bảo hiểm, kê khai thông tin, thanh toán trực tuyến và nhận Giấy chứng nhận bảo hiểm điện tử tức thì." %}</p>
-    </article>
-    <article class="kl-card">
-      <p class="kl-eyebrow">03</p>
-      <h3>{% trans "Điều khoản cung cấp sản phẩm online" %}</h3>
-      <p>{% trans "Tuân thủ quy định về giao dịch điện tử trong kinh doanh bảo hiểm, bảo mật thông tin và hỗ trợ tra cứu hợp đồng 24/7." %}</p>
-    </article>
-  </div>
-
   {% if online_products %}
-    <div class="kl-band__head" style="margin-top: 40px;" data-kl-rise>
-      <p class="kl-eyebrow">{% trans "Gợi ý nổi bật" %}</p>
-      <h2>{% trans "Các gói bảo hiểm trực tuyến tiêu biểu" %}</h2>
-    </div>
-    <div class="kl-cards" data-kl-rise>
-      {% for product in online_products %}
-        <article class="kl-card">
-          <p class="kl-eyebrow">{{ product.category.name }}</p>
-          <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
-          <p>{{ product.summary|truncatewords:24 }}</p>
-        </article>
-      {% endfor %}
-    </div>
+  <div class="kl-cards kl-cards--doi" data-kl-rise>
+    {% for product in online_products %}{% include "main/products/_kl_card.html" with show_buy=True %}{% endfor %}
+  </div>
+  {% else %}
+  <p class="kl-trong">{% trans "Hiện chưa có sản phẩm bán online." %} <a href="{% url 'products:list' customer_path='ca-nhan' %}">{% trans "Xem tất cả sản phẩm" %}</a></p>
   {% endif %}
 </section>
+
+{% if pillars %}
+<section class="kl-band">
+  <div class="kl-band__head" data-kl-rise>
+    <h2>{% trans "Bảo Long cung cấp sản phẩm số thế nào" %}</h2>
+  </div>
+  <div class="kl-cards kl-cards--tru" data-kl-rise>
+    {% for pillar in pillars %}
+    <article class="kl-card kl-card--tru">
+      <h3>{{ pillar.title }}</h3>
+      <p>{{ pillar.description }}</p>
+      {% if pillar.primary_label and pillar.primary_url %}<a class="kl-card__xem" href="{{ pillar.primary_url|localize_url }}">{{ pillar.primary_label }}</a>{% endif %}
+    </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

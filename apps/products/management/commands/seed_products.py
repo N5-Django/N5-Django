@@ -84,6 +84,22 @@ PRODUCTS = [
      False, False, None, 'HIDDEN', 1),
 ]
 
+# Mô tả ngắn tiếng Anh theo slug sản phẩm.
+PRODUCT_SUMMARIES_EN = {
+    'bao-hiem-xe-may': 'Compulsory civil liability insurance for motorbike owners.',
+    'bao-hiem-vat-chat-xe-o-to': 'Covers damage to your car from accidents, natural disasters and theft.',
+    'bao-hiem-tnds-o-to': 'Compulsory civil liability insurance for car owners.',
+    'bao-hiem-suc-khoe-toan-dien': 'Pays inpatient and outpatient medical costs.',
+    'bao-hiem-tai-nan-24-24': 'Protection against accidents at any time, anywhere.',
+    'bao-hiem-du-lich-quoc-te': 'Medical costs, baggage and trip cancellation when you travel abroad.',
+    'bao-hiem-du-lich-trong-nuoc': 'Protection for trips within Vietnam.',
+    'bao-hiem-chay-no-bat-buoc': 'Compulsory insurance for premises with fire and explosion hazards.',
+    'bao-hiem-moi-rui-ro-tai-san': 'Protects property against unexpected risks.',
+    'bao-hiem-hang-hoa-xuat-nhap-khau': 'Insurance for goods in international transit.',
+    'bao-hiem-moi-rui-ro-xay-dung': 'Insurance for works during construction.',
+    'bao-hiem-trach-nhiem-cong-cong': 'Covers legal liability to third parties.',
+}
+
 TABS = [
     # slug sản phẩm, tên vi, tên en, nội dung vi, nội dung en, thứ tự
     ('bao-hiem-xe-may', 'Quyền lợi', 'Benefits',
@@ -279,7 +295,7 @@ class Command(BaseCommand):
             products[slug], _ = Product.objects.update_or_create(
                 slug=slug,
                 defaults={'category': categories[cat_slug], 'code': code, 'name_vi': name_vi, 'name_en': name_en,
-                          'summary_vi': summary_vi, 'thumbnail': thumbnail, 'is_featured': featured,
+                          'summary_vi': summary_vi, 'summary_en': PRODUCT_SUMMARIES_EN[slug], 'thumbnail': thumbnail, 'is_featured': featured,
                           'is_online_sale': online, 'buy_url': buy_url, 'status': status, 'sort_order': order},
             )
 

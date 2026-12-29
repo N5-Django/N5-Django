@@ -1,0 +1,13 @@
+{% load i18n kimlong_images %}
+{# Thẻ sản phẩm có ảnh cho các trang con Kim Long #}
+<article class="kl-card kl-card--sp">
+  <div class="kl-card__anh">{% if product.thumbnail %}<img src="{{ product.thumbnail.url|fit_width:900 }}" alt="" width="2953" height="1169" loading="lazy" decoding="async" />{% endif %}</div>
+  <div class="kl-card__body">
+    <p class="kl-eyebrow">{{ product.category.name }}</p>
+    <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    {% if product.summary %}<p>{{ product.summary|truncatewords:30 }}</p>{% endif %}
+    {% if show_buy and product.buy_url %}
+    <a class="kl-btn kl-btn--navy" href="{{ product.buy_url }}" target="_blank" rel="noopener">{% trans "Mua online" %}<span class="kl-visually-hidden">: {{ product.name }} ({% trans "mở ở thẻ mới" %})</span></a>
+    {% endif %}
+  </div>
+</article>
